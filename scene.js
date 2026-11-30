@@ -293,10 +293,10 @@ const bigPlant = put(0, H.popup(plantPts(4.2), plantPaint, { x: -6.8, z: -1.2, c
 // CHAPTER 1: betting front end (Vue 2 -> Vue 3)
 // ================================================================================================================
 const notePts = draw((g) => { D.rect(g, -0.75, 0.25, 1.5, 1.45, 0.04); D.rect(g, -0.1, 0, 0.2, 0.35); D.rect(g, -0.4, 0, 0.8, 0.08); }, 1.7, 1.8, 'note');
-const notePaint = (bg, fg, label, sub) => (P) => {
+const notePaint = (bg, fg, label, sub, size = 0.42) => (P) => {
   P.fill(bg);
   P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -0.1, 0, 0.2, 0.35); D.rect(g, -0.4, 0, 0.8, 0.08); g.fillStyle = ink(bg); D.rect(g, -0.75, 0.25, 1.5, 1.45, 0.04); g.fillStyle = ink(P2.shade(bg, -0.12), 'print'); D.rect(g, -0.75, 1.42, 1.5, 0.28); });
-  txt(P, label, 0, 0.95, 0.42, fg, { font: SANS, weight: 900 });
+  txt(P, label, 0, 0.95, size, fg, { font: SANS, weight: 900 });
   txt(P, sub, 0, 0.5, 0.17, P2.rgba(fg, 0.8), { font: MONO, weight: 500 });
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 5 });
 };
@@ -487,7 +487,7 @@ leavers.forEach((q, i) => { q.down = 0.15 + i * 0.12; });   // the five who are 
 team.forEach(({ x, z, yaw }, k) => put([3, 3], H.popup(boxPts, null, { x: x + 1.5, z: z - 0.4, yaw, materials: boxMat }), 0.9 + k * 0.12, { kind: 'box' }));
 
 // ================================================================================================================
-// CHAPTER 4: the startup: Cocos slots and a fishing table, phones on a test rack
+// CHAPTER 4: the startup: Cocos slots and a fishing table
 // ================================================================================================================
 team.forEach(({ x, z, yaw }, k) => put([4, 4], H.popup(tdPts, null, { x, z, yaw, materials: tdMat }), 0.2 + k * 0.08, { kind: 'desk' }));
 
@@ -552,21 +552,55 @@ const fishPaint = (P) => {
 };
 const fish = put([4, 4], H.popup(fishPts, fishPaint, { x: -14.5, z: -10, yaw: 0.3, scale: 1.05 }), 0.65, { kind: 'fish' });
 
-const phonePts = draw((g) => { D.rect(g, -2.7, 1.8, 5.4, 0.25, 0.04); D.rect(g, -2.5, 0, 0.2, 1.9); D.rect(g, 2.3, 0, 0.2, 1.9); for (const x of [-1.95, -0.65, 0.65, 1.95]) D.rect(g, x - 0.48, 1.95, 0.96, 1.75, 0.14); }, 5.6, 3.9, 'phones');
-const phonePaint = (P) => {
-  woodPrint(C.wood)(P);
-  const fps = [['iOS', C.green], ['Android', C.green], ['舊機', C.mustard], ['平板', C.green]];
-  P.parts((g, ink) => { for (const x of [-1.95, -0.65, 0.65, 1.95]) { g.fillStyle = ink(C.slate); D.rect(g, x - 0.48, 1.95, 0.96, 1.75, 0.14); g.fillStyle = ink('#132029', 'print'); D.rect(g, x - 0.38, 2.12, 0.76, 1.4, 0.06); } });
-  [-1.95, -0.65, 0.65, 1.95].forEach((x, i) => {
-    P.draw((g) => { g.strokeStyle = fps[i][1]; g.lineWidth = 0.04; g.beginPath(); for (let k = 0; k <= 10; k++) { const yy = 2.35 + (i === 2 ? (k < 5 ? 0.12 : 0.4) : 0.42) + Math.sin(k * 1.7 + i) * 0.05; k ? g.lineTo(x - 0.3 + k * 0.06, yy) : g.moveTo(x - 0.3, yy); } g.stroke(); });
-    txt(P, fps[i][0], x, 3.1, i === 2 ? 0.17 : 0.26, fps[i][1], { font: MONO, weight: 700 });
-    txt(P, '實測', x, 2.25, 0.12, '#7f9aa8', { font: MONO, weight: 500 });
+// the fix behind the Safari OOMs: Cocos' native download -> decode -> upload, held in a queue. Left: everything at once
+// (long tasks block the main thread, memory crosses the line); right: one at a time (short tasks, memory stays under)
+const queuePts = draw((g) => { D.rect(g, -3.1, 1.4, 6.2, 4.6, 0.1); seg(g, -2.2, 0, -1.8, 1.5, 0.18); seg(g, 2.2, 0, 1.8, 1.5, 0.18); D.rect(g, -3.2, 1.25, 6.4, 0.22, 0.05); }, 6.6, 6.1, 'queueBoard');
+const TEX = ['#e0ad45', '#5f7fa6', '#d9654a', '#3e9a72', '#8a6fb8', '#e0ad45'];
+const queuePaint = (P) => {
+  P.fill('#fbf8f1');
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.2, 0, -1.8, 1.5, 0.18); seg(g, 2.2, 0, 1.8, 1.5, 0.18); D.rect(g, -3.2, 1.25, 6.4, 0.22, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.1, 1.4, 6.2, 4.6, 0.1); });
+  P.draw((g) => {
+    const tile = (x, y, c, r = 0) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = c; g.fillRect(-0.13, -0.13, 0.26, 0.26); g.strokeStyle = C.ink; g.lineWidth = 0.025; g.strokeRect(-0.13, -0.13, 0.26, 0.26); g.restore(); };
+    const station = (x, y, k, busy) => {   // download, decode, upload
+      g.fillStyle = busy ? '#fde7e2' : '#eef0e6'; g.strokeStyle = C.ink; g.lineWidth = 0.035; g.beginPath(); g.roundRect(x - 0.3, y - 0.27, 0.6, 0.54, 0.08); g.fill(); g.stroke();
+      g.strokeStyle = C.slate; g.lineWidth = 0.05; g.lineCap = 'round'; g.beginPath();
+      if (k === 0) { g.moveTo(x, y + 0.15); g.lineTo(x, y - 0.08); g.moveTo(x - 0.1, y + 0.02); g.lineTo(x, y - 0.08); g.lineTo(x + 0.1, y + 0.02); g.moveTo(x - 0.15, y - 0.15); g.lineTo(x + 0.15, y - 0.15); }
+      else if (k === 1) { g.rect(x - 0.15, y - 0.12, 0.3, 0.24); g.moveTo(x - 0.15, y - 0.06); g.lineTo(x - 0.03, y + 0.04); g.lineTo(x + 0.05, y - 0.02); g.lineTo(x + 0.15, y + 0.06); }
+      else { g.rect(x - 0.12, y - 0.16, 0.24, 0.14); g.moveTo(x, y + 0.16); g.lineTo(x, y - 0.0); g.moveTo(x - 0.09, y + 0.07); g.lineTo(x, y + 0.16); g.lineTo(x + 0.09, y + 0.07); }
+      g.stroke();
+    };
+    const arrow = (x0, y0, x1, y1, c = C.ink) => { const a = Math.atan2(y1 - y0, x1 - x0); g.strokeStyle = c; g.lineWidth = 0.035; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.moveTo(x1 - Math.cos(a - 0.5) * 0.12, y1 - Math.sin(a - 0.5) * 0.12); g.lineTo(x1, y1); g.lineTo(x1 - Math.cos(a + 0.5) * 0.12, y1 - Math.sin(a + 0.5) * 0.12); g.stroke(); };
+    const badge = (x, y, ok) => { g.fillStyle = ok ? C.green : C.coral; D.ell(g, x, y, 0.17, 0.17); g.strokeStyle = '#fff'; g.lineWidth = 0.05; g.lineCap = 'round'; g.beginPath(); if (ok) { g.moveTo(x - 0.08, y); g.lineTo(x - 0.02, y - 0.07); g.lineTo(x + 0.09, y + 0.07); } else { g.moveTo(x - 0.07, y - 0.07); g.lineTo(x + 0.07, y + 0.07); g.moveTo(x + 0.07, y - 0.07); g.lineTo(x - 0.07, y + 0.07); } g.stroke(); };
+    g.fillStyle = '#e3e6ea'; g.fillRect(-0.012, 1.65, 0.024, 4.1);   // before | after
+    for (const [cx, ok] of [[-1.5, false], [1.5, true]]) {
+      const xs = [cx - 0.8, cx, cx + 0.8], sy = 4.45;
+      badge(cx - 1.3, 5.55, ok);
+      xs.forEach((x, k) => station(x, sy, k, !ok));
+      if (!ok) {   // a pile drops on all three at once
+        xs.forEach((x, k) => { for (let j = 0; j < 2; j++) tile(x - 0.12 + j * 0.2 + (k - 1) * 0.04, 5.2 + j * 0.16 + k * 0.05, TEX[k * 2 + j], (j - 0.5) * 0.5); arrow(x, 5.0, x, 4.8, C.coral); });
+      } else {     // single file through a gate, one tile in each station
+        for (let j = 0; j < 3; j++) tile(xs[0], 5.12 + j * 0.3, TEX[j + 2]);
+        g.fillStyle = C.mustard; g.fillRect(xs[0] - 0.24, 4.88, 0.48, 0.06);
+        xs.forEach((x, k) => { if (k < 2) arrow(x + 0.33, sy, x + 0.47, sy); });
+      }
+      // main thread: tall long tasks vs short even ones
+      const ty = 3.05, tx0 = cx - 1.25, tw = 2.5;
+      g.fillStyle = '#d7dbe0'; g.fillRect(tx0, ty - 0.02, tw, 0.02);
+      const blocks = ok ? Array.from({ length: 11 }, (_, i) => [i * 0.225, 0.14, 0.12]) : [[0.0, 0.18, 0.55], [0.5, 0.7, 0.62], [1.35, 0.32, 0.28], [1.75, 0.65, 0.55]];
+      for (const [x, w, h] of blocks) { g.fillStyle = ok ? C.green : h > 0.4 ? '#e5484d' : '#f0a43a'; g.fillRect(tx0 + x, ty, w, h); }
+      // memory against the OOM line
+      const my = 2.0, top = 2.62;
+      g.strokeStyle = '#e5484d'; g.lineWidth = 0.025; g.setLineDash([0.08, 0.06]); g.beginPath(); g.moveTo(tx0, top); g.lineTo(tx0 + tw, top); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = ok ? C.blue : '#e5484d'; g.lineWidth = 0.05; g.lineJoin = 'round'; g.beginPath();
+      for (let i = 0; i <= 20; i++) { const u = i / 20, v = ok ? 0.28 + 0.05 * Math.sin(i * 1.3) : 0.12 + u * 0.72 + 0.05 * Math.sin(i * 2.1); i ? g.lineTo(tx0 + u * tw, my + v) : g.moveTo(tx0, my + v); }
+      g.stroke();
+      if (!ok) { g.fillStyle = '#e5484d'; D.ell(g, tx0 + tw, my + 0.84, 0.07, 0.07); }
+    }
   });
-  P.glow((g) => { for (const x of [-1.95, -0.65, 0.65, 1.95]) g.fillRect(x - 0.38, 2.12, 0.76, 1.4); });
-  P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+  txt(P, 'OOM', 2.82, 2.74, 0.12, '#e5484d', { font: MONO, weight: 700, align: 'right' });
+  P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-const phones = put([5, 5], H.popup(phonePts, phonePaint, { x: 7.5, z: -4.5, yaw: -0.25 }), 0.8, { kind: 'phones' });
-H.glowing(phones.group);
+put([5, 5], H.popup(queuePts, queuePaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'queue', tip: { t: 'Cocos 原生載入排隊', d: '攔截 Cocos 原生的下載、解碼、上傳，改成排隊處理，消除 CPU long task 造成的畫面卡頓；用 Safari 側錄排查 GPU 記憶體的資源占比，避免 iPhone 上 OOM。' } });
 
 // ================================================================================================================
 // CHAPTER 5: the investor pulls out: the machines fold, a box of notes stays on the desk
@@ -1040,6 +1074,9 @@ const uxPaint = (P) => {
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 4 });
 };
 onDesk(7, uxPts, uxPaint, -0.75, -0.55, 1.0, { kind: 'ux' }, { yaw: 0.15 });
+// the agents I wire into the team's flow, on the desk while I consult
+const AI_TOOLS = [[-2.0, -2.5, 0.12, C.coral, 'Claude', 'Claude Code', '規格先寫好，再讓它動手'], [-1.3, -1.7, -0.1, C.slate, 'Codex', 'CLI · Agent', '平行開幾條任務'], [2.35, -1.95, -0.18, C.navy, 'Cursor', 'IDE', '邊寫邊改，最順手']];
+for (const [x, z, yaw, bg, label, sub, line] of AI_TOOLS) onDesk([7, 7], notePts, notePaint(bg, '#f4ecdc', label, sub, 0.34), x, z, 1.4 + x * 0.05, { kind: 'aitool', say: line }, { yaw });
 
 // ---- ch8: next: team pain points, each one flips over to what AI does about it ---------------------------------
 const painPts = draw((g) => { D.rect(g, -1.7, 1.2, 3.4, 2.1, 0.1); D.rect(g, -0.1, 0, 0.2, 1.3); D.ell(g, 0, 0.05, 0.6, 0.1); }, 3.6, 3.4, 'pain');
@@ -1507,11 +1544,12 @@ function pickAt(cx, cy) {
 let hoverInfo = null, hoverT = 0, down = null;
 const reelOf = (info) => { const k = info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null)); const r = k && REELS[k]; return r && (r.src || r.link || r.clips?.length) ? k : null; };   // a reel with no recording yet stays closed
 const reelTip = document.getElementById('reelTip'); let reelH = null;
-function showReelTip(info) {
-  const k = reelOf(info);
-  if (!k) { reelTip.classList.remove('on'); reelH = null; return; }
+function showReelTip(info) {   // a recording's title and blurb, or a card's own tip (no recording to open)
+  const k = reelOf(info), tip = k ? REELS[k] : info?.tip;
+  if (!tip) { reelTip.classList.remove('on'); reelH = null; return; }
   if (reelH === info.h) return;
-  reelH = info.h; reelTip.querySelector('b').textContent = REELS[k].t; reelTip.querySelector('span').textContent = REELS[k].d;
+  reelH = info.h; reelTip.querySelector('b').textContent = tip.t; reelTip.querySelector('span').textContent = tip.d;
+  reelTip.querySelector('em').style.display = k ? '' : 'none'; reelTip.querySelector('br').style.display = k ? '' : 'none';
   reelTip.classList.remove('on'); void reelTip.offsetWidth; reelTip.classList.add('on');
 }
 addEventListener('pointermove', (e) => {
@@ -1543,6 +1581,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'lamp') { lampOn = !lampOn; for (const L of H.lampLights) L.userData.k = lampOn ? 1 : 0; if (!glide) H.mixMood(MOODOF[cur]); lamp.pivot.children[0].userData.setGlow?.(lampOn ? (cur === 0 ? 1.4 : 0.35) : 0); }
   else if (info.kind === 'vue2' && cur >= 1) say(info.h, 'Options API，陪了我好幾年', 2.0);
   else if (info.kind === 'vue3' && cur >= 1) say(info.h, '<script setup> 真香', 2.0);
+  else if (info.kind === 'aitool') say(info.h, info.say, 2.0);
   else if (info.kind === 'go' && cur >= 1) say(info.h, '後端 API 也自己寫', 2.0);
   else if (info.kind === 'flag') say(info.h, 'Tech Lead · 10+ 人', 3.0);
   else if (info.kind === 'rack') say(info.h, 'Go RESTful API 與服務', 6.6);
@@ -1550,7 +1589,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'slot') { leverT = time; spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
   else if (info.kind === 'fishscreen') { if (lastHit.uv) shootAt(lastHit.uv.x, lastHit.uv.y); }
   else if (info.kind === 'fish') say(info.h, 'Go 機器人伺服器派了 3 個機器人上桌', 6.8);
-  else if (info.kind === 'phones') say(info.h, '每一台都要實測', 4.0);
+  else if (info.kind === 'queue') say(info.h, '下載、解碼、上傳排隊來，主執行緒不塞車', 6.4);
   else if (info.kind === 'box') say(info.h, '收好了', 1.8);
   else if (info.kind === 'notes') say(info.h, 'Spine 快取、貼圖壓縮、Label 快取…', 2.0);
   else if (info.kind === 'bot') say(info.h, info.say, 3.6);
