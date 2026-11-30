@@ -491,16 +491,18 @@ team.forEach(({ x, z, yaw }, k) => put([3, 3], H.popup(boxPts, null, { x: x + 1.
 team.forEach(({ x, z, yaw }, k) => put([4, 4], H.popup(tdPts, null, { x, z, yaw, materials: tdMat }), 0.2 + k * 0.08, { kind: 'desk' }));
 
 const SLOT = { sx: -1.45, sy: 1.3, sw: 2.9, sh: 4.35 };
+// the pull handle is its own part (leverPivot below), so it can swing down on each spin
+const LEVER = { x: 1.875, y: 3.325, len: 1.5, rest: -0.47, down: -2.45 };
 const slotPts = draw((g) => {
   D.rect(g, -2.1, 0, 4.2, 0.5, 0.08); D.rect(g, -1.9, 0.3, 3.8, 5.65, 0.25); D.ell(g, 0, 6.05, 1.6, 0.55);
-  seg(g, 1.85, 3.3, 2.55, 4.6, 0.16); D.ell(g, 2.58, 4.7, 0.27, 0.27); D.rect(g, 1.7, 3.1, 0.35, 0.45, 0.08);
+  D.rect(g, 1.7, 3.1, 0.35, 0.45, 0.08);
 }, 5.8, 6.6, 'slot');
 const slotPaint = (P) => {
   P.fill(C.coral);
   P.parts((g, ink) => {
-    g.fillStyle = ink(C.slate); D.rect(g, -2.1, 0, 4.2, 0.5, 0.08); seg(g, 1.85, 3.3, 2.55, 4.6, 0.16); D.rect(g, 1.7, 3.1, 0.35, 0.45, 0.08);
+    g.fillStyle = ink(C.slate); D.rect(g, -2.1, 0, 4.2, 0.5, 0.08); D.rect(g, 1.7, 3.1, 0.35, 0.45, 0.08);
     g.fillStyle = ink(C.coral); D.rect(g, -1.9, 0.3, 3.8, 5.65, 0.25);
-    g.fillStyle = ink(C.mustard); D.ell(g, 0, 6.05, 1.6, 0.55); D.ell(g, 2.58, 4.7, 0.27, 0.27);
+    g.fillStyle = ink(C.mustard); D.ell(g, 0, 6.05, 1.6, 0.55);
     g.fillStyle = ink(C.coralD); D.rect(g, -1.62, 1.15, 3.24, 4.65, 0.14);
     g.fillStyle = ink(C.slate); D.rect(g, -1.6, 0.55, 3.2, 0.48, 0.08);
   });
@@ -511,6 +513,26 @@ const slotPaint = (P) => {
 };
 const slot = put([4, 4], H.popup(slotPts, slotPaint, { x: 13.5, z: -10, yaw: -0.3, scale: 1.15 }), 0.5, { kind: 'slot' });
 H.glowing(slot.group);
+// the handle: a slate rod and a mustard knob on a pivot at its mount, hung on the card's front face
+const leverPivot = new THREE.Group();
+leverPivot.position.set(LEVER.x, LEVER.y, 0.09);
+leverPivot.rotation.z = LEVER.rest;
+const leverRod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, LEVER.len, 12), paperMaterial({ color: C.slate, map: H.paper.map }));
+leverRod.position.y = LEVER.len / 2;
+const leverKnob = new THREE.Mesh(new THREE.SphereGeometry(0.27, 18, 12), paperMaterial({ color: C.mustard, map: H.paper.map }));
+leverKnob.position.y = LEVER.len;
+leverPivot.add(leverRod, leverKnob);
+leverPivot.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.pick = { kind: 'slot', h: slot }; picks.push(o); } });
+slot.pivot.children[0].add(leverPivot);
+// a pull: down over 0.3 s, back up over 0.65 s
+let leverT = -9;
+function stepLever(t) {
+  const e = t - leverT;
+  let k = 0;
+  if (e >= 0 && e < 0.3) k = Math.sin((e / 0.3) * Math.PI / 2);
+  else if (e >= 0.3 && e < 0.95) k = Math.cos(((e - 0.3) / 0.65) * Math.PI / 2);
+  leverPivot.rotation.z = LEVER.rest + (LEVER.down - LEVER.rest) * k;
+}
 
 const FISH = { sx: -3.1, sy: 2.3, sw: 6.2, sh: 3.0 };
 const fishPts = draw((g) => { D.rect(g, -3.0, 0, 6.0, 2.3, 0.12); D.rect(g, -3.45, 2.0, 6.9, 3.6, 0.25); D.rect(g, -2.4, 5.4, 4.8, 0.75, 0.25); }, 7.2, 6.3, 'fish');
@@ -1313,7 +1335,7 @@ const POSES = [
   { t: [0.4, 3.4, -3.2], yaw: -6, pitch: 40, dist: 34 },
   { t: [-3.2, 3.6, -3.6], yaw: -2, pitch: 40, dist: 39 },
   { t: [-0.6, 3.0, -4.2], yaw: 0, pitch: 40, dist: 46 },
-  { t: [0.5, 3.0, 0.5], yaw: -8, pitch: 46, dist: 30 },
+  { t: [2.6, 2.6, 2.2], yaw: -8, pitch: 30, dist: 30 },
 ];
 const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'day', 'golden'];
 const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'next', 'next'];
@@ -1411,7 +1433,7 @@ H.onStep((t, dt) => {
   }
   if (t - lastScreen > 1 / 20) { lastScreen = t; drawScreen(t); }
   if (t - lastFishDraw > 1 / 24) { lastFishDraw = t; if (slot.group.visible) drawSlot(t); if (fish.group.visible) drawFish(t); }
-  if (slot.group.visible) stepSlot(dt);
+  if (slot.group.visible) { stepSlot(dt); stepLever(t); }
   if (t - lastLive > 1 / 15) { lastLive = t; for (const l of lives) if (l.h.group.visible) { l.fn(l.L.g, l.L.c.width, l.L.c.height, t); l.L.tex.needsUpdate = true; } }
   if (figure.group.visible) figure.pivot.children[0].rotation.y = t * 0.9;
   if (monitor.group.visible && t - cham.last > 1 / 15) {
@@ -1454,7 +1476,7 @@ function pickAt(cx, cy) {
   return hit ? hit.object.userData.pick : null;
 }
 let hoverInfo = null, hoverT = 0, down = null;
-const reelOf = (info) => { const k = info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null)); const r = k && REELS[k]; return r && (r.src || r.link) ? k : null; };   // a reel with no recording yet stays closed
+const reelOf = (info) => { const k = info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null)); const r = k && REELS[k]; return r && (r.src || r.link || r.clips?.length) ? k : null; };   // a reel with no recording yet stays closed
 const reelTip = document.getElementById('reelTip'); let reelH = null;
 function showReelTip(info) {
   const k = reelOf(info);
@@ -1495,7 +1517,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'flag') say(info.h, 'Tech Lead · 10+ 人', 3.0);
   else if (info.kind === 'rack') say(info.h, 'Go RESTful API 與服務', 6.6);
   else if (info.kind === 'board') say(info.h, 'Sprint 24：還剩 3 張卡', 5.6);
-  else if (info.kind === 'slot') { spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
+  else if (info.kind === 'slot') { leverT = time; spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
   else if (info.kind === 'fishscreen') { if (lastHit.uv) shootAt(lastHit.uv.x, lastHit.uv.y); }
   else if (info.kind === 'fish') say(info.h, 'Go 機器人伺服器派了 3 個機器人上桌', 6.8);
   else if (info.kind === 'phones') say(info.h, '每一台都要實測', 4.0);
@@ -1564,10 +1586,35 @@ document.querySelectorAll('#dots button').forEach((b, i) => b.addEventListener('
 card.querySelector('.more').addEventListener('click', () => { const o = card.classList.toggle('open'); card.querySelector('.more').textContent = o ? '收起 ▴' : '看更多 ▾'; });
 
 // ---- recordings and contact: a paper sheet that unfolds over the scene ------------------------------------------------
-// videos go in ./reels/<key>.mp4: set src when a recording is ready (record with mock data: no game names, no internal hosts)
+// recordings go in ./reels/: src for one video, clips for a sequence (record with mock data: no game names, no internal hosts)
 const REELS = {
-  model3d: { t: 'AI + Tripo + Blender：3D 角色流程', d: '從 AI 生成模型、Blender 修整綁骨，到動畫匯入 Cocos 的實際操作。', src: null },
-  perf: { t: 'slot-page-perf 實跑', d: '給一個網址，跑出載入、幀率、記憶體三個分數和優化清單。分數會隨裝置不同，最好的驗證方式是 clone 下來，用你自己的手機跑一次。', src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗' },
+  model3d: {
+    t: 'AI + Tripo + Blender：3D 角色流程',
+    d: '從 Tripo 生成、Blender 綁骨走路，到放進 Cocos 3.3。',
+    clips: [
+      { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo 生成 3D 模型', lift: 1.28 },
+      { src: 'reels/model3d-blender-rig.gif', cap: '在 Blender 中拉骨架及調整動畫細節', lift: 1.22 },
+      { src: 'reels/model3d-cocos-ogre.gif', cap: 'Cocos 3.3：調整角色並加上對應的 particle' },
+      { src: 'reels/model3d-cocos-particles.gif', cap: 'Cocos 3.3：調整角色並加上對應的 particle' },
+    ],
+  },
+  perf: {
+    t: 'slot-page-perf 實跑',
+    d: '給一個網址，跑出載入、幀率、記憶體三個分數和優化清單。分數會隨裝置不同，最好的驗證方式是 clone 下來，用你自己的手機跑一次。',
+    src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
+    html: `<div class="runmeta">5×4 Ways 老虎機 · Cocos 3.8.8 · Fast 4G · 空快取 · 桌機 Chrome · 轉 37 次 + 加速 3 次</div>
+      <div class="scores">
+        <div><b class="r">46</b><span>載入階段</span></div>
+        <div><b class="g">95</b><span>幀率穩定度</span></div>
+        <div><b class="y">82</b><span>資源占用</span></div>
+      </div>
+      <ul class="fx">
+        <li><em class="r">載入</em>停在 76% 約 148 秒，之後卡頓最長 869 ms</li>
+        <li><em class="y">記憶體</em>56 張貼圖未壓縮，GPU 峰值約 251 MB，超過 300 MB 預算</li>
+        <li><em class="y">繪製</em>文字標籤在轉動中重畫 32 次；即時運算的 Spine 有 50 個</li>
+      </ul>
+      <p class="fxnote">轉動中約 60 FPS，JS heap 每轉只增 0.08 MB，沒有看到洩漏。免費遊戲沒量到（購買鈕的確認畫面沒有出現）。</p>`,
+  },
 };
 const sheet = document.getElementById('sheet'), sheetBody = sheet.querySelector('.body');
 const derpyMini = '<div class="derpy"><i>D</i><i>E</i><i>R</i><i>P</i><i>Y</i></div>';
@@ -1575,10 +1622,28 @@ function openSheet(html) { sheetBody.innerHTML = html; sheet.classList.add('on')
 function closeSheet() { sheet.classList.remove('on'); setTimeout(() => { if (!sheet.classList.contains('on')) sheetBody.innerHTML = ''; }, 350); }
 sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.x')) closeSheet(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+const clipMedia = (c) => {
+  const src = c.src || c, lift = c.lift ? ` class="lift" style="--lift:${c.lift}"` : '';
+  return /\.mp4($|\?)/i.test(src)
+    ? `<video${lift} src="${src}" autoplay muted loop playsinline></video>`
+    : `<img${lift} src="${src}" alt="">`;
+};
 function openReel(key) {
   const r = REELS[key]; if (!r) return;
-  const screen = r.src ? `<video src="${r.src}" autoplay muted loop playsinline></video>` : `<div class="soon">${derpyMini}<div>實錄準備中</div><small>會用示意資料錄製，不含遊戲名稱與內部網址。</small></div>`;
-  openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${screen}</div>${r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : ''}`);
+  const clips = r.clips?.length ? r.clips : (r.src ? [{ src: r.src, cap: '' }] : null);
+  const soon = `<div class="soon">${derpyMini}<div>實錄準備中</div><small>會用示意資料錄製，不含遊戲名稱與內部網址。</small></div>`;
+  const link = r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : '';
+  if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`); return; }
+  if (!clips) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${soon}</div>${link}`); return; }
+  const steps = clips.map((c, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="${c.cap || i + 1}">${i + 1}</button>`).join('');
+  openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen clips">${clipMedia(clips[0])}</div><div class="clipbar"><div class="steps">${steps}</div><p class="cap">${clips[0].cap || ''}</p></div>${link}`);
+  const screen = sheetBody.querySelector('.screen'), cap = sheetBody.querySelector('.cap');
+  sheetBody.querySelectorAll('.steps button').forEach((b) => b.addEventListener('click', () => {
+    const c = clips[+b.dataset.i];
+    sheetBody.querySelectorAll('.steps button').forEach((x) => x.classList.toggle('on', x === b));
+    screen.innerHTML = clipMedia(c);
+    if (cap) cap.textContent = c.cap || '';
+  }));
 }
 const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；尋找全職機會。</p>
   <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>電話</dt><dd><a href="tel:+886922859088">0922-859-088</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中</dd><dt>工作以外</dt><dd>喜歡用技術做工具解決身邊的痛點，例如為了自己投資寫的 <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest</a>、為教練約課需求做的 <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking</a>。</dd></dl>

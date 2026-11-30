@@ -13,7 +13,7 @@
   canvas { display: block; touch-action: none; }
   #ui { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
   .top { position: absolute; left: 28px; right: 28px; top: 22px; display: flex; justify-content: space-between; align-items: baseline;
-         font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--cream); mix-blend-mode: difference; }
+         font: 500 13px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--cream); mix-blend-mode: difference; }
   .top b { font: 900 15px/1 "Noto Serif TC", serif; letter-spacing: .06em; text-transform: none; }
 
   /* the caption: a die-cut label hinged on its bottom edge */
@@ -26,13 +26,13 @@
   @keyframes rise { 0% { transform: perspective(900px) rotateX(-92deg); } 100% { transform: perspective(900px) rotateX(0) rotate(-.6deg); } }
   #card::before { content: ""; position: absolute; top: -9px; left: 34px; width: 74px; height: 20px; background: rgba(224,173,69,.62); transform: rotate(-3deg);
                   box-shadow: 0 1px 2px rgba(80,50,20,.15); }
-  #card .idx { font: 700 11px/1 "JetBrains Mono", monospace; letter-spacing: .16em; color: var(--coral); margin-bottom: 12px; }
-  #card h1 { font: 900 clamp(24px, 3.2vw, 32px)/1.18 "Noto Serif TC", serif; margin: 0 0 10px; letter-spacing: .01em; }
-  #card p { font: 400 15px/1.75 "Noto Sans TC", sans-serif; margin: 0 0 14px; color: #4a3d33; }
+  #card .idx { font: 700 12px/1 "JetBrains Mono", monospace; letter-spacing: .16em; color: var(--coral); margin-bottom: 12px; }
+  #card h1 { font: 900 clamp(25px, 3.4vw, 34px)/1.18 "Noto Serif TC", serif; margin: 0 0 10px; letter-spacing: .01em; }
+  #card p { font: 400 16px/1.75 "Noto Sans TC", sans-serif; margin: 0 0 14px; color: #4a3d33; }
   #card .tip a { color: var(--coral); font-weight: 700; text-decoration: none; border-bottom: 1.5px solid rgba(217,101,74,.35); }
   #card .tip a:hover { border-bottom-color: var(--coral); }
   #card .tip:empty { display: none; }
-  #card .tip { font: 500 12.5px/1.55 "Noto Sans TC", sans-serif; color: #7a6450; display: block; }
+  #card .tip { font: 500 13.5px/1.55 "Noto Sans TC", sans-serif; color: #7a6450; display: block; }
   #card .tip::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--coral); box-sizing: border-box;
                        background: radial-gradient(circle, var(--coral) 0 2.5px, transparent 3px); display: inline-block; vertical-align: -2px; margin-right: 8px; animation: ping 1.8s ease-in-out infinite; }
   @keyframes ping { 50% { transform: scale(1.25); } }
@@ -40,7 +40,7 @@
   /* chapter ticks: 8 chapters, the sample has 3 */
   #dots { position: absolute; right: clamp(10px, 2vw, 28px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; pointer-events: auto; padding: 14px 14px 14px 16px; border-radius: 10px; background: rgba(46,37,32,.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   #dots button { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: 18px;
-                 font: 700 11.5px/1 "Noto Sans TC", sans-serif; color: rgba(244,236,220,.72); transition: color .3s; }
+                 font: 700 12.5px/1 "Noto Sans TC", sans-serif; color: rgba(244,236,220,.72); transition: color .3s; }
   #dots button::after { content: ""; width: 16px; height: 3px; border-radius: 2px; background: rgba(244,236,220,.75); box-shadow: 0 1px 0 rgba(60,35,15,.35); transition: width .4s cubic-bezier(.3,1.6,.5,1), background .3s; }
   #dots button:hover { color: rgba(244,236,220,.95); }
   #dots button.on::after { width: 34px; background: var(--coral); }
@@ -50,18 +50,18 @@
   #dots button span { text-shadow: 0 1px 2px rgba(40,20,10,.6); }
 
   #hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px;
-          font: 500 11px/1 "JetBrains Mono", monospace; letter-spacing: .2em; color: var(--cream); text-shadow: 0 1px 3px rgba(40,20,10,.6); transition: opacity .5s; }
+          font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .2em; color: var(--cream); text-shadow: 0 1px 3px rgba(40,20,10,.6); transition: opacity .5s; }
   #hint i { width: 12px; height: 12px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); animation: bob 1.6s ease-in-out infinite; }
   @keyframes bob { 50% { translate: 0 5px; } }
   #hint.gone { opacity: 0; }
   #end { position: absolute; right: clamp(16px, 4vw, 56px); bottom: clamp(18px, 6vh, 64px); max-width: 260px; padding: 12px 14px; background: var(--ink); color: var(--cream);
-         font: 500 12.5px/1.6 "Noto Sans TC", sans-serif; border-radius: 3px; transform-origin: 50% 100%; transform: perspective(700px) rotateX(-92deg); transition: transform .8s cubic-bezier(.3,1.5,.55,1) .6s; }
+         font: 500 13.5px/1.6 "Noto Sans TC", sans-serif; border-radius: 3px; transform-origin: 50% 100%; transform: perspective(700px) rotateX(-92deg); transition: transform .8s cubic-bezier(.3,1.5,.55,1) .6s; }
   #end b { color: var(--mustard); font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .12em; display: block; margin-bottom: 4px; }
   #end.on { transform: perspective(700px) rotateX(0) rotate(.8deg); }
 
   #bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
   .bubble { position: absolute; left: 0; top: 0; padding: 8px 12px 9px; background: var(--cream); color: var(--ink); border-radius: 10px; white-space: nowrap;
-            font: 700 13.5px/1.2 "Noto Sans TC", sans-serif; box-shadow: 0 1px 0 #c8b897, 0 8px 16px -8px rgba(60,35,15,.6); animation: pop .5s cubic-bezier(.3,1.7,.5,1); transform-origin: 50% 100%; margin-top: -12px; }
+            font: 700 14.5px/1.2 "Noto Sans TC", sans-serif; box-shadow: 0 1px 0 #c8b897, 0 8px 16px -8px rgba(60,35,15,.6); animation: pop .5s cubic-bezier(.3,1.7,.5,1); transform-origin: 50% 100%; margin-top: -12px; }
   .bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--cream); }
   .bubble.out { opacity: 0; transition: opacity .3s; }
   @keyframes pop { from { scale: .2; } }
@@ -72,46 +72,63 @@
   @keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(2.2); } 12% { opacity: .92; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } 75% { opacity: .92; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
 
   /* caption: one line, one number, the rest on demand */
-  #card .stat { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 8px; }
-  #card .stat b { font: 900 clamp(26px, 3.4vw, 34px)/1 "JetBrains Mono", monospace; color: var(--coral); letter-spacing: -.02em; }
-  #card .stat span { font: 700 13px/1.3 "Noto Sans TC", sans-serif; color: #7a6450; }
+  #card .stat { --sm: 14px; display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+  #card .stat b { font: 900 calc(var(--sm) * 2)/1.15 "JetBrains Mono", monospace; color: var(--coral); letter-spacing: -.02em; white-space: nowrap; }
+  #card .stat span { font: 700 var(--sm)/1.15 "Noto Sans TC", sans-serif; color: #7a6450; }
   #card .stat:empty, #card .stat.none { display: none; }
-  #card p.short { font-size: 15.5px; margin-bottom: 8px; color: #3d322a; }
-  #card p.long { display: none; font-size: 14px; line-height: 1.7; color: #5c4a3c; margin: 0 0 12px; }
+  #card p.short { font-size: 16.5px; margin-bottom: 8px; color: #3d322a; }
+  #card p.long { display: none; font-size: 15px; line-height: 1.7; color: #5c4a3c; margin: 0 0 12px; }
   #card.open p.long { display: block; }
-  #card .more { all: unset; cursor: pointer; font: 700 12px/1 "Noto Sans TC", sans-serif; color: var(--coral); margin: 0 0 12px; display: inline-block; }
+  #card .more { all: unset; cursor: pointer; font: 700 13px/1 "Noto Sans TC", sans-serif; color: var(--coral); margin: 0 0 12px; display: inline-block; }
   #card .more:empty { display: none; }
   /* contact button, always there */
   #talk { position: absolute; right: clamp(14px, 3vw, 28px); top: 52px; pointer-events: auto; cursor: pointer; border: 0; padding: 9px 14px 10px; border-radius: 999px;
-          background: var(--coral); color: #fff; font: 700 13px/1 "Noto Sans TC", sans-serif; box-shadow: 0 1px 0 #a8452f, 0 8px 16px -8px rgba(60,35,15,.6); transition: transform .2s; }
+          background: var(--coral); color: #fff; font: 700 14px/1 "Noto Sans TC", sans-serif; box-shadow: 0 1px 0 #a8452f, 0 8px 16px -8px rgba(60,35,15,.6); transition: transform .2s; }
   #talk:hover { transform: translateY(-1px) rotate(-1deg); }
   /* hover tag on pieces that have a recording */
   #reelTip { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; padding: 10px 13px 11px; max-width: 230px; background: var(--paper); border-radius: 4px;
-             box-shadow: 0 1px 0 #cdbd9f, 0 12px 22px -12px rgba(60,35,15,.7); font: 500 12.5px/1.5 "Noto Sans TC", sans-serif; color: #5c4a3c; opacity: 0; transform-origin: 50% 100%; transition: opacity .2s; }
+             box-shadow: 0 1px 0 #cdbd9f, 0 12px 22px -12px rgba(60,35,15,.7); font: 500 13.5px/1.5 "Noto Sans TC", sans-serif; color: #5c4a3c; opacity: 0; transform-origin: 50% 100%; transition: opacity .2s; }
   #reelTip.on { opacity: 1; animation: pop .45s cubic-bezier(.3,1.7,.5,1); }
-  #reelTip b { display: block; font: 900 14px/1.3 "Noto Sans TC", sans-serif; color: var(--ink); margin-bottom: 3px; }
-  #reelTip em { display: inline-block; margin-top: 6px; font: 700 11.5px/1 "JetBrains Mono", monospace; font-style: normal; color: #fff; background: var(--coral); padding: 5px 8px; border-radius: 4px; }
+  #reelTip b { display: block; font: 900 15px/1.3 "Noto Sans TC", sans-serif; color: var(--ink); margin-bottom: 3px; }
+  #reelTip em { display: inline-block; margin-top: 6px; font: 700 12.5px/1 "JetBrains Mono", monospace; font-style: normal; color: #fff; background: var(--coral); padding: 5px 8px; border-radius: 4px; }
   /* the sheet: a recording, or the contact card */
-  #sheet { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(46,37,32,.5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  #sheet { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding-top: 9vh; box-sizing: border-box; background: rgba(46,37,32,.5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
   #sheet.on { opacity: 1; visibility: visible; }
   #sheet .paper { position: relative; width: min(720px, calc(100vw - 28px)); max-height: calc(100vh - 40px); overflow: auto; box-sizing: border-box; padding: 26px 26px 22px; background: var(--paper);
                   background-image: radial-gradient(rgba(120,90,50,.06) 1px, transparent 1.2px); background-size: 5px 5px; border-radius: 4px; box-shadow: 0 2px 0 #b9a582, 0 30px 60px -20px rgba(30,15,5,.7);
                   transform-origin: 50% 100%; transform: perspective(1000px) rotateX(-70deg); transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
   #sheet.on .paper { transform: perspective(1000px) rotateX(0) rotate(-.4deg); }
   #sheet .x { position: absolute; right: 12px; top: 10px; all: unset; cursor: pointer; font: 400 26px/1 sans-serif; color: #7a6450; position: absolute; right: 16px; top: 12px; }
-  #sheet h2 { font: 900 24px/1.25 "Noto Serif TC", serif; margin: 0 0 6px; }
-  #sheet .sub { font: 500 14px/1.6 "Noto Sans TC", sans-serif; color: #5c4a3c; margin: 0 0 16px; }
+  #sheet h2 { font: 900 26px/1.25 "Noto Serif TC", serif; margin: 0 0 6px; }
+  #sheet .sub { font: 500 15px/1.6 "Noto Sans TC", sans-serif; color: #5c4a3c; margin: 0 0 16px; }
   #sheet .screen { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #1d1712; display: grid; place-items: center; }
-  #sheet video { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  #sheet .soon { display: flex; flex-direction: column; align-items: center; gap: 18px; color: #e9dfcb; font: 700 15px/1.5 "Noto Sans TC", sans-serif; text-align: center; padding: 20px; }
-  #sheet .soon small { font: 500 12.5px/1.6 "Noto Sans TC", sans-serif; color: #b8a994; }
+  #sheet video, #sheet .screen img { width: 100%; height: 100%; object-fit: contain; background: #14110e; }
+  #sheet video.lift, #sheet .screen img.lift { object-fit: cover; transform: scale(var(--lift, 1.2)); transform-origin: center bottom; }
+  #sheet .screen.clips { aspect-ratio: 4 / 3; }
+  #sheet .clipbar { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  #sheet .steps { display: flex; gap: 6px; flex: none; }
+  #sheet .steps button { all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; text-align: center; font: 700 14px/28px "JetBrains Mono", monospace; background: #e7dcc6; color: var(--ink); }
+  #sheet .steps button.on { background: var(--coral); color: #fff; }
+  #sheet .clipbar .cap { margin: 0; font: 500 14.5px/1.45 "Noto Sans TC", sans-serif; color: #5c4a3c; }
+  #sheet .runmeta { font: 700 12.5px/1.5 "JetBrains Mono", monospace; color: #7a6450; margin: 0 0 12px; }
+  #sheet .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+  #sheet .scores div { background: #fbf8f1; border-radius: 6px; padding: 12px 10px; text-align: center; box-shadow: 0 1px 0 #cdbd9f; }
+  #sheet .scores b { display: block; font: 900 34px/1 "JetBrains Mono", monospace; }
+  #sheet .scores span { display: block; margin-top: 6px; font: 700 13.5px/1.2 "Noto Sans TC", sans-serif; color: #5c4a3c; white-space: nowrap; }
+  #sheet .r { color: #d93025; } #sheet .y { color: #e2a336; } #sheet .g { color: #188038; }
+  #sheet ul.fx { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  #sheet ul.fx li { font: 500 15px/1.5 "Noto Sans TC", sans-serif; color: #3d322a; background: #fbf8f1; border-radius: 6px; padding: 10px 12px; }
+  #sheet ul.fx em { font: 900 13px/1 "Noto Sans TC", sans-serif; font-style: normal; margin-right: 8px; white-space: nowrap; }
+  #sheet .fxnote { font: 500 14px/1.6 "Noto Sans TC", sans-serif; color: #5c4a3c; margin: 12px 0 0; }
+  #sheet .soon { display: flex; flex-direction: column; align-items: center; gap: 18px; color: #e9dfcb; font: 700 16px/1.5 "Noto Sans TC", sans-serif; text-align: center; padding: 20px; }
+  #sheet .soon small { font: 500 13.5px/1.6 "Noto Sans TC", sans-serif; color: #b8a994; }
   #sheet .soon .derpy i { width: 30px; height: 38px; font-size: 22px; }
   #sheet .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-  #sheet .acts a { text-decoration: none; font: 700 14px/1 "Noto Sans TC", sans-serif; padding: 11px 14px; border-radius: 6px; background: var(--ink); color: var(--cream); }
+  #sheet .acts a { text-decoration: none; font: 700 15px/1 "Noto Sans TC", sans-serif; padding: 11px 14px; border-radius: 6px; background: var(--ink); color: var(--cream); }
   #sheet .acts a.main { background: var(--coral); color: #fff; }
-  #sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 4px 0 6px; font: 500 15px/1.4 "Noto Sans TC", sans-serif; }
+  #sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 4px 0 6px; font: 500 16px/1.4 "Noto Sans TC", sans-serif; }
   #sheet dt { color: #7a6450; font-weight: 700; } #sheet dd { margin: 0; } #sheet dd a { color: var(--coral); font-weight: 700; text-decoration: none; }
-  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; background: radial-gradient(ellipse at 50% 45%, #ece3d2, #ddd1bb); z-index: 9; font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .2em; color: #7a6450; transition: opacity .7s ease, visibility .7s; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; background: radial-gradient(ellipse at 50% 45%, #ece3d2, #ddd1bb); z-index: 9; font: 500 13px/1 "JetBrains Mono", monospace; letter-spacing: .2em; color: #7a6450; transition: opacity .7s ease, visibility .7s; }
   #loading.done { opacity: 0; visibility: hidden; }
   /* DERPY: five letter cards hinged at the base, popping up one by one like a pop-up book, then folding flat again */
   .derpy { display: flex; gap: 8px; perspective: 420px; perspective-origin: 50% 0%; }
@@ -134,7 +151,7 @@
   #loadMsg { min-height: 12px; }
   @media (max-width: 640px) {
     #card { left: 12px; right: 12px; width: auto; bottom: 14px; padding: 18px 18px 14px; }
-    #card p { font-size: 14px; line-height: 1.65; margin-bottom: 10px; }
+    #card p { font-size: 15px; line-height: 1.65; margin-bottom: 10px; }
     #dots { top: 96px; transform: none; gap: 6px; padding: 10px; }
     #dots button span { display: none; }
     #talk { top: 48px; }
