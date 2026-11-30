@@ -48,7 +48,7 @@ const H = createHarness({
   view: { pitch: 40, dist: 25, target: [0, 3.4, -0.6], fov: 28, yaw: 12 },
   autoOpen: false, roam: true, mood: 'night', moods: MOOD_SET,
   light: { ground: '#a8957a', leak: '#9a6440', shadowExtent: 38, distance: 90, mapSize: 2048, target: new THREE.Vector3(0, 0, -6) },
-  lens: { haze: '#d9ccb2', hazeStart: 40, hazeEnd: 110, hazeAmount: 0.22, focusBand: 0.36, ramp: 0.34, maxBlur: 12, vignette: 0.05, greenDesat: 0.1 },
+  lens: { taps: 16, samples: 2, haze: '#d9ccb2', hazeStart: 40, hazeEnd: 110, hazeAmount: 0.22, focusBand: 0.36, ramp: 0.34, maxBlur: 12, vignette: 0.05, greenDesat: 0.1 },
 });
 
 // ---- helpers ----------------------------------------------------------------------------------------------------
@@ -1343,7 +1343,7 @@ const allPieces = pieces.map(({ h }) => h);
 // ---- performance: shadows re-render only while something moves; the pixel ratio follows the frame rate ---------------
 H.renderer.shadowMap.autoUpdate = false;
 let lastShadow = -1, perfT0 = -1, perfN = 0, steadyUp = 0;
-const PR0 = Math.min(devicePixelRatio || 1, 1.5);
+const PR0 = Math.min(devicePixelRatio || 1, 1.25);
 let prCap = PR0;
 H.setPixelCap?.(prCap);
 function governor(t) {
@@ -1360,7 +1360,7 @@ H.onStep((t, dt) => {
   governor(t);
   let busy = !!glide || wobbles.size > 0 || confetti.some((c) => !c.rest);
   for (const h of allPieces) { h.group.visible = h.p > 0.002 || (h.open === 1 && !h.pending); if (!busy && h.group.visible && h.p > 0.002 && h.p < 0.999) busy = true; }
-  if (busy || t - lastShadow > 1 / 10) { H.renderer.shadowMap.needsUpdate = true; lastShadow = t; }   // a piece folded away is out of the book until its page turns
+  if (busy || t - lastShadow > 1 / 4) { H.renderer.shadowMap.needsUpdate = true; lastShadow = t; }   // idle: the bots' sway and the turning fish need only a few shadow updates a second   // a piece folded away is out of the book until its page turns
   for (const [h, w] of wobbles) { const e = t - w.t0; if (e > 1.6) { wobbles.delete(h); continue; } h.pivot.rotation.x += w.amp * Math.sin(e * 17) * Math.exp(-e * 3.6); }
   if (t - lastTick > 0.55 && (screenMode === 'odds')) {
     lastTick = t; const i = Math.floor(Math.random() * odds.length), j = Math.floor(Math.random() * 3), d = (Math.random() - 0.5) * 0.3;
