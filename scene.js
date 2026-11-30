@@ -746,14 +746,14 @@ const boardPaint = (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
   txt(P, 'slot-page-perf', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
   txt(P, '從網頁定錨 HTML5 slot 效能 · Codex / Claude Code / Cursor 都能跑', -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
-  [[-2.35, 54, '載入階段'], [-0.35, 90, '幀率穩定度'], [1.65, 71, '資源占用']].forEach(([x, v, l]) => { const AMBER = v < 60 ? '#d93025' : v >= 90 ? '#188038' : '#e2a336';   // red / green / amber, like the report
+  [[-2.35, 54, '載入階段'], [-0.35, 12, '幀率穩定度'], [1.65, 57, '資源占用']].forEach(([x, v, l]) => { const AMBER = v < 60 ? '#d93025' : v >= 90 ? '#188038' : '#e2a336';   // red / green / amber, like the report
     P.draw((g) => { g.lineWidth = 0.1; g.strokeStyle = '#e6e8eb'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, 0, 7); g.stroke(); g.strokeStyle = AMBER; g.lineCap = 'round'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, Math.PI / 2, Math.PI / 2 - v / 100 * Math.PI * 2, true); g.stroke(); });
     txt(P, String(v), x + 0.35, 4.85, 0.38, AMBER, { font: MONO, weight: 700 });
     txt(P, l, x + 0.35, 4.05, 0.17, AMBER, { font: SANS, weight: 700 });
   });
   P.draw((g) => { g.fillStyle = '#e3e6ea'; g.fillRect(-3.35, 3.75, 6.7, 0.025); });
   txt(P, '可優化項目', -3.35, 3.48, 0.18, C.ink, { font: SANS, weight: 900, align: 'left' });
-  const todo = [['P1', '#e8710a', 'Label 文字沒變卻重畫上傳 33.9 MB'], ['P1', '#e8710a', '246 個即時運算 Spine、179 個看不見還在算'], ['P1', '#e8710a', '212 張貼圖沒壓縮，約 130 MB'], ['P2', '#c98a12', 'draw call 越轉越多：65.7 → 97']];
+  const todo = [['P0', '#d93025', '載入時頓了 7 次，最長 845 ms'], ['P1', '#e8710a', '記憶體推估 512 MB，佔預算 171%'], ['P1', '#e8710a', '354 個即時運算的 Spine，18107 根骨頭'], ['P2', '#c98a12', '遊戲規則每幀畫 160 次，是待機的 1.7 倍']];
   todo.forEach(([b, c, t], i) => {
     const y = 3.08 - i * 0.37;
     P.draw((g) => { g.fillStyle = c; g.fillRect(-3.35, y - 0.12, 0.38, 0.24); g.fillStyle = '#e3e6ea'; g.fillRect(-3.35, y - 0.2, 6.7, 0.012); });
@@ -1735,6 +1735,27 @@ document.querySelectorAll('#dots button').forEach((b, i) => b.addEventListener('
 card.querySelector('.more').addEventListener('click', () => { const o = card.classList.toggle('open'); card.querySelector('.more').textContent = o ? '收起 ▴' : '看更多 ▾'; });
 
 // ---- recordings and contact: a paper sheet that unfolds over the scene ------------------------------------------------
+// the perf reel: one real run of slot-page-perf, laid out like its own report (identifying names removed)
+function perfReport() {
+  const ring = (v, c, dashed) => `<svg viewBox="0 0 112 112" width="96" height="96" aria-hidden="true"><circle cx="56" cy="56" r="46" fill="none" stroke="#e7dfd0" stroke-width="7"/><circle cx="56" cy="56" r="46" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(v / 100 * 289.03).toFixed(2)} 289.03" transform="rotate(-90 56 56)"/>${dashed ? `<circle cx="56" cy="56" r="52" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="5 4" opacity=".5"/>` : ''}<text x="56" y="57" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="700" font-family="'JetBrains Mono',monospace" fill="${c}">${v}</text></svg>`;
+  const gauges = [[54, '#f76b15', '載入階段', '扣分最多：載入時卡頓 845 ms'], [12, '#e5484d', '幀率穩定度', '幀率上限 40，55 FPS 以上 0%'], [57, '#f76b15', '資源占用', '扣分最多：面板關掉後殘留 39.7 MB', '暫定 · 量到 80%']];
+  const evcard = `<svg viewBox="0 0 560 142" width="560" height="142" font-family="'Noto Sans TC',sans-serif"><rect width="560" height="142" fill="#fbf8f1"/><rect x="44" y="20" width="508" height="76" fill="#f1ebdf"/><line x1="44" x2="552" y1="84.5" y2="84.5" stroke="#9a8b78" stroke-dasharray="3 3"/><text x="40" y="88.5" font-size="10" text-anchor="end" fill="#9a8b78">16.7</text><text x="40" y="29" font-size="10" text-anchor="end" fill="#9a8b78">110 ms</text>${[151.3, 183.0, 214.8, 246.5].map((x) => `<rect x="${x}" y="84.4" width="29.8" height="11.6" fill="#7a6450"/>`).join('')}<rect x="278.3" y="61.5" width="29.8" height="34.5" fill="#f76b15"/>${[310.0, 341.8, 373.5].map((x) => `<rect x="${x}" y="84.4" width="29.8" height="11.6" fill="#7a6450"/>`).join('')}<rect x="405.3" y="73" width="29.8" height="23" fill="#7a6450"/><rect x="437" y="61.5" width="29.8" height="34.5" fill="#7a6450"/>${[468.8, 500.5].map((x) => `<rect x="${x}" y="84.5" width="29.8" height="11.5" fill="#7a6450"/>`).join('')}<rect x="532.3" y="84.3" width="18.7" height="11.7" fill="#7a6450"/>${[[405.3, 29.8], [437, 29.8], [468.8, 29.8], [500.5, 29.8], [532.3, 18.7]].map(([x, w]) => `<rect x="${x}" y="102" width="${w}" height="6" fill="#8e4ec6"/>`).join('')}<text x="420.2" y="120" font-size="10" text-anchor="middle" fill="#8e4ec6">25 MB</text><text x="483.7" y="120" font-size="10" text-anchor="middle" fill="#8e4ec6">64 MB</text><rect x="289.6" y="14" width="8" height="4" fill="#e5484d"/><text x="44" y="136" font-size="10" fill="#9a8b78">−2 秒</text><text x="298" y="136" font-size="10" text-anchor="middle" fill="#2e2520">卡頓</text><text x="552" y="136" font-size="10" text-anchor="end" fill="#9a8b78">+2 秒</text><text x="4" y="58" font-size="10" fill="#7a6450">最慢</text><text x="4" y="70" font-size="10" fill="#7a6450">一幀</text></svg>`;
+  const items = [
+    ['P0', 'red', '載入時頓了 7 次，最長 845 ms', '主執行緒只花了 0.4 ms，判定是在等下載；同一刻上傳了 24.8 MB 貼圖。', '先看這個請求有沒有被同網域的其他請求堵住，大檔改到進遊戲前載完。', evcard],
+    ['P0', 'red', '打開遊戲規則時畫面停了 271 ms', '主執行緒 23 ms，同一段時間上傳了 6 MB 貼圖，時間吻合。', '在這一刻錄一次 DevTools Performance 看 GPU 列；開面板時的大圖拆成幾幀，或提前上傳。'],
+    ['P1', 'orange', '記憶體推估 512 MB，佔 300 MB 預算的 171%', 'GPU 305 MB 是大頭：214 張貼圖全部沒壓縮，約 246 MB，最大一張 2024×1800，比 1400×949 的畫布還大。', '先縮到畫面尺寸；原生包加 ETC1 或 ASTC，不要為了 2 的冪把圖墊大。'],
+    ['P1', 'orange', '354 個即時運算的 Spine，合計 18107 根骨頭', '389 個在畫的 Spine 裡，354 個每幀都在算骨架，batched 是 0。', '不需要即時混合的改 SHARED_CACHE，看不到的關掉 active，同圖集的開 enableBatch。'],
+    ['P1', 'orange', '載入時 619 個請求，其中 349 個 import JSON', '每個資源各一個 import JSON，散圖 207 張也各自一個請求，同網域一多就排隊。', 'Asset Bundle 壓縮類型選「合併所有 JSON」，小圖用自動圖集合起來。'],
+    ['P1', 'orange', '幀率上限 40 不能整除螢幕 60 Hz，畫面一幀快一幀慢', '節奏不齊 100%：上螢幕的間隔在 16.7 和 33.3 ms 之間交替。', 'cc.game.frameRate 設成 30 或 60。'],
+    ['P2', 'yellow', '遊戲規則每一幀畫 160 次，是待機的 1.7 倍', '這一頁有 52 個沒開快取的系統字，每個自己一張貼圖，不能合批。', '固定文字改 BitmapFont，常變的數字用 CHAR 模式。'],
+  ];
+  return `<div class="runmeta">Ways 老虎機 · Cocos 2.4.9 · WebGL 1 · 幀率上限 40 · 桌機 GTX 1050 Ti · Fast 4G · 空快取 · spin 7 段</div>
+    <p class="verdict">穩在 40 FPS，免費遊戲也穩；GPU 約 300 MB，貼圖是大頭。</p>
+    <div class="gauges">${gauges.map(([v, c, n, h, prov]) => `<div>${ring(v, c, prov)}<b style="color:${c}">${n}${prov ? `<small>${prov}</small>` : ''}</b><span>${h}</span></div>`).join('')}</div>
+    <h3 class="todo-h">可優化項目</h3>
+    ${items.map(([p, lv, t, got, fix, card], i) => `<details class="acc"${i ? '' : ' open'}><summary><i class="pb ${lv}">${p}</i><span>${t}</span></summary><div class="body"><div class="k">量到</div><p>${got}</p>${card ? `<div class="evcard">${card}</div>` : ''}<div class="k">建議</div><p>${fix}</p></div></details>`).join('')}
+    <p class="fxnote">這次在桌機量的，不是手機 GPU；免費遊戲連續觸發，只轉了 7 轉就停，所以記憶體增長沒量到，資源占用的分數是暫定。</p>`;
+}
 // recordings go in ./reels/: src for one video, clips for a sequence (record with mock data: no game names, no internal hosts)
 const REELS = {
   model3d: {
@@ -1749,20 +1770,9 @@ const REELS = {
   },
   perf: {
     t: 'slot-page-perf 實跑',
-    d: '給一個網址，跑出載入、幀率、記憶體三個分數和優化清單。分數會隨裝置不同，最好的驗證方式是 clone 下來，用你自己的手機跑一次。',
+    d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是一款 Ways 老虎機的實跑，已拿掉遊戲名稱、網址與檔名；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
-    html: `<div class="runmeta">5×4 Ways 老虎機 · Cocos 3.8.8 · Fast 4G · 空快取 · 桌機 Chrome · 轉 37 次 + 加速 3 次</div>
-      <div class="scores">
-        <div><b class="r">46</b><span>載入階段</span></div>
-        <div><b class="g">95</b><span>幀率穩定度</span></div>
-        <div><b class="y">82</b><span>資源占用</span></div>
-      </div>
-      <ul class="fx">
-        <li><em class="r">載入</em>停在 76% 約 148 秒，之後卡頓最長 869 ms</li>
-        <li><em class="y">記憶體</em>56 張貼圖未壓縮，GPU 峰值約 251 MB，超過 300 MB 預算</li>
-        <li><em class="y">繪製</em>文字標籤在轉動中重畫 32 次；即時運算的 Spine 有 50 個</li>
-      </ul>
-      <p class="fxnote">轉動中約 60 FPS，JS heap 每轉只增 0.08 MB，沒有看到洩漏。免費遊戲沒量到（購買鈕的確認畫面沒有出現）。</p>`,
+    html: perfReport(),
   },
 };
 const sheet = document.getElementById('sheet'), sheetBody = sheet.querySelector('.body');
