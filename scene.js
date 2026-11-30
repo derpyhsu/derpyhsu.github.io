@@ -1553,7 +1553,7 @@ const allPieces = pieces.map(({ h }) => h);
 // ---- performance: shadows re-render only while something moves; the pixel ratio follows the frame rate ---------------
 H.renderer.shadowMap.autoUpdate = false;
 let lastShadow = -1, perfT0 = -1, perfN = 0, steadyUp = 0;
-const PR0 = Math.min(devicePixelRatio || 1, 1.25);
+const PR0 = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.25 : 2);   // phones fill-bound at 1.25; desktops keep the sharp 2x they always had
 let prCap = PR0;
 H.setPixelCap?.(prCap);
 function governor(t) {
@@ -1820,6 +1820,7 @@ async function prewarm() {
 }
 await prewarm();
 H.start();
+H.setPixelCap?.(prCap);   // H.setPixelCap exists only once the harness has started: the cap set above was a no-op, so phones drew at 2x
 { const ld = document.getElementById('loading'); if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 800); } }
 // ?fps: a small frame-rate readout, for checking on a real device
 if (new URLSearchParams(location.search).has('fps')) {
