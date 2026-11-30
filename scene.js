@@ -611,7 +611,7 @@ const boardPaint = (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
   txt(P, 'slot-page-perf', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
   txt(P, '從網頁定錨 HTML5 slot 效能 · Codex / Claude Code / Cursor 都能跑', -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
-  [[-2.35, 70, '載入階段'], [-0.35, 84, '幀率穩定度'], [1.65, 71, '資源占用']].forEach(([x, v, l]) => {
+  [[-2.35, 54, '載入階段'], [-0.35, 90, '幀率穩定度'], [1.65, 71, '資源占用']].forEach(([x, v, l]) => { const AMBER = v < 60 ? '#d93025' : v >= 90 ? '#188038' : '#e2a336';   // red / green / amber, like the report
     P.draw((g) => { g.lineWidth = 0.1; g.strokeStyle = '#e6e8eb'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, 0, 7); g.stroke(); g.strokeStyle = AMBER; g.lineCap = 'round'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, Math.PI / 2, Math.PI / 2 - v / 100 * Math.PI * 2, true); g.stroke(); });
     txt(P, String(v), x + 0.35, 4.85, 0.38, AMBER, { font: MONO, weight: 700 });
     txt(P, l, x + 0.35, 4.05, 0.17, AMBER, { font: SANS, weight: 700 });
@@ -1318,12 +1318,12 @@ const POSES = [
 const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'day', 'golden'];
 const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'next', 'next'];
 const COPY = [
-  { idx: '徐子桓 Derpy', title: '全端工程師 · AI Engineering', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '後端以 Go 的 RESTful API 與服務開發為主。目前尋找全職機會。', tip: '' },
+  { idx: '徐子桓 Derpy', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '後端以 Go 的 RESTful API 與服務開發為主。目前尋找全職機會。', tip: '' },
   { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
-  { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊（成員隨專案進出），負責技術決策、Vue 3 前端架構規劃、專案分工與新人培訓。', body: '用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
+  { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊（成員隨專案進出），角色接近架構師：負責技術決策與新專案的架構設計。', body: '團隊有技術方向要決定時由我拍板；協助需求規劃與拆解，帶新人訓練，並和團隊一起訂定開發規範。另外用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['70+ · 10', '款老虎機 · 捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
-  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server，對照實驗下在準確度不變的前提下，任務時間與 token 約減少 20–30%。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
+  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
   { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
   { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信或來電。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="tel:+886922859088">0922-859-088</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
@@ -1503,8 +1503,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'notes') say(info.h, 'Spine 快取、貼圖壓縮、Label 快取…', 2.0);
   else if (info.kind === 'bot') say(info.h, info.say, 3.6);
   else if (info.kind === 'slides') { slideI = (slideI + 1) % SLIDES.length; slideT = time; }
-  else if (info.kind === 'backoffice') { const r = boRows[Math.floor(Math.random() * boRows.length)]; r.lock = time; say(info.h, '注量太集中，先封盤', 5.2); }
-  else if (info.kind === 'sched') say(info.h, '每 30 秒巡一次房', 7.6);
+  else if (info.kind === 'backoffice') { const r = boRows[Math.floor(Math.random() * boRows.length)]; r.lock = time; }
   else if (info.kind === 'site') say(info.h, '前台、會員、後台都自己寫', 6.0);
   else if (info.kind === 'clips') say(info.h, '寫了好幾期的分享剪報', 4.8);
   else if (info.kind === 'ga') say(info.h, '大家都卡在下單那一步', 1.4);
