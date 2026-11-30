@@ -1,0 +1,1548 @@
+// Portfolio: a pop-up-book paper office that grows with a career. Scenes 0-2 (sample).
+// Built on the Papercraft skill (MIT, xikhar/papercraft): harness.js and lib/ are the skill's files, unchanged.
+//
+// PAPER SPEC
+// BRIEF    one engineer's office told as a pop-up book: a single desk at night grows into a team floor.
+// SUBJECT  my desk (me from behind, chair, monitor, lamp, mug), later a 10-person team, a server corner, a whiteboard.
+// STOCK    warm cream card (#f3ece0); ground a quiet putty cream: the plain background the brief asks for.
+// PALETTE  ink #2e2520, wood #c48a57, slate #3d4250, coral #d9654a, mustard #e0ad45, teal-green #3e9a72, dusty blue #5f7fa6.
+// LIGHT    key upper left 45-55 deg up, frontal fill ~1/3; night = moon + desk lamp; golden morning; day.
+// LENS     28 deg macro, pitch 38-50, tilt-shift band on the subject.
+// MOTION   step scroll: one gesture = one glide (1.8 s) + pieces rise on hinges with overshoot, staggered 0.06-0.12 s.
+// LIFE     screen that ticks, lamp pool, hover wobble, confetti, review bubbles.
+// BANNED   pure white, black, grey shadows, things that scale or fade in.
+import * as THREE from 'three';
+import * as P2 from 'papercraft/lib/paperkit-2d.js';
+import { platform, paperMaterial } from 'papercraft/lib/paperkit-3d.js';
+import { createHarness, MOODS } from './harness.js';
+
+// fonts for printed text (cards print once at build)
+await Promise.race([
+  Promise.all(['700 40px "Noto Sans TC"', '500 40px "JetBrains Mono"', '700 40px "JetBrains Mono"', '900 40px "Noto Serif TC"'].map((f) => document.fonts.load(f))),
+  new Promise((r) => setTimeout(r, 2500)),
+]);
+
+const C = {
+  ground: '#e3d9c6', wash: '#d8ccb5', washB: '#ebe2d1',
+  ink: '#2e2520', cream: '#f4ecdc',
+  wood: '#c48a57', woodD: '#8c5a36', woodL: '#d9a878',
+  slate: '#3d4250', slateL: '#596071', screen: '#17202a',
+  coral: '#d9654a', coralD: '#a8452f', mustard: '#e0ad45', mustardD: '#b98423',
+  green: '#3e9a72', greenD: '#2b6f52', navy: '#34475c', blue: '#5f7fa6', blueD: '#405f86',
+  sage: '#86a578', sageD: '#557a4c', pot: '#b7643f',
+  skin: '#e7bf9a', skinD: '#c99a72', hair: '#3a2a22', hairB: '#6b4a32',
+  rug: '#c58a6c', carpet: '#d4c4a3', floorS: '#bfc3bb', cork: '#c99c66', board: '#efe9dc',
+};
+const D = P2.draw2;
+const MONO = '"JetBrains Mono", ui-monospace, monospace', SANS = '"Noto Sans TC", system-ui, sans-serif', SERIF = '"Noto Serif TC", serif';
+
+const MOOD_SET = {
+  night: { ...MOODS.night, ki: 1.25, si: 0.7, post: { ...MOODS.night.post, exposure: 0.86, haze: '#1f2338', hazeStart: 20, hazeEnd: 64, hazeAmount: 0.6, vignette: 0.18 } },
+  dusk: { ...MOODS.dusk, fill: '#8f86b4', fi: 1.0, sky: '#c9b7c8', si: 0.7, post: { ...MOODS.dusk.post, saturation: 0.9, haze: '#a99aa6', hazeStart: 30, hazeEnd: 90, hazeAmount: 0.3 } },
+  golden: { key: '#ffe2bd', ki: 3.2, dir: [-0.82, 0.62, 0.5], fill: '#c9cbe0', fi: 0.9, sky: '#fff1de', skyG: '#8f8072', si: 0.45, leak: '#93583a',
+    post: { exposure: 0.86, tint: [1.02, 0.995, 0.975], saturation: 0.97, haze: '#ecdcc0' } },
+};
+
+const H = createHarness({
+  ground: C.ground, stock: '#f3ece0', bounds: { x0: -42, x1: 42, z0: -36, z1: 18 },
+  view: { pitch: 40, dist: 25, target: [0, 3.4, -0.6], fov: 28, yaw: 12 },
+  autoOpen: false, roam: true, mood: 'night', moods: MOOD_SET,
+  light: { ground: '#a8957a', leak: '#9a6440', shadowExtent: 38, distance: 90, mapSize: 2048, target: new THREE.Vector3(0, 0, -6) },
+  lens: { haze: '#d9ccb2', hazeStart: 40, hazeEnd: 110, hazeAmount: 0.22, focusBand: 0.36, ramp: 0.34, maxBlur: 12, vignette: 0.05, greenDesat: 0.1 },
+});
+
+// ---- helpers ----------------------------------------------------------------------------------------------------
+const draw = (fn, w, h, name) => P2.fromDrawing(fn, { w, h, name });
+const seg = (g, x0, y0, x1, y1, t) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L * t / 2, ny = dx / L * t / 2; D.poly(g, [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]]); };
+// text printed on a card, in shape units (the print's y is up: flip it locally)
+function txt(P, s, x, y, size, color, { font = SANS, weight = 700, align = 'center', rot = 0 } = {}) {
+  P.draw((g) => {
+    g.translate(x, y); g.rotate(rot); g.scale(P.px, -P.px);
+    g.font = `${weight} ${size / P.px}px ${font}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle';
+    g.fillText(s, 0, 0);
+  });
+}
+const woodPrint = (base) => (P) => {
+  P.gradient(P2.shade(base, 0.08), P2.shade(base, -0.12), 0.2);
+  P.marks('hatch', { color: P2.shade(base, -0.35), alpha: 0.22, size: 0.05, angle: 0.02 });
+  P.marks('dab', { color: P2.shade(base, 0.25), alpha: 0.12, size: 0.12, density: 0.3 });
+  P.innerShade(C.woodD, { alpha: 0.35, blurPx: 8 });
+};
+
+// pieces registry: chapter -> [{ h, delay }]; picks: mesh -> info
+// every piece is up for a range of chapters [from, to]; a number means "from then on"
+const pieces = [];
+const picks = [];
+const pickOf = (h) => { let r = null; h.group.traverse((o) => { if (!r && o.userData.pick) r = o.userData.pick; }); return r; };
+const put = (range, h, delay, info = null) => {
+  const [from, to] = Array.isArray(range) ? range : [range, 99];
+  pieces.push({ h, delay, from, to, on: false });
+  if (info) { info.h = h; h.group.traverse((o) => { if (o.isMesh) { o.userData.pick = info; picks.push(o); } }); }
+  return h;
+};
+
+// ---- the printed ground: a plain putty sheet; a rug under my desk, the team carpet, the server floor ----------------
+H.printGround(({ g, ppu, X, Z, rnd, washes, torn, line }) => {
+  washes([C.wash, C.washB, C.wash, C.washB]);
+  // team carpet: tiles
+  torn([[-22, -21], [22, -21], [22, -7.5], [-22, -7.5]], P2.rgba(C.carpet, 0.95));
+  g.strokeStyle = P2.rgba(P2.shade(C.carpet, -0.25), 0.35); g.lineWidth = 0.06 * ppu;
+  for (let x = -22; x <= 22; x += 2.75) { g.beginPath(); g.moveTo(X(x), Z(-21)); g.lineTo(X(x), Z(-7.5)); g.stroke(); }
+  for (let z = -21; z <= -7.5; z += 2.75) { g.beginPath(); g.moveTo(X(-22), Z(z)); g.lineTo(X(22), Z(z)); g.stroke(); }
+  // server corner: raised floor panels
+  torn([[18.5, -10.5], [28, -10.5], [28, 0.5], [18.5, 0.5]], C.floorS);
+  g.strokeStyle = P2.rgba('#7d8380', 0.5); g.lineWidth = 0.07 * ppu;
+  for (let x = 18.5; x <= 28; x += 1.9) { g.beginPath(); g.moveTo(X(x), Z(-10.5)); g.lineTo(X(x), Z(0.5)); g.stroke(); }
+  for (let z = -10.5; z <= 0.5; z += 1.9) { g.beginPath(); g.moveTo(X(18.5), Z(z)); g.lineTo(X(28), Z(z)); g.stroke(); }
+  // my rug: terracotta with a pale border line
+  const rug = (k) => Array.from({ length: 36 }, (_, i) => { const a = i / 36 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [0.2 + Math.sign(c) * Math.pow(Math.abs(c), 0.45) * 7.2 * k, 0.6 + Math.sign(s) * Math.pow(Math.abs(s), 0.45) * 4.6 * k]; });
+  torn(rug(1), C.rug);
+  g.save(); g.setLineDash([0.5 * ppu, 0.3 * ppu]); g.strokeStyle = P2.rgba('#f3dcc4', 0.8); g.lineWidth = 0.1 * ppu; g.beginPath();
+  rug(0.86).forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.closePath(); g.stroke(); g.restore();
+  // the cable from my desk to the servers (taped down)
+  const cable = P2.pathLine([[3.5, -3.6], [8, -5.5], [14, -5.2], [19.5, -4.6]]).pts;
+  line(cable, 0.16, '#3d4250');
+  for (let i = 4; i < cable.length; i += 7) { const [x, z] = cable[i]; g.fillStyle = P2.rgba('#e9d9a8', 0.9); g.save(); g.translate(X(x), Z(z)); g.rotate(0.3 + rnd() * 0.3); g.fillRect(-0.35 * ppu, -0.18 * ppu, 0.7 * ppu, 0.36 * ppu); g.restore(); }
+  // a few paper scraps, sparse
+  for (let k = 0; k < 26; k++) { const x = -38 + rnd() * 76, z = -34 + rnd() * 50; g.fillStyle = P2.rgba(rnd() < 0.5 ? '#efe7d6' : '#d1c3a8', 0.7); g.save(); g.translate(X(x), Z(z)); g.rotate(rnd() * 3); g.fillRect(-0.12 * ppu, -0.08 * ppu, 0.24 * ppu, 0.16 * ppu); g.restore(); }
+});
+
+// ================================================================================================================
+// CHAPTER 0: one desk at night
+// ================================================================================================================
+const DESK = { w: 8.4, d: 4.2, h: 2.7 };
+const legs = (w, h, leg, y0 = 0) => [[-w / 2, y0], [-w / 2 + leg, y0], [-w / 2 + leg, y0 + h - 0.55], [w / 2 - leg, y0 + h - 0.55], [w / 2 - leg, y0], [w / 2, y0], [w / 2, y0 + h], [-w / 2, y0 + h]];
+const deskNode = platform({
+  w: DESK.w, d: DESK.d, h: DESK.h, paper: H.paper, print: H.cardOpts(0, 0),
+  facePts: legs(DESK.w, DESK.h, 0.55), supportPts: legs(DESK.w * 0.92, DESK.h, 0.5, -DESK.h),
+  paints: {
+    face: (P) => { woodPrint(C.wood)(P); P.draw((g) => { g.fillStyle = P2.rgba(C.woodD, 0.55); g.fillRect(-DESK.w / 2, DESK.h - 0.62, DESK.w, 0.07); }); },
+    deck: (P) => { woodPrint(C.woodL)(P); P.draw((g) => { g.fillStyle = P2.rgba('#2e2520', 0.18); g.beginPath(); g.ellipse(1.4, 2.2, 2.9, 1.1, 0, 0, 7); g.fill(); }); },   // desk mat
+    support: woodPrint(C.woodD),
+  },
+});
+const desk = put(0, H.popup(null, null, { node: deskNode, height: DESK.h, x: 0, z: 0, yaw: 0, level: true }), 0.0);
+const deck = deskNode.userData.deck;
+const onDesk = (ch, pts, paint, x, z, delay, info, o = {}) => put(ch, H.popup(pts, paint, { parent: deck, x, z, yaw: o.yaw ?? 0, order: 0, ...o }), delay, info);
+
+// me, from behind, in headphones
+const mePts = draw((g) => {
+  D.rect(g, -0.16, 0, 0.32, 1.9);
+  D.rect(g, -1.35, 1.6, 2.7, 2.35, 0.62);
+  D.ell(g, 0, 3.92, 0.95, 0.42);
+  D.rect(g, -0.3, 3.8, 0.6, 0.5);
+  D.ell(g, 0, 4.62, 0.7, 0.76);
+  D.ell(g, -0.74, 4.5, 0.2, 0.3); D.ell(g, 0.74, 4.5, 0.2, 0.3);
+  seg(g, -0.72, 4.6, -0.42, 5.28, 0.14); seg(g, 0.72, 4.6, 0.42, 5.28, 0.14); seg(g, -0.44, 5.27, 0.44, 5.27, 0.14);
+}, 3.2, 5.6, 'me');
+const mePaint = (P) => {
+  P.fill(C.mustard);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.16, 0, 0.32, 1.9);
+    g.fillStyle = ink(C.mustard); D.rect(g, -1.35, 1.6, 2.7, 2.35, 0.62);
+    g.fillStyle = ink(C.mustardD); D.ell(g, 0, 3.92, 0.95, 0.42);
+    g.fillStyle = ink(C.skinD); D.rect(g, -0.3, 3.8, 0.6, 0.5);
+    g.fillStyle = ink(C.skin); D.ell(g, -0.68, 4.5, 0.14, 0.22); D.ell(g, 0.68, 4.5, 0.14, 0.22);
+    g.fillStyle = ink(C.hair); D.ell(g, 0, 4.66, 0.7, 0.74);
+    g.fillStyle = ink(C.coral); seg(g, -0.72, 4.6, -0.42, 5.28, 0.14); seg(g, 0.72, 4.6, 0.42, 5.28, 0.14); seg(g, -0.44, 5.27, 0.44, 5.27, 0.14);
+    g.fillStyle = ink(C.coralD); D.ell(g, -0.74, 4.5, 0.2, 0.3); D.ell(g, 0.74, 4.5, 0.2, 0.3);
+  });
+  P.draw((g) => { g.strokeStyle = P2.rgba(C.mustardD, 0.7); g.lineWidth = 0.05; g.beginPath(); g.moveTo(0, 1.7); g.lineTo(0, 3.6); g.stroke(); }); // hoodie seam
+  P.innerShade(C.ink, { alpha: 0.35, blurPx: 9 });
+};
+const me = put(0, H.popup(mePts, mePaint, { x: -0.5, z: 1.5, yaw: 0.04 }), 0.55, { kind: 'me' });
+
+const chairPts = draw((g) => {
+  D.rect(g, -1.4, 1.85, 2.8, 1.5, 0.5);
+  D.rect(g, -1.55, 1.45, 3.1, 0.45, 0.12);
+  D.rect(g, -0.18, 0.25, 0.36, 1.3);
+  D.rect(g, -1.4, 0.13, 2.8, 0.22, 0.1);
+  D.ell(g, -1.28, 0.13, 0.14, 0.14); D.ell(g, 1.28, 0.13, 0.14, 0.14); D.ell(g, 0, 0.13, 0.14, 0.14);
+}, 3.3, 3.5, 'chair');
+const chairPaint = (P) => {
+  P.fill(C.blue);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.18, 0.25, 0.36, 1.3); D.rect(g, -1.4, 0.13, 2.8, 0.22, 0.1);
+    g.fillStyle = ink(C.ink); D.ell(g, -1.28, 0.13, 0.14, 0.14); D.ell(g, 1.28, 0.13, 0.14, 0.14); D.ell(g, 0, 0.13, 0.14, 0.14);
+    g.fillStyle = ink(C.blueD); D.rect(g, -1.55, 1.45, 3.1, 0.45, 0.12);
+    g.fillStyle = ink(C.blue); D.rect(g, -1.4, 1.85, 2.8, 1.5, 0.5);
+    g.fillStyle = ink(P2.shade(C.blue, 0.12)); D.rect(g, -1.05, 2.15, 2.1, 0.9, 0.35);
+  });
+  P.marks('dot', { color: C.blueD, alpha: 0.35, size: 0.08, region: { x0: -1.2, x1: 1.2, y0: 2.0, y1: 3.2 } });
+  P.innerShade(C.ink, { alpha: 0.35, blurPx: 8 });
+};
+const chair = put(0, H.popup(chairPts, chairPaint, { x: -0.5, z: 2.3, yaw: 0.04 }), 0.4, { kind: 'chair' });
+
+// monitor (its screen is a live canvas laid on the card)
+const MON = { sx: -2.22, sy: 1.08, sw: 4.44, sh: 2.64 };
+const monPts = draw((g) => { D.ell(g, 0, 0.12, 1.0, 0.13); D.rect(g, -1.0, 0, 2.0, 0.22, 0.08); D.rect(g, -0.2, 0.1, 0.4, 1.0); D.rect(g, -2.4, 0.9, 4.8, 3.0, 0.18); }, 5.0, 4.0, 'monitor');
+const monPaint = (P) => {
+  P.fill(C.slate);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slateL); D.ell(g, 0, 0.12, 1.0, 0.13); D.rect(g, -1.0, 0, 2.0, 0.22, 0.08);
+    g.fillStyle = ink(C.slateL); D.rect(g, -0.2, 0.1, 0.4, 1.0);
+    g.fillStyle = ink(C.slate); D.rect(g, -2.4, 0.9, 4.8, 3.0, 0.18);
+    g.fillStyle = ink(C.screen); D.rect(g, MON.sx, MON.sy, MON.sw, MON.sh, 0.05);
+    g.fillStyle = ink('#7ee0a8', 'print'); D.ell(g, 2.15, 0.99, 0.045, 0.045);
+  });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+};
+const monitor = onDesk(0, monPts, monPaint, 0.5, -2.9, 0.75, { kind: 'monitor' });
+// live screen
+const scr = document.createElement('canvas'); scr.width = 720; scr.height = 428;
+const scrTex = new THREE.CanvasTexture(scr); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = 8;
+const scrMat = new THREE.MeshBasicMaterial({ map: scrTex });
+scrMat.color.setScalar(1.25);
+const scrMesh = new THREE.Mesh(new THREE.PlaneGeometry(MON.sw - 0.08, MON.sh - 0.08), scrMat);
+scrMesh.position.set(MON.sx + MON.sw / 2, MON.sy + MON.sh / 2, 0.052);
+monitor.pivot.children[0].add(scrMesh);
+scrMesh.userData.pick = { kind: 'monitor', h: monitor }; picks.push(scrMesh);
+
+// desk lamp (an arm lamp, the shade toward the desk)
+const lampPts = draw((g) => {
+  D.ell(g, 0.6, 0.12, 0.75, 0.13); D.rect(g, -0.15, 0, 1.5, 0.22, 0.08);
+  seg(g, 0.6, 0.2, 1.1, 2.1, 0.16); D.ell(g, 1.1, 2.1, 0.16, 0.16);
+  seg(g, 1.1, 2.1, -0.1, 2.95, 0.15); D.ell(g, -0.1, 2.95, 0.15, 0.15);
+  D.poly(g, [[-1.35, 2.35], [-0.35, 3.25], [0.1, 2.85], [-0.75, 2.0]]);
+}, 3.4, 3.6, 'lamp');
+const lampPaint = (P) => {
+  P.fill(C.coral);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.coralD); D.ell(g, 0.6, 0.12, 0.75, 0.13); D.rect(g, -0.15, 0, 1.5, 0.22, 0.08);
+    g.fillStyle = ink(C.slate); seg(g, 0.6, 0.2, 1.1, 2.1, 0.16); seg(g, 1.1, 2.1, -0.1, 2.95, 0.15);
+    g.fillStyle = ink(C.ink); D.ell(g, 1.1, 2.1, 0.16, 0.16); D.ell(g, -0.1, 2.95, 0.15, 0.15);
+    g.fillStyle = ink(C.coral); D.poly(g, [[-1.35, 2.35], [-0.35, 3.25], [0.1, 2.85], [-0.75, 2.0]]);
+    g.fillStyle = ink('#ffe2a0'); D.poly(g, [[-1.3, 2.33], [-0.78, 2.04], [-0.95, 2.28]]);
+  });
+  P.glow((g) => { D.poly(g, [[-1.3, 2.33], [-0.78, 2.04], [-0.95, 2.28]]); });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+};
+const lamp = onDesk(0, lampPts, lampPaint, 3.0, -2.6, 0.95, { kind: 'lamp' });
+H.glowing(lamp.group);
+H.lamp(2.0, DESK.h + 2.1, -1.9, 1.0, 9);
+
+const mugPts = draw((g) => { D.rect(g, -0.42, 0, 0.84, 0.95, 0.12); D.ell(g, 0.48, 0.52, 0.3, 0.27); }, 1.5, 1.0, 'mug');
+const mugPaint = (col) => (P) => {
+  P.fill(col);
+  P.parts((g, ink) => { g.fillStyle = ink(P2.shade(col, -0.2)); D.ell(g, 0.48, 0.52, 0.3, 0.27); g.fillStyle = ink(col); D.rect(g, -0.42, 0, 0.84, 0.95, 0.12); g.fillStyle = ink(C.cream, 'print'); D.rect(g, -0.42, 0.5, 0.84, 0.12); });
+  P.draw((g) => { g.fillStyle = P2.rgba(C.ink, 0.6); g.beginPath(); g.ellipse(0.48, 0.52, 0.13, 0.12, 0, 0, 7); g.fill(); });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 });
+};
+const mug = onDesk(0, mugPts, mugPaint(C.cream), -2.4, -1.0, 1.1, { kind: 'mug' });
+
+const plantPts = (h) => draw((g) => {
+  D.poly(g, [[-0.5, 0], [0.5, 0], [0.62, 0.85], [-0.62, 0.85]]);
+  for (let i = 0; i < 7; i++) { const a = -1.1 + i * 0.37, L = h * (0.7 + 0.3 * Math.sin(i * 2.1 + 1)); D.ell(g, Math.sin(a) * L * 0.5, 0.8 + Math.cos(a) * L * 0.5, 0.22 * h / 2, L * 0.5, -a); }
+}, 2.4 * h / 2 + 0.6, h + 1.2, 'plant');
+const plantPaint = (P) => {
+  P.fill(C.sage);
+  P.parts((g, ink) => {
+    const h = P.box.h - 1.0;
+    for (let i = 0; i < 7; i++) { const a = -1.1 + i * 0.37, L = h * (0.7 + 0.3 * Math.sin(i * 2.1 + 1)); g.fillStyle = ink(i % 2 ? C.sage : C.sageD); D.ell(g, Math.sin(a) * L * 0.5, 0.8 + Math.cos(a) * L * 0.5, 0.22 * h / 2, L * 0.5, -a); }
+    g.fillStyle = ink(C.pot); D.poly(g, [[-0.5, 0], [0.5, 0], [0.62, 0.85], [-0.62, 0.85]]);
+    g.fillStyle = ink(P2.shade(C.pot, -0.2)); D.rect(g, -0.62, 0.7, 1.24, 0.15);
+  });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+};
+onDesk(0, plantPts(1.6), plantPaint, -3.3, -3.4, 1.2, { kind: 'plant' }, { cross: true, yaw: 0.5 });
+const bigPlant = put(0, H.popup(plantPts(4.2), plantPaint, { x: -6.8, z: -1.2, cross: true, scale: 1.0 }), 0.3, { kind: 'plant' });
+
+// ================================================================================================================
+// CHAPTER 1: betting front end (Vue 2 -> Vue 3)
+// ================================================================================================================
+const notePts = draw((g) => { D.rect(g, -0.75, 0.25, 1.5, 1.45, 0.04); D.rect(g, -0.1, 0, 0.2, 0.35); D.rect(g, -0.4, 0, 0.8, 0.08); }, 1.7, 1.8, 'note');
+const notePaint = (bg, fg, label, sub) => (P) => {
+  P.fill(bg);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -0.1, 0, 0.2, 0.35); D.rect(g, -0.4, 0, 0.8, 0.08); g.fillStyle = ink(bg); D.rect(g, -0.75, 0.25, 1.5, 1.45, 0.04); g.fillStyle = ink(P2.shade(bg, -0.12), 'print'); D.rect(g, -0.75, 1.42, 1.5, 0.28); });
+  txt(P, label, 0, 0.95, 0.42, fg, { font: SANS, weight: 900 });
+  txt(P, sub, 0, 0.5, 0.17, P2.rgba(fg, 0.8), { font: MONO, weight: 500 });
+  P.innerShade(C.ink, { alpha: 0.25, blurPx: 5 });
+};
+const vue2 = onDesk([1, 5], notePts, notePaint(C.mustard, C.navy, 'Vue 2', 'Options API'), -2.0, -2.5, 0.5, { kind: 'vue2' }, { yaw: 0.12 });
+const vue3 = onDesk([1, 5], notePts, notePaint(C.green, '#f4ecdc', 'Vue 3', 'Composition API'), -1.3, -1.7, 1.7, { kind: 'vue3' }, { yaw: -0.1 });
+
+const ballPts = draw((g) => { D.ell(g, 0, 0.66, 0.56, 0.56); D.rect(g, -0.3, 0, 0.6, 0.2, 0.05); }, 1.3, 1.3, 'ball');
+const ballPaint = (P) => {
+  P.fill(C.cream);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.3, 0, 0.6, 0.2, 0.05);
+    g.fillStyle = ink(C.cream); D.ell(g, 0, 0.66, 0.56, 0.56);
+    g.fillStyle = ink(C.slate); const pent = (cx, cy, r) => D.poly(g, Array.from({ length: 5 }, (_, i) => [cx + Math.cos(i * 1.2566 + 1.57) * r, cy + Math.sin(i * 1.2566 + 1.57) * r]));
+    pent(0, 0.66, 0.17); pent(-0.4, 0.88, 0.12); pent(0.4, 0.88, 0.12); pent(-0.3, 0.28, 0.12); pent(0.3, 0.28, 0.12);
+  });
+  P.innerShade(C.ink, { alpha: 0.35, blurPx: 6 });
+};
+onDesk([1, 2], ballPts, ballPaint, 1.7, -0.6, 0.9, { kind: 'ball' });
+const cupsPaint = mugPaint(C.coral);
+onDesk([1, 3], mugPts, mugPaint(C.blue), -3.3, -0.7, 1.05, { kind: 'mug' }, { yaw: -0.3 });
+onDesk([1, 3], mugPts, cupsPaint, -3.0, -1.6, 1.15, { kind: 'mug' }, { yaw: 0.4 });
+
+// pinboard: what a betting front end is made of
+const pinPts = draw((g) => { D.rect(g, -2.7, 1.0, 5.4, 3.5, 0.1); D.rect(g, -2.35, 0, 0.22, 1.2); D.rect(g, 2.13, 0, 0.22, 1.2); D.rect(g, -2.6, 0, 0.9, 0.12); D.rect(g, 1.7, 0, 0.9, 0.12); }, 5.6, 4.6, 'pinboard');
+const pinPaint = (P) => {
+  P.fill(C.cork);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.woodD); D.rect(g, -2.35, 0, 0.22, 1.2); D.rect(g, 2.13, 0, 0.22, 1.2); D.rect(g, -2.6, 0, 0.9, 0.12); D.rect(g, 1.7, 0, 0.9, 0.12);
+    g.fillStyle = ink(C.woodD); D.rect(g, -2.7, 1.0, 5.4, 3.5, 0.1);
+    g.fillStyle = ink(C.cork); D.rect(g, -2.5, 1.2, 5.0, 3.1, 0.05);
+  });
+  P.marks('dot', { color: P2.shade(C.cork, -0.35), alpha: 0.5, size: 0.06, region: { x0: -2.5, x1: 2.5, y0: 1.2, y1: 4.3 } });
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.greenD); D.rect(g, -2.25, 2.55, 2.0, 1.45, 0.03);                 // a pitch
+    g.fillStyle = ink(C.cream); D.rect(g, 0.05, 3.0, 2.1, 1.05, 0.03);                     // odds card
+    g.fillStyle = ink('#f1d6cf'); D.rect(g, 0.25, 1.45, 1.8, 1.25, 0.03);                  // ticket
+    g.fillStyle = ink(C.mustard); D.rect(g, -2.1, 1.4, 1.6, 0.9, 0.03);                    // sticky
+  }, { depth: 0.6 });
+  P.draw((g) => {
+    g.strokeStyle = P2.rgba('#f4ecdc', 0.85); g.lineWidth = 0.04;
+    g.strokeRect(-2.13, 2.67, 1.76, 1.21); g.beginPath(); g.moveTo(-1.25, 2.67); g.lineTo(-1.25, 3.88); g.stroke();
+    g.beginPath(); g.arc(-1.25, 3.275, 0.22, 0, 7); g.stroke();
+    for (const [x, y, c] of [[-1.7, 2.95, C.coral], [-0.8, 3.5, C.mustard], [-1.0, 3.05, C.cream]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, 0.06, 0, 7); g.fill(); }
+    for (const [x, y, c] of [[-1.25, 4.0, C.coral], [1.1, 4.0, C.blue], [1.15, 2.7, C.green], [-1.3, 2.3, C.coral]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, 0.07, 0, 7); g.fill(); } // pins
+  });
+  txt(P, 'LIVE', 1.1, 3.8, 0.2, C.coral, { font: MONO });
+  txt(P, '1.85  3.40  4.20', 1.1, 3.4, 0.16, C.ink, { font: MONO, weight: 500 });
+  txt(P, 'WebSocket', 1.15, 2.3, 0.17, C.ink, { font: MONO, weight: 500, rot: 0.05 });
+  txt(P, '即時賠率', 1.15, 1.9, 0.2, C.ink, { font: SANS, weight: 700, rot: 0.05 });
+  txt(P, 'Vuex → Pinia', -1.3, 1.85, 0.17, C.navy, { font: MONO, weight: 700, rot: -0.04 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 8 });
+};
+put([1, 2], H.popup(pinPts, pinPaint, { x: -5.6, z: -6.2, yaw: 0.22 }), 0.3, { kind: 'pinboard' });
+
+// ================================================================================================================
+// CHAPTER 2: full stack + tech lead: the office grows
+// ================================================================================================================
+const flagPts = draw((g) => { D.rect(g, -0.06, 0, 0.12, 2.6); D.poly(g, [[0.0, 2.62], [1.55, 2.22], [0.0, 1.82]]); D.ell(g, 0, 0.06, 0.35, 0.08); D.ell(g, 0, 2.66, 0.09, 0.09); }, 3.4, 2.9, 'flag');
+const flagPaint = (P) => {
+  P.fill(C.coral);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -0.06, 0, 0.12, 2.6); D.ell(g, 0, 0.06, 0.35, 0.08); g.fillStyle = ink(C.mustard); D.ell(g, 0, 2.66, 0.09, 0.09); g.fillStyle = ink(C.coral); D.poly(g, [[0.0, 2.62], [1.55, 2.22], [0.0, 1.82]]); });
+  txt(P, 'LEAD', 0.58, 2.22, 0.2, C.cream, { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
+};
+const flag = onDesk([2, 3], flagPts, flagPaint, -3.7, -3.6, 0.15, { kind: 'flag' }, { yaw: 0.3 });
+
+// team desks: one print for every desk, three people prints stamped across ten
+const tdPts = draw((g) => { D.rect(g, -2.4, 1.95, 4.8, 0.3, 0.04); D.rect(g, -2.2, 0, 0.26, 2.0); D.rect(g, 1.94, 0, 0.26, 2.0); D.rect(g, -2.2, 0.9, 4.4, 1.1); D.rect(g, -0.95, 2.2, 1.9, 1.2, 0.08); }, 5.0, 3.5, 'teamDesk');
+const tdPaint = (P) => {
+  woodPrint(C.wood)(P);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.woodD); D.rect(g, -2.2, 0.9, 4.4, 1.1);
+    g.fillStyle = ink(C.woodL); D.rect(g, -2.4, 1.95, 4.8, 0.3, 0.04);
+    g.fillStyle = ink(C.slateL); D.rect(g, -0.95, 2.2, 1.9, 1.2, 0.08);
+    g.fillStyle = ink(C.cream, 'print'); D.ell(g, 0, 2.8, 0.14, 0.14);
+    g.fillStyle = ink(C.mustard, 'print'); D.rect(g, 0.45, 2.45, 0.3, 0.2);
+  });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 7 });
+};
+const tdMat = H.printed(tdPts, tdPaint);
+const personPts = draw((g) => { D.rect(g, -0.15, 0, 0.3, 2.2); D.rect(g, -1.2, 1.9, 2.4, 2.0, 0.55); D.rect(g, -0.25, 3.7, 0.5, 0.45); D.ell(g, 0, 4.45, 0.62, 0.7); D.ell(g, 0, 5.05, 0.42, 0.34); }, 2.8, 5.5, 'person');
+const personPaint = (shirt, hairC, style, glasses) => (P) => {
+  P.fill(shirt);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.15, 0, 0.3, 2.2);
+    g.fillStyle = ink(shirt); D.rect(g, -1.2, 1.9, 2.4, 2.0, 0.55);
+    g.fillStyle = ink(C.skinD); D.rect(g, -0.25, 3.7, 0.5, 0.45);
+    if (style === 'long') { g.fillStyle = ink(hairC); D.rect(g, -0.7, 3.7, 1.4, 1.0, 0.3); }
+    g.fillStyle = ink(C.skin); D.ell(g, 0, 4.4, 0.6, 0.66);
+    g.fillStyle = ink(hairC);
+    if (style === 'bun') { D.ell(g, 0, 5.05, 0.36, 0.3); D.ell(g, 0, 4.86, 0.6, 0.26); }
+    else D.ell(g, 0, 4.9, 0.64, 0.28);
+    g.fillStyle = ink(P2.shade(shirt, -0.18), 'print'); D.poly(g, [[-0.35, 3.9], [0.35, 3.9], [0, 3.45]]);
+  });
+  P.draw((g) => {
+    g.fillStyle = C.ink; g.beginPath(); g.arc(-0.22, 4.38, 0.055, 0, 7); g.arc(0.22, 4.38, 0.055, 0, 7); g.fill();
+    g.strokeStyle = P2.rgba(C.coralD, 0.8); g.lineWidth = 0.05; g.beginPath(); g.arc(0, 4.15, 0.14, 0.3, 2.84); g.stroke();
+    if (glasses) { g.strokeStyle = C.ink; g.lineWidth = 0.045; g.beginPath(); g.arc(-0.22, 4.38, 0.15, 0, 7); g.moveTo(0.37, 4.38); g.arc(0.22, 4.38, 0.15, 0, 7); g.moveTo(-0.07, 4.4); g.lineTo(0.07, 4.4); g.stroke(); }
+    g.fillStyle = P2.rgba(C.coral, 0.25); g.beginPath(); g.arc(-0.36, 4.2, 0.1, 0, 7); g.arc(0.36, 4.2, 0.1, 0, 7); g.fill();
+  });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 7 });
+};
+const people = [
+  H.printed(personPts, personPaint(C.blue, C.hair, 'short', true)),
+  H.printed(personPts, personPaint(C.green, C.hairB, 'bun', false)),
+  H.printed(personPts, personPaint(C.coral, C.hair, 'long', false)),
+  H.printed(personPts, personPaint(C.slateL, C.hairB, 'short', false)),
+];
+const REVIEWS = ['LGTM 👍', '這個 composable 可以抽出來', 'Go 的 error 記得 wrap', 'PR 有點大，拆兩個？', '測試補好了 ✅', '這支 API 要加 cache 嗎', '週五不上版 🙏', '明天 demo 前 merge？', 'N+1 query 修掉了', 'goroutine 記得收'];
+let ti = 0;
+const STAY = [1, 2, 3, 6, 8], team = [];   // the five who leave with me
+for (const [row, z] of [[0, -10.5], [1, -17]]) for (const x of [-16, -8, 0, 8, 16]) {
+  const dist = Math.hypot(x / 8, row), yaw = -Math.atan2(x, 50) * 0.6;
+  const d0 = 0.25 + dist * 0.12 + row * 0.15;
+  put([2, 2], H.popup(tdPts, null, { x, z, yaw, materials: tdMat }), d0, { kind: 'desk' });
+  const i = ti++, stays = STAY.includes(i);
+  put(stays ? [2, 4] : [2, 2], H.popup(personPts, null, { x: x + 0.15, z: z - 0.9, yaw, materials: people[i % 4] }), d0 + 0.2, { kind: 'person', say: REVIEWS[i], i });
+  if (stays) { team.push({ x, z, yaw, i }); }
+}
+
+// server racks (Go services)
+const rackPts = draw((g) => { D.rect(g, -1.3, 0.15, 2.6, 6.0, 0.08); D.rect(g, -1.2, 0, 0.35, 0.3); D.rect(g, 0.85, 0, 0.35, 0.3); }, 2.8, 6.3, 'rack');
+const rackPaint = (label) => (P) => {
+  P.fill(C.slate);
+  P.parts((g, ink) => { g.fillStyle = ink(C.ink); D.rect(g, -1.2, 0, 0.35, 0.3); D.rect(g, 0.85, 0, 0.35, 0.3); g.fillStyle = ink(C.slate); D.rect(g, -1.3, 0.15, 2.6, 6.0, 0.08); });
+  P.parts((g, ink) => { g.fillStyle = ink(C.slateL); for (let k = 0; k < 9; k++) D.rect(g, -1.1, 0.55 + k * 0.58, 2.2, 0.44, 0.03); }, { depth: 0.5 });
+  const leds = [];
+  for (let k = 0; k < 9; k++) for (let j = 0; j < 3; j++) leds.push([0.55 + j * 0.18, 0.77 + k * 0.58, (k + j) % 4 === 0 ? '#f0b44c' : '#7ee0a8']);
+  P.draw((g) => { for (const [x, y, c] of leds) { g.fillStyle = c; g.beginPath(); g.arc(x, y, 0.045, 0, 7); g.fill(); } g.fillStyle = P2.rgba('#0e1216', 0.6); for (let k = 0; k < 9; k++) g.fillRect(-0.95, 0.68 + k * 0.58, 1.2, 0.18); });
+  P.glow((g) => { for (const [x, y] of leds) { g.beginPath(); g.arc(x, y, 0.05, 0, 7); g.fill(); } });
+  P.parts((g, ink) => { g.fillStyle = ink(C.cream); D.rect(g, -0.9, 5.75, 1.8, 0.32, 0.03); }, { depth: 0.5 });
+  txt(P, label, 0, 5.91, 0.17, C.ink, { font: MONO, weight: 700 });
+  P.innerShade('#11141a', { alpha: 0.35, blurPx: 7 });
+};
+for (const [x, z, label, d] of [[21.5, -2.2, 'go · api', 0.6], [22.8, -6.4, 'go · odds-ws', 0.75]]) {
+  const h = put([2, 2], H.popup(rackPts, rackPaint(label), { x, z, cross: 'half', yaw: -0.38 }), d, { kind: 'rack' });
+  H.glowing(h.group);
+}
+
+// whiteboard: the sprint
+const wbPts = draw((g) => { D.rect(g, -3.3, 1.5, 6.6, 3.7, 0.08); D.rect(g, -2.9, 0, 0.18, 1.7); D.rect(g, 2.72, 0, 0.18, 1.7); D.rect(g, -3.3, 0, 1.0, 0.12); D.rect(g, 2.3, 0, 1.0, 0.12); }, 6.8, 5.4, 'whiteboard');
+const wbPaint = (P) => {
+  P.fill(C.board);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slateL); D.rect(g, -2.9, 0, 0.18, 1.7); D.rect(g, 2.72, 0, 0.18, 1.7); D.rect(g, -3.3, 0, 1.0, 0.12); D.rect(g, 2.3, 0, 1.0, 0.12); D.rect(g, -3.3, 1.5, 6.6, 3.7, 0.08); g.fillStyle = ink(C.board); D.rect(g, -3.12, 1.68, 6.24, 3.34, 0.04); });
+  P.draw((g) => { g.strokeStyle = P2.rgba(C.navy, 0.55); g.lineWidth = 0.04; for (const x of [-1.05, 1.05]) { g.beginPath(); g.moveTo(x, 1.85); g.lineTo(x, 4.5); g.stroke(); } g.beginPath(); g.moveTo(-3.0, 4.45); g.lineTo(3.0, 4.45); g.stroke(); });
+  txt(P, 'TODO', -2.07, 4.68, 0.22, C.navy, { font: MONO }); txt(P, 'DOING', 0, 4.68, 0.22, C.navy, { font: MONO }); txt(P, 'DONE', 2.07, 4.68, 0.22, C.green, { font: MONO });
+  const notes = [[-2.5, 3.6, C.mustard, 'i18n'], [-1.75, 2.7, '#f1d6cf', 'SSR'], [-0.55, 3.6, C.blue, 'Go API'], [0.4, 2.7, C.mustard, 'Vue 3'], [1.6, 3.6, C.green, 'WS'], [2.4, 2.7, C.green, 'CI'], [1.55, 1.95, C.green, 'Pinia']];
+  P.parts((g, ink) => { for (const [x, y, c] of notes) { g.fillStyle = ink(c); D.rect(g, x - 0.38, y - 0.33, 0.76, 0.66, 0.02); } }, { depth: 0.5 });
+  for (const [x, y, c, s] of notes) txt(P, s, x, y, 0.15, c === C.blue || c === C.green ? C.cream : C.ink, { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
+};
+put([2, 2], H.popup(wbPts, wbPaint, { x: -22.5, z: -4.5, yaw: 0.42 }), 0.55, { kind: 'board' });
+for (const [x, z, s, d] of [[-12, -13.8, 0.9, 0.9], [12, -13.8, 1.0, 0.95], [-20.5, -15, 1.1, 1.0], [19.5, -14.5, 0.85, 1.05], [5.5, -6.5, 0.8, 0.85]]) put([2, 2], H.popup(plantPts(4.2), plantPaint, { x, z, cross: true, scale: s }), d, { kind: 'plant' });
+
+
+// ================================================================================================================
+// live canvases laid on cards (monitor, slot reels, fish table)
+// ================================================================================================================
+function liveScreen(h, r, w, hpx, gain = 1.2) {
+  const c = document.createElement('canvas'); c.width = w; c.height = hpx;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const mat = new THREE.MeshBasicMaterial({ map: tex }); mat.color.setScalar(gain);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(r.sw - 0.08, r.sh - 0.08), mat);
+  mesh.position.set(r.sx + r.sw / 2, r.sy + r.sh / 2, 0.052);
+  h.pivot.children[0].add(mesh);
+  return { c, g: c.getContext('2d'), tex, mesh };
+}
+
+// ================================================================================================================
+// CHAPTER 3: the org cut: lights go down, the floor folds away, five stay with their boxes
+// ================================================================================================================
+const boxPts = draw((g) => { D.rect(g, -0.85, 0, 1.7, 1.25, 0.04); D.poly(g, [[-0.85, 1.2], [-1.15, 1.55], [-0.3, 1.55], [-0.2, 1.2]]); D.poly(g, [[0.85, 1.2], [1.15, 1.5], [0.3, 1.5], [0.2, 1.2]]); }, 2.5, 1.7, 'box');
+const kraft = '#c9a274';
+const boxPaint = (label) => (P) => {
+  P.fill(kraft);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(P2.shade(kraft, -0.12)); D.poly(g, [[-0.85, 1.2], [-1.15, 1.55], [-0.3, 1.55], [-0.2, 1.2]]); D.poly(g, [[0.85, 1.2], [1.15, 1.5], [0.3, 1.5], [0.2, 1.2]]);
+    g.fillStyle = ink(kraft); D.rect(g, -0.85, 0, 1.7, 1.25, 0.04);
+    g.fillStyle = ink('#e6d9b8', 'print'); D.rect(g, -0.85, 1.0, 1.7, 0.2);
+  });
+  if (label) txt(P, label, 0, 0.55, 0.22, '#4a3424', { font: SANS, weight: 700 });
+  P.innerShade('#5a3a20', { alpha: 0.35, blurPx: 6 });
+};
+const boxMat = H.printed(boxPts, boxPaint('私人物品'));
+const leavers = pieces.filter((q) => q.from === 2 && q.to === 2 && pickOf(q.h)?.kind === 'person');
+leavers.forEach((q, i) => { q.down = 0.15 + i * 0.12; });   // the five who are let go fold one by one
+team.forEach(({ x, z, yaw }, k) => put([3, 3], H.popup(boxPts, null, { x: x + 1.5, z: z - 0.4, yaw, materials: boxMat }), 0.9 + k * 0.12, { kind: 'box' }));
+
+// ================================================================================================================
+// CHAPTER 4: the startup: Cocos slots and a fishing table, phones on a test rack
+// ================================================================================================================
+team.forEach(({ x, z, yaw }, k) => put([4, 4], H.popup(tdPts, null, { x, z, yaw, materials: tdMat }), 0.2 + k * 0.08, { kind: 'desk' }));
+
+const SLOT = { sx: -1.45, sy: 1.3, sw: 2.9, sh: 4.35 };
+const slotPts = draw((g) => {
+  D.rect(g, -2.1, 0, 4.2, 0.5, 0.08); D.rect(g, -1.9, 0.3, 3.8, 5.65, 0.25); D.ell(g, 0, 6.05, 1.6, 0.55);
+  seg(g, 1.85, 3.3, 2.55, 4.6, 0.16); D.ell(g, 2.58, 4.7, 0.27, 0.27); D.rect(g, 1.7, 3.1, 0.35, 0.45, 0.08);
+}, 5.8, 6.6, 'slot');
+const slotPaint = (P) => {
+  P.fill(C.coral);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -2.1, 0, 4.2, 0.5, 0.08); seg(g, 1.85, 3.3, 2.55, 4.6, 0.16); D.rect(g, 1.7, 3.1, 0.35, 0.45, 0.08);
+    g.fillStyle = ink(C.coral); D.rect(g, -1.9, 0.3, 3.8, 5.65, 0.25);
+    g.fillStyle = ink(C.mustard); D.ell(g, 0, 6.05, 1.6, 0.55); D.ell(g, 2.58, 4.7, 0.27, 0.27);
+    g.fillStyle = ink(C.coralD); D.rect(g, -1.62, 1.15, 3.24, 4.65, 0.14);
+    g.fillStyle = ink(C.slate); D.rect(g, -1.6, 0.55, 3.2, 0.48, 0.08);
+  });
+  P.draw((g) => { for (const [x, c] of [[-0.9, C.green], [-0.3, C.mustard], [0.3, C.blue], [0.9, C.coral]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, 0.79, 0.2, 0.14, 0, 0, 7); g.fill(); } });
+  txt(P, '多路連消', 0, 6.05, 0.32, C.coralD, { font: SANS, weight: 900 });
+  txt(P, 'Cocos 2.2', 0, 0.2, 0.16, C.cream, { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.35, blurPx: 8 });
+};
+const slot = put([4, 4], H.popup(slotPts, slotPaint, { x: 13.5, z: -10, yaw: -0.3, scale: 1.15 }), 0.5, { kind: 'slot' });
+H.glowing(slot.group);
+
+const FISH = { sx: -3.1, sy: 2.3, sw: 6.2, sh: 3.0 };
+const fishPts = draw((g) => { D.rect(g, -3.0, 0, 6.0, 2.3, 0.12); D.rect(g, -3.45, 2.0, 6.9, 3.6, 0.25); D.rect(g, -2.4, 5.4, 4.8, 0.75, 0.25); }, 7.2, 6.3, 'fish');
+const fishPaint = (P) => {
+  P.fill(C.blue);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.blueD); D.rect(g, -3.0, 0, 6.0, 2.3, 0.12);
+    g.fillStyle = ink(C.mustard); D.rect(g, -2.4, 5.4, 4.8, 0.75, 0.25);
+    g.fillStyle = ink(C.slate); D.rect(g, -3.45, 2.0, 6.9, 3.6, 0.25);
+    ['#f0c46a', '#86d4c0', '#f1a6b8', '#9fb6e8'].forEach((c, i) => { g.fillStyle = ink(c); D.ell(g, [-2.1, -0.7, 0.7, 2.1][i], 1.3, 0.38, 0.26); });
+  });
+  P.draw((g) => { g.fillStyle = C.ink; for (const x of [-2.1, -0.7, 0.7, 2.1]) { g.beginPath(); g.arc(x, 1.3, 0.1, 0, 7); g.fill(); } });
+  txt(P, '深海捕魚', 0, 5.78, 0.36, C.ink, { font: SANS, weight: 900 });
+  txt(P, 'Cocos 3.3', 0, 0.45, 0.2, C.cream, { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.35, blurPx: 8 });
+};
+const fish = put([4, 4], H.popup(fishPts, fishPaint, { x: -14.5, z: -10, yaw: 0.3, scale: 1.05 }), 0.65, { kind: 'fish' });
+
+const phonePts = draw((g) => { D.rect(g, -2.7, 1.8, 5.4, 0.25, 0.04); D.rect(g, -2.5, 0, 0.2, 1.9); D.rect(g, 2.3, 0, 0.2, 1.9); for (const x of [-1.95, -0.65, 0.65, 1.95]) D.rect(g, x - 0.48, 1.95, 0.96, 1.75, 0.14); }, 5.6, 3.9, 'phones');
+const phonePaint = (P) => {
+  woodPrint(C.wood)(P);
+  const fps = [['iOS', C.green], ['Android', C.green], ['舊機', C.mustard], ['平板', C.green]];
+  P.parts((g, ink) => { for (const x of [-1.95, -0.65, 0.65, 1.95]) { g.fillStyle = ink(C.slate); D.rect(g, x - 0.48, 1.95, 0.96, 1.75, 0.14); g.fillStyle = ink('#132029', 'print'); D.rect(g, x - 0.38, 2.12, 0.76, 1.4, 0.06); } });
+  [-1.95, -0.65, 0.65, 1.95].forEach((x, i) => {
+    P.draw((g) => { g.strokeStyle = fps[i][1]; g.lineWidth = 0.04; g.beginPath(); for (let k = 0; k <= 10; k++) { const yy = 2.35 + (i === 2 ? (k < 5 ? 0.12 : 0.4) : 0.42) + Math.sin(k * 1.7 + i) * 0.05; k ? g.lineTo(x - 0.3 + k * 0.06, yy) : g.moveTo(x - 0.3, yy); } g.stroke(); });
+    txt(P, fps[i][0], x, 3.1, i === 2 ? 0.17 : 0.26, fps[i][1], { font: MONO, weight: 700 });
+    txt(P, 'fps', x, 2.25, 0.12, '#7f9aa8', { font: MONO, weight: 500 });
+  });
+  P.glow((g) => { for (const x of [-1.95, -0.65, 0.65, 1.95]) g.fillRect(x - 0.38, 2.12, 0.76, 1.4); });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+};
+const phones = put([5, 5], H.popup(phonePts, phonePaint, { x: 7.5, z: -4.5, yaw: -0.25 }), 0.8, { kind: 'phones' });
+H.glowing(phones.group);
+
+// ================================================================================================================
+// CHAPTER 5: the investor pulls out: the machines fold, a box of notes stays on the desk
+// ================================================================================================================
+const notesBox = onDesk(6, boxPts, boxPaint('效能筆記'), -3.3, -1.9, 0.9, { kind: 'notes' }, { scale: 0.85, yaw: -0.15 });
+
+// ================================================================================================================
+// CHAPTER 6: now: AI on the team: agents at work, the tools I built on easels
+// ================================================================================================================
+const botPts = draw((g) => { D.rect(g, -0.12, 0, 0.24, 0.6); D.rect(g, -0.75, 0.5, 1.5, 1.2, 0.3); D.rect(g, -0.85, 1.6, 1.7, 1.25, 0.35); seg(g, 0, 2.8, 0.25, 3.3, 0.07); D.ell(g, 0.27, 3.36, 0.13, 0.13); D.ell(g, -0.95, 2.2, 0.15, 0.25); D.ell(g, 0.95, 2.2, 0.15, 0.25); D.ell(g, 0, 0.06, 0.5, 0.08); }, 2.4, 3.6, 'bot');
+const botPaint = (col, badge) => (P) => {
+  P.fill(col);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.12, 0, 0.24, 0.6); D.ell(g, 0, 0.06, 0.5, 0.08); seg(g, 0, 2.8, 0.25, 3.3, 0.07);
+    g.fillStyle = ink(C.coral); D.ell(g, 0.27, 3.36, 0.13, 0.13);
+    g.fillStyle = ink(col); D.rect(g, -0.75, 0.5, 1.5, 1.2, 0.3);
+    g.fillStyle = ink(P2.shade(col, -0.2)); D.ell(g, -0.95, 2.2, 0.15, 0.25); D.ell(g, 0.95, 2.2, 0.15, 0.25);
+    g.fillStyle = ink(C.cream); D.rect(g, -0.85, 1.6, 1.7, 1.25, 0.35);
+    g.fillStyle = ink('#1a2630'); D.rect(g, -0.62, 1.82, 1.24, 0.8, 0.2);
+    g.fillStyle = ink(C.cream, 'print'); D.rect(g, -0.45, 0.85, 0.9, 0.4, 0.06);
+  });
+  P.glow((g) => { g.beginPath(); g.ellipse(-0.25, 2.24, 0.1, 0.13, 0, 0, 7); g.ellipse(0.25, 2.24, 0.1, 0.13, 0, 0, 7); g.fill(); });
+  P.draw((g) => { g.fillStyle = '#7ee0a8'; g.beginPath(); g.ellipse(-0.25, 2.24, 0.1, 0.13, 0, 0, 7); g.ellipse(0.25, 2.24, 0.1, 0.13, 0, 0, 7); g.fill(); g.strokeStyle = '#7ee0a8'; g.lineWidth = 0.04; g.beginPath(); g.arc(0, 2.06, 0.14, 0.4, 2.74); g.stroke(); });
+  txt(P, badge, 0, 1.05, 0.2, C.ink, { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+};
+const BOTS = [[5.6, 2.2, C.green, 'e2e', '截圖看過了：5 過 1 錯'], [7.6, 0.4, C.mustard, 'perf', '40 轉跑完，報告出來了'], [3.8, 4.0, C.blue, 'slot', '一句話，生出一款 slot']];
+for (const [x, z, col, badge, line] of BOTS) { const h = put([7, 8], H.popup(botPts, botPaint(col, badge), { x, z, sway: 0.6 }), 0.9 + x * 0.04, { kind: 'bot', say: line }); H.glowing(h.group); }
+
+const easelPts = draw((g) => { D.rect(g, -2.4, 1.3, 4.8, 3.9, 0.08); seg(g, -1.6, 0, -1.2, 1.5, 0.16); seg(g, 1.6, 0, 1.2, 1.5, 0.16); D.rect(g, -2.5, 1.15, 5.0, 0.22, 0.05); }, 5.2, 5.4, 'easel');
+const posterPaint = (bg, draw2, title, sub, tag) => (P) => {
+  P.fill(bg);
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -1.6, 0, -1.2, 1.5, 0.16); seg(g, 1.6, 0, 1.2, 1.5, 0.16); D.rect(g, -2.5, 1.15, 5.0, 0.22, 0.05); g.fillStyle = ink(bg); D.rect(g, -2.4, 1.3, 4.8, 3.9, 0.08); });
+  draw2(P);
+  txt(P, title, -2.1, 4.75, 0.3, C.ink, { font: MONO, weight: 700, align: 'left' });
+  txt(P, sub, -2.1, 4.38, 0.18, '#5c4a3c', { font: SANS, weight: 500, align: 'left' });
+  if (tag) { P.parts((g, ink) => { g.fillStyle = ink(C.coral); D.rect(g, 0.75, 1.55, 1.45, 0.48, 0.06); }, { depth: 0.6 }); txt(P, tag, 1.475, 1.79, 0.22, C.cream, { font: SANS, weight: 900 }); }
+  txt(P, 'GitHub ↗', -2.1, 1.75, 0.17, C.blueD, { font: MONO, weight: 700, align: 'left' });
+  P.innerShade(C.ink, { alpha: 0.28, blurPx: 8 });
+};
+const ring = (P, x, y, v, label, col) => P.draw((g) => {
+  g.lineWidth = 0.12; g.strokeStyle = P2.rgba(C.ink, 0.12); g.beginPath(); g.arc(x, y, 0.48, 0, 7); g.stroke();
+  g.strokeStyle = col; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, 0.48, Math.PI / 2, Math.PI / 2 - v / 100 * Math.PI * 2, true); g.stroke();
+});
+const stockPoster = posterPaint('#eef0e6', (P) => {
+  P.draw((g) => { const r = P2.rng(5); let y = 2.7; for (let k = 0; k < 16; k++) { const x = -2.0 + k * 0.26, o = y, c = y + (r() - 0.42) * 0.35; const hi = Math.max(o, c) + r() * 0.12, lo = Math.min(o, c) - r() * 0.12; const up = c >= o; g.strokeStyle = up ? '#c8452d' : '#2b8a5e'; g.lineWidth = 0.03; g.beginPath(); g.moveTo(x, lo); g.lineTo(x, hi); g.stroke(); g.fillStyle = up ? '#c8452d' : '#2b8a5e'; g.fillRect(x - 0.08, Math.min(o, c), 0.16, Math.max(0.03, Math.abs(c - o))); y = c; }
+    g.strokeStyle = P2.rgba(C.blueD, 0.8); g.lineWidth = 0.04; g.setLineDash([0.08, 0.06]); g.beginPath(); g.moveTo(-2.1, 2.45); g.lineTo(2.1, 3.7); g.stroke(); g.setLineDash([]); });
+  txt(P, '每晚 22:00 自動更新 · Telegram 推播', 0.05, 2.1, 0.16, '#5c4a3c', { font: SANS, weight: 700 });
+}, 'stock-backtest', '台股選股策略回測 · 線上運行中', '個人專案');
+const coachPoster = posterPaint('#f4e3da', (P) => {
+  P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -1.65, 2.05, 1.35, 2.15, 0.16); g.fillStyle = ink(C.cream, 'print'); D.rect(g, -1.55, 2.2, 1.15, 1.85, 0.08); }, { depth: 0.6 });
+  P.draw((g) => { for (let k = 0; k < 5; k++) { g.fillStyle = k === 2 ? C.green : P2.rgba(C.blue, 0.35); g.fillRect(-1.45, 3.75 - k * 0.32, 0.95, 0.22); } });
+  txt(P, 'Go + Expo', 0.6, 3.6, 0.22, C.ink, { font: MONO, weight: 700 });
+  txt(P, 'Android 先', 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
+}, 'coach-booking', '教練約課 App · 個人專案', '製作中');
+const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu' };
+put([7, 7], H.popup(easelPts, stockPoster, { x: 7.6, z: -3.8, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗' });
+put([7, 7], H.popup(easelPts, coachPoster, { x: 9.6, z: -8.0, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'link', url: LINKS.coach, say: '個人專案 · GitHub ↗' });
+
+// the hero of this chapter: slot-page-perf, printed like one of its own reports
+const boardPts = draw((g) => { D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); }, 7.9, 7.1, 'perfBoard');
+const AMBER = '#e2a336';
+const boardPaint = (P) => {
+  P.fill('#fbf8f1');
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
+  txt(P, 'slot-page-perf', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
+  txt(P, '從網頁定錨 HTML5 slot 效能 · Codex / Claude Code / Cursor 都能跑', -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
+  [[-2.35, 70, '載入階段'], [-0.35, 84, '幀率穩定度'], [1.65, 71, '資源占用']].forEach(([x, v, l]) => {
+    P.draw((g) => { g.lineWidth = 0.1; g.strokeStyle = '#e6e8eb'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, 0, 7); g.stroke(); g.strokeStyle = AMBER; g.lineCap = 'round'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, Math.PI / 2, Math.PI / 2 - v / 100 * Math.PI * 2, true); g.stroke(); });
+    txt(P, String(v), x + 0.35, 4.85, 0.38, AMBER, { font: MONO, weight: 700 });
+    txt(P, l, x + 0.35, 4.05, 0.17, AMBER, { font: SANS, weight: 700 });
+  });
+  P.draw((g) => { g.fillStyle = '#e3e6ea'; g.fillRect(-3.35, 3.75, 6.7, 0.025); });
+  txt(P, '可優化項目', -3.35, 3.48, 0.18, C.ink, { font: SANS, weight: 900, align: 'left' });
+  const todo = [['P1', '#e8710a', 'Label 文字沒變卻重畫上傳 33.9 MB'], ['P1', '#e8710a', '246 個即時運算 Spine、179 個看不見還在算'], ['P1', '#e8710a', '212 張貼圖沒壓縮，約 130 MB'], ['P2', '#c98a12', 'draw call 越轉越多：65.7 → 97']];
+  todo.forEach(([b, c, t], i) => {
+    const y = 3.08 - i * 0.37;
+    P.draw((g) => { g.fillStyle = c; g.fillRect(-3.35, y - 0.12, 0.38, 0.24); g.fillStyle = '#e3e6ea'; g.fillRect(-3.35, y - 0.2, 6.7, 0.012); });
+    txt(P, b, -3.16, y, 0.13, '#fff', { font: MONO, weight: 700 });
+    txt(P, t, -2.85, y, 0.16, '#202124', { font: SANS, weight: 500, align: 'left' });
+  });
+  P.draw((g) => { const r = P2.rng(9); for (let k = 0; k < 46; k++) { const x = -3.35 + k * 0.146, h = 0.05 + (k === 21 ? 0.42 : k === 33 ? 0.28 : r() * 0.1); g.fillStyle = k === 21 ? '#e5484d' : k === 33 ? '#f76b15' : '#60646c'; g.fillRect(x, 1.58, 0.11, h); } });
+  txt(P, 'GitHub ↗', 3.35, 6.45, 0.17, C.blueD, { font: MONO, weight: 700, align: 'right' });
+  P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
+};
+put([7, 7], H.popup(boardPts, boardPaint, { x: -7.6, z: -8.2, yaw: 0.22, scale: 1.12 }), 0.35, { kind: 'perfboard', reel: 'perf' });
+
+// ================================================================================================================
+// CHAPTER 7: a calling card
+// ================================================================================================================
+const cardPts = draw((g) => { D.rect(g, -3.0, 0.4, 6.0, 3.4, 0.12); D.rect(g, -2.2, 0, 0.3, 0.6); D.rect(g, 1.9, 0, 0.3, 0.6); }, 6.2, 3.9, 'card');
+const cardPaint = (P) => {
+  P.fill(C.cream);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -2.2, 0, 0.3, 0.6); D.rect(g, 1.9, 0, 0.3, 0.6); g.fillStyle = ink(C.cream); D.rect(g, -3.0, 0.4, 6.0, 3.4, 0.12); g.fillStyle = ink(C.coral); D.rect(g, -3.0, 0.4, 0.35, 3.4); });
+  txt(P, 'Derpy', -2.3, 2.95, 0.62, C.ink, { font: SERIF, weight: 900, align: 'left' });
+  txt(P, '徐子桓 · 前端 · 全端 · Cocos · AI 工程化', -2.3, 2.2, 0.2, '#5c4a3c', { font: SANS, weight: 700, align: 'left' });
+  txt(P, 'arowbeast@gmail.com', -2.3, 1.65, 0.22, C.coralD, { font: MONO, weight: 700, align: 'left' });
+  txt(P, 'github.com/derpyhsu', -2.3, 1.1, 0.22, C.blueD, { font: MONO, weight: 700, align: 'left' });
+  P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
+};
+put(9, H.popup(cardPts, cardPaint, { x: 5.2, z: 4.2, yaw: -0.12 }), 0.3, { kind: 'contact' });
+
+// ================================================================================================================
+// the live screen
+// ================================================================================================================
+let screenMode = 'night', goalT = -9, termLines = 0;
+const MATCHES = [['北港 FC', '河岸聯'], ['藍灣', '山城競技'], ['港都', '北辰 SC'], ['南洋', '鐵橋隊']];
+const odds = MATCHES.map(() => [1.6 + Math.random() * 1.4, 3 + Math.random() * 0.8, 2.4 + Math.random() * 2.6]);
+const flash = MATCHES.map(() => [0, 0, 0]);
+function drawScreen(t) {
+  const g = scr.getContext('2d'), W = scr.width, Hh = scr.height;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (screenMode === 'night') {
+    g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh);
+    g.font = `500 26px ${MONO}`; g.textBaseline = 'top';
+    const lines = ['~ $ vue create my-first-app', '✔  Vue CLI v3 · Vue 2', '~ $ npm run serve', '  App running at:', '  - Local:  http://localhost:8080', '~ $ '];
+    lines.forEach((l, i) => { g.fillStyle = i % 2 ? '#87d3a8' : '#d8cdb8'; g.fillText(l, 28, 26 + i * 44); });
+    if (Math.floor(t * 2) % 2) { g.fillStyle = '#f0c46a'; g.fillRect(28 + g.measureText('~ $ ').width, 26 + 5 * 44, 15, 28); }
+  } else if (screenMode === 'odds' || screenMode === 'goal') {
+    g.fillStyle = '#0f1c26'; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = '#2b7a55'; g.fillRect(0, 0, W, 58);
+    g.font = `700 26px ${SANS}`; g.fillStyle = '#f4ecdc'; g.textBaseline = 'middle'; g.fillText('● LIVE  足球 · 讓球盤', 24, 30);
+    g.font = `700 24px ${MONO}`; g.textAlign = 'right'; g.fillText(`${60 + Math.floor(t / 4) % 30}'`, W - 24, 30); g.textAlign = 'left';
+    g.font = `500 22px ${MONO}`; g.fillStyle = '#7f9aa8'; ['1', 'X', '2'].forEach((s, j) => { g.textAlign = 'center'; g.fillText(s, 438 + j * 96, 84); }); g.textAlign = 'left';
+    MATCHES.forEach(([a, b], i) => {
+      const y = 116 + i * 72;
+      g.fillStyle = i % 2 ? '#13232f' : '#162a38'; g.fillRect(14, y - 30, W - 28, 64);
+      g.font = `700 23px ${SANS}`; g.fillStyle = '#e9dfcb'; g.fillText(`${a}`, 28, y - 10); g.fillStyle = '#9fb3bf'; g.fillText(`${b}`, 28, y + 18);
+      odds[i].forEach((o, j) => {
+        const x = 438 + j * 96, f = flash[i][j], k = Math.max(0, 1 - (t - Math.abs(f)) / 0.9);
+        g.fillStyle = k > 0 ? (f > 0 ? `rgba(62,154,114,${0.25 + 0.6 * k})` : `rgba(217,101,74,${0.25 + 0.6 * k})`) : '#21384a';
+        g.fillRect(x - 42, y - 22, 84, 44);
+        g.font = `700 24px ${MONO}`; g.fillStyle = '#f4ecdc'; g.textAlign = 'center'; g.fillText(o.toFixed(2), x, y + 1); g.textAlign = 'left';
+        if (k > 0) { g.fillStyle = f > 0 ? '#7ee0a8' : '#ff9a80'; g.font = `700 16px ${MONO}`; g.fillText(f > 0 ? '▲' : '▼', x + 26, y - 14); }
+      });
+    });
+    g.font = `500 18px ${MONO}`; g.fillStyle = '#6f8796'; g.fillText('vue@3 · ws 12ms · 60 fps', 24, Hh - 20);
+    if (screenMode === 'goal') {
+      const k = t - goalT;
+      g.fillStyle = `rgba(224,173,69,${Math.min(0.92, k * 3)})`; g.fillRect(0, 0, W, Hh);
+      g.save(); g.translate(W / 2, Hh / 2); g.rotate(-0.06); const s = 1 + 0.25 * Math.exp(-k * 6) * Math.sin(k * 30); g.scale(s, s);
+      g.font = `900 132px ${SANS}`; g.textAlign = 'center'; g.fillStyle = '#2e2520'; g.fillText('GOAL!', 0, 0);
+      g.font = `700 30px ${MONO}`; g.fillText('2 : 1', 0, 92); g.restore(); g.textAlign = 'left';
+      if (k > 2.2) screenMode = 'odds';
+    }
+  } else if (screenMode === 'code') {
+    g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = '#1b2631'; g.fillRect(0, 0, W, 44); g.font = `500 20px ${MONO}`; g.textBaseline = 'middle';
+    [['odds.go', '#e9dfcb'], ['Board.vue', '#7f9aa8'], ['PR #214', '#7f9aa8']].forEach(([s, c], i) => { g.fillStyle = i === 0 ? '#121a22' : '#1b2631'; g.fillRect(i * 150, 0, 148, 44); g.fillStyle = c; g.fillText(s, 16 + i * 150, 22); });
+    const code = [
+      [['func ', '#d98ab0'], ['(s *Server) ', '#e9dfcb'], ['Push', '#87c7e8'], ['(m Match) ', '#e9dfcb'], ['error {', '#e9dfcb']],
+      [['  odds, err := ', '#e9dfcb'], ['s.calc', '#87c7e8'], ['(m)', '#e9dfcb']],
+      [['  if ', '#d98ab0'], ['err != nil {', '#e9dfcb']],
+      [['    return ', '#d98ab0'], ['fmt.Errorf', '#87c7e8'], ['("push: %w", err)', '#f0c46a']],
+      [['  }', '#e9dfcb']],
+      [['  return ', '#d98ab0'], ['s.hub.Broadcast', '#87c7e8'], ['(odds)', '#e9dfcb']],
+      [['}', '#e9dfcb']],
+    ];
+    g.font = `500 22px ${MONO}`;
+    code.forEach((ln, i) => { let x = 58; g.fillStyle = '#4c5d6b'; g.fillText(String(i + 12), 14, 74 + i * 36); for (const [s, c] of ln) { g.fillStyle = c; g.fillText(s, x, 74 + i * 36); x += g.measureText(s).width; } });
+    g.fillStyle = '#1b2631'; g.fillRect(0, Hh - 74, W, 74);
+    const ok = Math.floor(t * 1.5) % 6;
+    g.fillStyle = '#87d3a8'; g.fillText('$ go test ./...', 16, Hh - 52);
+    g.fillStyle = ok > 1 ? '#87d3a8' : '#6f8796'; g.fillText(ok > 1 ? 'ok   odds  0.214s   ✔ 3 approvals' : 'running…', 16, Hh - 22);
+  }
+  if (screenMode === 'bye' || screenMode === 'off' || screenMode === 'ai' || screenMode === 'cocos') g.textBaseline = 'middle';
+  if (screenMode === 'bye') {
+    g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.font = `500 24px ${MONO}`;
+    ['$ git commit -m "交接文件 v3"', '$ git push origin main', '✔ 最後一次 deploy 完成', '', '謝謝大家，這五年 🙏'].forEach((l, i) => { g.fillStyle = i === 4 ? '#f0c46a' : i === 2 ? '#87d3a8' : '#d8cdb8'; g.fillText(l, 30, 60 + i * 64); });
+  } else if (screenMode === 'off') {
+    g.fillStyle = '#0d1217'; g.fillRect(0, 0, W, Hh); g.font = `700 30px ${SANS}`; g.fillStyle = '#6f8796'; g.textAlign = 'center';
+    g.fillText('與伺服器的連線已中斷', W / 2, Hh / 2 - 22); g.font = `500 20px ${MONO}`; g.fillStyle = '#4c5d6b'; g.fillText('ERR_CONNECTION_CLOSED', W / 2, Hh / 2 + 26); g.textAlign = 'left';
+  } else if (screenMode === 'cocos') {
+    g.fillStyle = '#1d2328'; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = '#2a3238'; g.fillRect(0, 0, W, 40); g.font = `500 18px ${MONO}`; g.fillStyle = '#c9c2b2'; g.fillText('Cocos Creator 3.3 · SlotMain.scene', 14, 20);
+    g.fillStyle = '#252c31'; g.fillRect(0, 40, 170, Hh - 40); ['Canvas', ' ├ Reels', ' │ ├ Spine:wild', ' ├ WinFx', ' ├ UI', ' └ Label(cache)'].forEach((l, i) => { g.fillStyle = i === 2 ? '#f0c46a' : '#9fb3bf'; g.fillText(l, 10, 66 + i * 30); });
+    const gx = 190, gy = 70, gw = W - 210, gh = 200; g.fillStyle = '#151a1e'; g.fillRect(gx, gy, gw, gh);
+    g.strokeStyle = '#3a4650'; g.beginPath(); g.moveTo(gx, gy + gh * 0.1); g.lineTo(gx + gw, gy + gh * 0.1); g.stroke();
+    g.strokeStyle = '#7ee0a8'; g.lineWidth = 3; g.beginPath();
+    for (let k = 0; k <= 60; k++) { const tt = t * 6 + k, v = 58 + Math.sin(tt * 0.7) * 1.5 - (Math.floor(tt / 23) % 3 === 0 && k % 23 < 4 ? 14 : 0); const y = gy + gh - (v / 66) * gh; k ? g.lineTo(gx + k / 60 * gw, y) : g.moveTo(gx, y); }
+    g.stroke(); g.lineWidth = 1;
+    g.font = `700 22px ${MONO}`; g.fillStyle = '#7ee0a8'; g.fillText('FPS 59.2', gx + 12, gy + 22);
+    g.font = `500 18px ${MONO}`; g.fillStyle = '#c9c2b2'; g.fillText('drawcall 38 → 21   Spine 快取 · 貼圖 ASTC', gx, gy + gh + 34); g.fillText('低階機 OOM ✕ → ✔', gx, gy + gh + 64);
+  } else if (screenMode === 'ai') {
+    // say it in words, get a slot: the harness turns a sentence into a playable spec
+    g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
+    const k = t % 11, ask = '做一款 5×3、有免費遊戲的水果 slot';
+    g.fillStyle = '#22313d'; g.beginPath(); g.roundRect(22, 20, W - 44, 54, 12); g.fill();
+    g.font = `500 21px ${SANS}`; g.fillStyle = '#e9dfcb'; g.fillText('🗨 ' + ask.slice(0, Math.floor(Math.min(1, k / 2.2) * ask.length)), 40, 47);
+    const steps = ['讀規格', '產生設定', '組場景', '跑 E2E'];
+    steps.forEach((st, i) => { const on = k > 2.6 + i * 0.7; g.font = `700 17px ${MONO}`; g.fillStyle = on ? '#87d3a8' : '#3d4c58'; g.fillText((on ? '✔ ' : '· ') + st, 30, 112 + i * 34); });
+    const gx = 260, gy = 96, cw = 84, ch = 70, sy = ['🍒', '🍋', '🍇', '⭐', '🍉'];
+    g.fillStyle = '#7a2a24'; g.fillRect(gx - 10, gy - 10, cw * 5 + 20, ch * 3 + 20);
+    for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) { const on = k > 5.2 + c * 0.25; g.fillStyle = on ? '#f6efe0' : '#5a2420'; g.fillRect(gx + c * cw + 3, gy + r * ch + 3, cw - 6, ch - 6); if (on) { g.font = `32px ${SANS}`; g.textAlign = 'center'; g.fillText(sy[(c * 3 + r * 2) % 5], gx + c * cw + cw / 2, gy + r * ch + ch / 2 + 2); g.textAlign = 'left'; } }
+    if (k > 6.8) { g.font = `700 18px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText('✔ 可以玩了 · 0 行手寫程式', 30, Hh - 32); }
+  } else if (screenMode === 'perf') {
+    // a screen recording of a real phone, frame by frame: the janky frames stand out, then the fix
+    g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
+    g.font = `700 18px ${MONO}`; g.fillStyle = '#ff9a80'; g.fillText('● REC  iPhone 側錄 · 逐格檢查', 22, 28);
+    const fixed = (t % 10) > 5; g.fillStyle = fixed ? '#87d3a8' : '#f0c46a'; g.textAlign = 'right'; g.fillText(fixed ? '調整後' : '調整前', W - 22, 28); g.textAlign = 'left';
+    for (let i = 0; i < 12; i++) { const x = 22 + i * 56, jank = !fixed && (i === 4 || i === 5 || i === 9); g.fillStyle = jank ? '#5a2a24' : '#22313d'; g.fillRect(x, 56, 50, 86); g.fillStyle = jank ? '#d9654a' : '#3e9a72'; g.fillRect(x + 6, 62 + (i % 3) * 8, 38, 18); }
+    const gx = 22, gy = 170, gw = W - 44, gh = 170; g.fillStyle = '#0d141b'; g.fillRect(gx, gy, gw, gh);
+    g.strokeStyle = '#3a4650'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(gx, gy + gh * 0.12); g.lineTo(gx + gw, gy + gh * 0.12); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = fixed ? '#7ee0a8' : '#f0c46a'; g.lineWidth = 3; g.beginPath();
+    for (let k = 0; k <= 80; k++) { const v = fixed ? 57 + Math.sin(k * 0.9 + t) * 1.5 : 50 + Math.sin(k * 0.6 + t) * 4 - (k % 17 < 3 ? 22 : 0); const y = gy + gh - (v / 66) * gh; k ? g.lineTo(gx + k / 80 * gw, y) : g.moveTo(gx, y); }
+    g.stroke(); g.lineWidth = 1;
+    g.font = `700 22px ${MONO}`; g.fillStyle = fixed ? '#7ee0a8' : '#f0c46a'; g.fillText(fixed ? '穩定' : '掉幀', gx + 12, gy + gh + 30);
+    g.font = `500 17px ${SANS}`; g.fillStyle = '#9fb3bf'; g.fillText(fixed ? '同一台舊手機，順了' : '低階機：轉輪一停就掉幀', gx + 120, gy + gh + 30);
+  } else if (screenMode === 'next') {
+    g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
+    const lines = ['$ 找出團隊最花時間的事', '  ▸ 手動回歸測試 ········ 改一行就重測', '  ▸ 規格來回確認 ········ 各說各話', '  ▸ 效能問題回報 ········ 上線後才知道', '  ▸ 新人交接 ············ 靠口耳相傳', '$ 一個一個，交給 AI ▍'];
+    const n = Math.min(lines.length, Math.floor((t % 10) * 1.1) + 1); g.font = `500 21px ${MONO}`;
+    lines.slice(0, n).forEach((l, i) => { g.fillStyle = i === 0 || i === 5 ? '#f0c46a' : '#d8cdb8'; g.fillText(l, 26, 48 + i * 62); });
+  }
+  scrTex.needsUpdate = true;
+}
+
+// ================================================================================================================
+// MORE OF THE STORY: things that pile up on my desk, and the pieces of each era
+// ================================================================================================================
+const lives = [];                                  // live canvases on cards: drawn while their card is up
+const live = (h, r, w, hp, fn, gain = 1.2) => { const L = liveScreen(h, r, w, hp, gain); lives.push({ h, L, fn }); return L; };
+
+// ---- my desk, ch0: a keyboard and a stack of books ---------------------------------------------------------------
+const kbPts = draw((g) => { D.rect(g, -1.15, 0, 2.3, 0.42, 0.08); }, 2.4, 0.5, 'keyboard');
+const kbPaint = (P) => {
+  P.fill(C.slate);
+  P.draw((g) => { g.fillStyle = P2.rgba(C.cream, 0.85); for (let r = 0; r < 3; r++) for (let k = 0; k < 14; k++) g.fillRect(-1.05 + k * 0.152 + (r % 2) * 0.05, 0.06 + r * 0.115, 0.12, 0.08); g.fillStyle = C.coral; g.fillRect(0.93, 0.29, 0.12, 0.08); });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
+};
+onDesk(0, kbPts, kbPaint, 0.5, -1.55, 1.0, { kind: 'keyboard' });
+const BOOKS = [[-0.62, 0.0, 1.24, 0.3, C.navy, 'JavaScript'], [-0.5, 0.3, 1.06, 0.26, C.coral, 'CSS'], [-0.56, 0.56, 1.14, 0.28, C.mustard, '演算法'], [-0.44, 0.84, 0.92, 0.24, C.green, 'UX 設計']];
+const bookPts = draw((g) => { for (const [x, y, w, h] of BOOKS) D.rect(g, x, y, w, h, 0.03); }, 1.4, 1.2, 'books');
+const bookPaint = (P) => {
+  P.fill(C.navy);
+  P.parts((g, ink) => { for (const [x, y, w, h, c] of BOOKS) { g.fillStyle = ink(c); D.rect(g, x, y, w, h, 0.03); } });
+  BOOKS.forEach(([x, y, w, h, c, s]) => txt(P, s, x + w / 2, y + h / 2, 0.13, c === C.mustard ? C.ink : C.cream, { font: SANS, weight: 700 }));
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
+};
+onDesk(0, bookPts, bookPaint, 3.55, -0.85, 1.15, { kind: 'books' }, { yaw: -0.2 });
+
+// ---- ch1: the analytics tent card, and the trading back office on its own stand ----------------------------------
+const gaPts = draw((g) => { D.rect(g, -0.72, 0, 1.44, 1.0, 0.06); }, 1.5, 1.05, 'ga');
+const gaPaint = (P) => {
+  P.fill(C.cream);
+  P.draw((g) => { [[1.0, C.blue], [0.72, C.blue], [0.46, C.mustard], [0.24, C.coral]].forEach(([w, c], i) => { g.fillStyle = c; g.fillRect(-0.55, 0.62 - i * 0.14, w, 0.1); }); });
+  txt(P, 'GA4 · GTM', 0, 0.84, 0.15, C.ink, { font: MONO, weight: 700 });
+  txt(P, '使用者行為漏斗', 0, 0.1, 0.1, '#5c4a3c', { font: SANS, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.25, blurPx: 4 });
+};
+onDesk([1, 5], gaPts, gaPaint, 2.35, -1.95, 1.3, { kind: 'ga' }, { yaw: -0.18 });
+
+const standPts = (w, h) => draw((g) => { D.rect(g, -w / 2, 1.6, w, h, 0.12); D.rect(g, -0.13, 0.15, 0.26, 1.6); D.ell(g, 0, 0.12, 0.9, 0.14); }, w + 0.2, h + 1.7, 'stand');
+const standPaint = (title) => (P) => {
+  P.fill(C.slate);
+  P.parts((g, ink) => { g.fillStyle = ink(C.ink); D.rect(g, -0.13, 0.15, 0.26, 1.6); D.ell(g, 0, 0.12, 0.9, 0.14); g.fillStyle = ink(C.slate); D.rect(g, -P.box.w / 2 + 0.1, 1.6, P.box.w - 0.2, P.box.h - 1.7, 0.12); });
+  if (title) txt(P, title, 0, 1.78, 0.14, C.cream, { font: SANS, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+};
+const BO = { sx: -2.05, sy: 1.95, sw: 4.1, sh: 2.5 };
+const backOffice = put([1, 2], H.popup(standPts(4.4, 2.75), standPaint('操盤後台 · Vue'), { x: 6.4, z: -5.6, yaw: -0.32 }), 0.6, { kind: 'backoffice' });
+H.glowing(backOffice.group);
+const boRows = MATCHES.map(([a, b]) => ({ name: `${a} vs ${b}`, v: 0.2 + Math.random() * 0.4, lock: 0 }));
+live(backOffice, BO, 440, 268, (g, W, Hh, t) => {
+  g.fillStyle = '#f3efe6'; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = '#34475c'; g.fillRect(0, 0, W, 38); g.font = `700 17px ${SANS}`; g.fillStyle = '#f4ecdc'; g.textBaseline = 'middle'; g.fillText('操盤後台 · 即時注量', 14, 20);
+  g.font = `500 13px ${MONO}`; g.textAlign = 'right'; g.fillText(new Date(1700000000000 + t * 1000).toISOString().slice(11, 19), W - 12, 20); g.textAlign = 'left';
+  boRows.forEach((r, i) => {
+    const y = 64 + i * 52; r.v += (Math.random() - 0.35) * 0.012; if (r.v > 0.92 && !r.lock) r.lock = t; if (r.lock && t - r.lock > 2.4) { r.lock = 0; r.v = 0.3; }
+    r.v = Math.max(0.1, Math.min(0.96, r.v));
+    g.fillStyle = i % 2 ? '#ebe5d8' : '#f6f2ea'; g.fillRect(8, y - 22, W - 16, 46);
+    g.font = `700 14px ${SANS}`; g.fillStyle = '#2e2520'; g.fillText(r.name, 16, y - 6);
+    g.fillStyle = '#ddd5c4'; g.fillRect(16, y + 8, 250, 8); g.fillStyle = r.v > 0.8 ? '#d9654a' : r.v > 0.6 ? '#e0ad45' : '#3e9a72'; g.fillRect(16, y + 8, 250 * r.v, 8);
+    const on = !r.lock; g.fillStyle = on ? '#3e9a72' : '#d9654a'; g.beginPath(); g.roundRect(W - 112, y - 14, 96, 28, 14); g.fill();
+    g.fillStyle = '#fff'; g.font = `700 14px ${SANS}`; g.textAlign = 'center'; g.fillText(on ? '開盤中' : '封盤', W - 64, y + 1); g.textAlign = 'left';
+  });
+});
+
+// ---- ch2: the clippings I wrote, and the sharing sessions for other teams -----------------------------------------
+const CLIPS = [[-2.35, 2.55, 2.1, 1.55, '前端效能教學', '第 3 期 · 圖片與快取', -0.04], [0.05, 2.75, 2.25, 1.45, 'Lighthouse 是什麼', '使用者體驗健檢', 0.05], [-2.1, 1.25, 2.0, 1.1, '埋點規範', 'GTM / GA4 新手篇', 0.03], [0.3, 1.3, 1.9, 1.2, 'Vue 3 升級心得', '我們踩過的坑', -0.05]];
+const clipPaint = (P) => {
+  P.fill(C.cork);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.woodD); D.rect(g, -2.35, 0, 0.22, 1.2); D.rect(g, 2.13, 0, 0.22, 1.2); D.rect(g, -2.6, 0, 0.9, 0.12); D.rect(g, 1.7, 0, 0.9, 0.12); D.rect(g, -2.7, 1.0, 5.4, 3.5, 0.1);
+    g.fillStyle = ink(C.cork); D.rect(g, -2.5, 1.2, 5.0, 3.1, 0.05);
+  });
+  P.parts((g, ink) => { for (const [x, y, w, h] of CLIPS) { g.fillStyle = ink('#efe8d6'); D.rect(g, x, y - 0.05, w, h - 0.1, 0.02); } }, { depth: 0.6 });
+  P.draw((g) => { g.fillStyle = P2.rgba(C.ink, 0.25); for (const [x, y, w, h] of CLIPS) for (let k = 0; k < 4; k++) g.fillRect(x + 0.14, y + 0.12 + k * 0.16, w * (0.75 - (k % 2) * 0.15), 0.05); g.fillStyle = C.coral; for (const [x, y, w, h] of CLIPS) { g.beginPath(); g.arc(x + w / 2, y + h - 0.12, 0.07, 0, 7); g.fill(); } });
+  for (const [x, y, w, h, t1, t2] of CLIPS) { txt(P, t1, x + 0.14, y + h - 0.38, 0.2, C.ink, { font: SERIF, weight: 900, align: 'left' }); txt(P, t2, x + 0.14, y + h - 0.66, 0.12, '#5c4a3c', { font: SANS, weight: 700, align: 'left' }); }
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 8 });
+};
+put([2, 2], H.popup(pinPts, clipPaint, { x: 11.5, z: -3.6, yaw: -0.35, scale: 1.1 }), 0.7, { kind: 'clips' });
+
+const projPts = draw((g) => { D.rect(g, -2.75, 4.85, 5.5, 0.22, 0.08); D.rect(g, -2.55, 1.85, 5.1, 3.05); seg(g, 0, 1.9, -1.0, 0, 0.12); seg(g, 0, 1.9, 1.0, 0, 0.12); D.rect(g, -0.08, 1.7, 0.16, 3.2); }, 5.7, 5.2, 'projector');
+const projPaint = (P) => {
+  P.fill(C.cream);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slate); seg(g, 0, 1.9, -1.0, 0, 0.12); seg(g, 0, 1.9, 1.0, 0, 0.12); D.rect(g, -0.08, 1.7, 0.16, 3.2); D.rect(g, -2.75, 4.85, 5.5, 0.22, 0.08); g.fillStyle = ink('#f7f3ea'); D.rect(g, -2.55, 1.85, 5.1, 3.05); });
+  P.innerShade(C.ink, { alpha: 0.22, blurPx: 6 });
+};
+const proj = put([2, 2], H.popup(projPts, projPaint, { x: -13.5, z: -2.6, yaw: 0.42, scale: 1.1 }), 0.65, { kind: 'slides' });
+const SLIDES = [
+  ['跨部門分享 · 第 5 場', '網頁為什麼會「卡」？', ['給客服、營運、設計的白話版'], 'title'],
+  ['Lighthouse 是什麼', '幫網頁做健康檢查', ['效能', '無障礙', '最佳做法', 'SEO'], 'rings'],
+  ['使用者願意等多久？', '每多 1 秒，就有人離開', ['1 秒', '3 秒', '5 秒'], 'bars'],
+  ['埋點：看懂使用者', 'GTM 放點、GA4 看漏斗', ['進站', '看賽事', '下單', '完成'], 'funnel'],
+];
+let slideI = 0, slideT = 0;
+live(proj, { sx: -2.45, sy: 1.95, sw: 4.9, sh: 2.85 }, 490, 285, (g, W, Hh, t) => {
+  if (t - slideT > 4.5) { slideI = (slideI + 1) % SLIDES.length; slideT = t; }
+  const [top, head, items, kind] = SLIDES[slideI];
+  g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#d9654a'; g.fillRect(0, 0, 10, Hh);
+  g.textBaseline = 'middle'; g.font = `700 14px ${SANS}`; g.fillStyle = '#a8452f'; g.fillText(top, 30, 30);
+  g.font = `900 30px ${SANS}`; g.fillStyle = '#2e2520'; g.fillText(head, 30, 72);
+  if (kind === 'title') { g.font = `500 18px ${SANS}`; g.fillStyle = '#5c4a3c'; g.fillText(items[0], 30, 120); g.font = `900 70px ${SANS}`; g.fillStyle = 'rgba(217,101,74,.18)'; g.fillText('UX', W - 150, Hh - 70); }
+  if (kind === 'rings') items.forEach((s, i) => { const cx = 80 + i * 112, cy = 170, v = [92, 88, 96, 100][i]; g.lineWidth = 9; g.strokeStyle = '#e6e1d4'; g.beginPath(); g.arc(cx, cy, 36, 0, 7); g.stroke(); g.strokeStyle = '#3e9a72'; g.beginPath(); g.arc(cx, cy, 36, -1.57, -1.57 + v / 100 * 6.283); g.stroke(); g.font = `700 20px ${MONO}`; g.fillStyle = '#2b6f52'; g.textAlign = 'center'; g.fillText(v, cx, cy + 1); g.font = `700 13px ${SANS}`; g.fillStyle = '#5c4a3c'; g.fillText(s, cx, cy + 56); g.textAlign = 'left'; });
+  if (kind === 'bars') items.forEach((s, i) => { const y = 130 + i * 44, w = [80, 210, 330][i]; g.fillStyle = ['#3e9a72', '#e0ad45', '#d9654a'][i]; g.fillRect(90, y - 12, w * Math.min(1, (t - slideT) * 1.5), 24); g.font = `700 15px ${MONO}`; g.fillStyle = '#2e2520'; g.fillText(s, 30, y); });
+  if (kind === 'funnel') items.forEach((s, i) => { const y = 122 + i * 38, w = 380 - i * 80; g.fillStyle = ['#5f7fa6', '#5f7fa6', '#e0ad45', '#3e9a72'][i]; g.fillRect((W - w) / 2, y - 14, w, 28); g.font = `700 14px ${SANS}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(s, W / 2, y); g.textAlign = 'left'; });
+  g.font = `500 12px ${MONO}`; g.fillStyle = '#9a8f80'; g.textAlign = 'right'; g.fillText(`${slideI + 1} / ${SLIDES.length}`, W - 14, Hh - 14); g.textAlign = 'left';
+});
+// a few colleagues from other teams, listening
+[[-11.2, 0.4, 2], [-12.9, 1.4, 1], [-14.8, 1.9, 3]].forEach(([x, z, k], i) => put([2, 2], H.popup(personPts, null, { x, z, yaw: 0.25, materials: people[k], scale: 0.85 }), 0.8 + i * 0.08, { kind: 'person', say: ['原來圖片要壓縮！', '這個我們客服也看得懂', '埋點報表我來追'][i] }));
+
+// ---- ch4: the brand site (front and back end) and the bot scheduler for the fish servers ------------------------
+const sitePts = draw((g) => { D.rect(g, -3.3, 1.3, 6.6, 4.3, 0.1); seg(g, -2.3, 0, -1.9, 1.5, 0.18); seg(g, 2.3, 0, 1.9, 1.5, 0.18); D.rect(g, -3.4, 1.15, 6.8, 0.22, 0.05); }, 7.0, 5.7, 'site');
+const sitePaint = (P) => {
+  P.fill('#fbf8f1');
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.3, 0, -1.9, 1.5, 0.18); seg(g, 2.3, 0, 1.9, 1.5, 0.18); D.rect(g, -3.4, 1.15, 6.8, 0.22, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.3, 1.3, 6.6, 4.3, 0.1); });
+  P.draw((g) => {
+    g.fillStyle = '#e6e0d3'; g.fillRect(-3.2, 5.12, 6.4, 0.38); for (const [i, c] of [[0, '#d9654a'], [1, '#e0ad45'], [2, '#3e9a72']]) { g.fillStyle = c; g.beginPath(); g.arc(-3.0 + i * 0.2, 5.31, 0.06, 0, 7); g.fill(); }
+    g.fillStyle = '#fff'; g.fillRect(-2.3, 5.2, 3.6, 0.22);
+    const bg = g.createLinearGradient(-3.2, 0, 3.2, 0); bg.addColorStop(0, '#7a2a24'); bg.addColorStop(1, '#d9654a'); g.fillStyle = bg; g.fillRect(-3.2, 3.85, 6.4, 1.2);
+    const tiles = [['#34475c', '7'], ['#1d5d82', '🐟'], ['#3e9a72', '♠'], ['#8a4fa8', '★'], ['#e0ad45', '◆'], ['#a8452f', '🎲']];
+    tiles.forEach(([c], i) => { g.fillStyle = c; g.fillRect(-3.05 + (i % 3) * 2.05, 2.55 - Math.floor(i / 3) * 0.95 + 0.4, 1.9, 0.8); });
+  });
+  txt(P, 'https://www.·········.com', -2.2, 5.31, 0.12, '#7a7064', { font: MONO, weight: 500, align: 'left' });
+  txt(P, '週年慶 · 新遊戲上線', -2.9, 4.55, 0.32, '#fff3c4', { font: SANS, weight: 900, align: 'left' });
+  txt(P, '前台、會員、後台都自己寫', -2.9, 4.12, 0.15, '#f4ecdc', { font: SANS, weight: 700, align: 'left' });
+  ['拉霸', '捕魚', '棋牌', '新遊戲', '活動', '小遊戲'].forEach((s, i) => txt(P, s, -2.1 + (i % 3) * 2.05, 3.35 - Math.floor(i / 3) * 0.95, 0.2, '#fff', { font: SANS, weight: 900 }));
+  txt(P, '遊戲平台 · Vue 3 + Go', -3.1, 1.55, 0.16, C.ink, { font: SANS, weight: 700, align: 'left' });
+  P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
+};
+put([4, 4], H.popup(sitePts, sitePaint, { x: 0.5, z: -18.2, yaw: 0.0, scale: 1.25 }), 0.55, { kind: 'site' });
+
+const sched = put([4, 4], H.popup(rackPts, rackPaint('bot · cron'), { x: -9.2, z: -14.8, yaw: 0.25, scale: 1.15 }), 0.7, { kind: 'sched', reel: 'bots' });
+H.glowing(sched.group);
+const ROOMS = Array.from({ length: 6 }, (_, i) => ({ seats: [Math.random() < 0.6 ? 'P' : '', '', Math.random() < 0.3 ? 'P' : '', ''], flash: -9 }));
+let schedT = 0, schedRow = -1;
+live(sched, { sx: -1.1, sy: 0.55, sw: 2.2, sh: 5.05 }, 220, 505, (g, W, Hh, t) => {
+  if (t - schedT > 0.5) {
+    schedT = t; schedRow = (schedRow + 1) % (ROOMS.length + 2);
+    const r = ROOMS[schedRow];
+    if (r) {
+      const players = r.seats.filter((s) => s === 'P').length;
+      if (players && r.seats.includes('')) { r.seats[r.seats.indexOf('')] = 'B'; r.flash = t; }
+      else if (!players && r.seats.includes('B')) { r.seats[r.seats.indexOf('B')] = ''; r.flash = t; }
+    } else { const q = ROOMS[Math.floor(Math.random() * 6)], k = Math.floor(Math.random() * 4); q.seats[k] = q.seats[k] === 'P' ? '' : q.seats[k] === '' ? 'P' : q.seats[k]; }
+  }
+  g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh);
+  g.textBaseline = 'middle'; g.font = `700 15px ${MONO}`; g.fillStyle = '#f0c46a'; g.fillText('fish-server', 12, 22); g.font = `500 12px ${SANS}`; g.fillStyle = '#9fb3bf'; g.fillText('有玩家才派機器人', 12, 44);
+  ROOMS.forEach((r, i) => {
+    const y = 84 + i * 66, act = i === schedRow;
+    g.fillStyle = act ? '#22384a' : '#18242f'; g.fillRect(8, y - 26, W - 16, 56);
+    g.font = `700 12px ${MONO}`; g.fillStyle = '#9fb3bf'; g.fillText(`房 0${i + 1}`, 14, y - 12);
+    r.seats.forEach((s, k) => {
+      const x = 30 + k * 46, yy = y + 10, f = Math.max(0, 1 - (t - r.flash) / 0.6);
+      g.fillStyle = s === 'P' ? '#e0ad45' : s === 'B' ? '#86d4c0' : '#2a3a48'; g.beginPath(); g.arc(x, yy, 14 + (s === 'B' ? f * 4 : 0), 0, 7); g.fill();
+      g.fillStyle = '#121a22'; g.font = `900 12px ${MONO}`; g.textAlign = 'center'; g.fillText(s === 'P' ? '人' : s === 'B' ? 'AI' : '', x, yy + 1); g.textAlign = 'left';
+    });
+  });
+  g.font = `500 11px ${MONO}`; g.fillStyle = '#6f8796'; g.fillText('● 玩家  ● 機器人', 12, Hh - 16);
+}, 1.25);
+
+// ---- ch5: tuning on real devices (PC + iPhone screen recordings), and 3D characters made with AI ----------------
+const tripodPts = draw((g) => { seg(g, 0, 0.75, -0.42, 0, 0.07); seg(g, 0, 0.75, 0.42, 0, 0.07); D.rect(g, -0.05, 0.6, 0.1, 0.45); D.rect(g, -0.32, 0.95, 0.64, 1.15, 0.08); }, 1.0, 2.2, 'tripod');
+const tripodPaint = (P) => {
+  P.fill(C.slate);
+  P.parts((g, ink) => { g.fillStyle = ink(C.ink); seg(g, 0, 0.75, -0.42, 0, 0.07); seg(g, 0, 0.75, 0.42, 0, 0.07); D.rect(g, -0.05, 0.6, 0.1, 0.45); g.fillStyle = ink('#22262e'); D.rect(g, -0.32, 0.95, 0.64, 1.15, 0.08); g.fillStyle = ink('#1d5d82', 'print'); D.rect(g, -0.26, 1.03, 0.52, 0.99, 0.04); });
+  P.draw((g) => { g.fillStyle = '#e0ad45'; for (let k = 0; k < 3; k++) g.fillRect(-0.18 + k * 0.13, 1.4, 0.1, 0.1); g.fillStyle = '#ff5a4a'; g.beginPath(); g.arc(-0.14, 1.9, 0.045, 0, 7); g.fill(); });
+  P.glow((g) => { g.beginPath(); g.arc(-0.14, 1.9, 0.06, 0, 7); g.fill(); });
+  txt(P, 'REC', 0.06, 1.9, 0.07, '#ff9a80', { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
+};
+const tripod = onDesk([5, 5], tripodPts, tripodPaint, 1.85, -1.05, 0.6, { kind: 'iphone', reel: 'perfrec' }, { yaw: 0.25 });
+H.glowing(tripod.group);
+
+const figPts = draw((g) => { D.rect(g, -0.55, 0, 1.1, 0.22, 0.06); D.rect(g, -0.06, 0.2, 0.12, 0.4); D.poly(g, [[-0.75, 1.0], [-0.2, 1.45], [0.5, 1.3], [0.8, 0.95], [0.45, 0.62], [-0.25, 0.6]]); D.poly(g, [[-0.65, 1.0], [-1.05, 1.35], [-0.95, 0.95], [-1.05, 0.62]]); }, 2.0, 1.6, 'figure');
+const figPaint = (P) => {
+  P.fill(C.mustard);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.55, 0, 1.1, 0.22, 0.06); D.rect(g, -0.06, 0.2, 0.12, 0.4);
+    g.fillStyle = ink(C.coral); D.poly(g, [[-0.65, 1.0], [-1.05, 1.35], [-0.95, 0.95], [-1.05, 0.62]]);
+    g.fillStyle = ink(C.mustard); D.poly(g, [[-0.75, 1.0], [-0.2, 1.45], [0.5, 1.3], [0.8, 0.95], [0.45, 0.62], [-0.25, 0.6]]);
+  });
+  P.draw((g) => { g.strokeStyle = P2.rgba(C.mustardD, 0.9); g.lineWidth = 0.025; g.beginPath(); for (const [a, b] of [[[-0.2, 1.45], [0.1, 0.95]], [[0.5, 1.3], [0.1, 0.95]], [[0.8, 0.95], [0.1, 0.95]], [[0.45, 0.62], [0.1, 0.95]], [[-0.25, 0.6], [0.1, 0.95]], [[-0.75, 1.0], [0.1, 0.95]]]) { g.moveTo(...a); g.lineTo(...b); } g.stroke(); g.fillStyle = C.ink; g.beginPath(); g.arc(0.52, 1.05, 0.06, 0, 7); g.fill(); });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
+};
+const figure = onDesk(5, figPts, figPaint, 3.45, -1.9, 0.85, { kind: 'figure' }, { cross: true });
+
+const pipePaint = (P) => {
+  P.fill('#eef0e6');
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -1.6, 0, -1.2, 1.5, 0.16); seg(g, 1.6, 0, 1.2, 1.5, 0.16); D.rect(g, -2.5, 1.15, 5.0, 0.22, 0.05); g.fillStyle = ink('#eef0e6'); D.rect(g, -2.4, 1.3, 4.8, 3.9, 0.08); });
+  txt(P, '魚機角色 · 自己做', -2.1, 4.75, 0.28, C.ink, { font: SANS, weight: 900, align: 'left' });
+  txt(P, '不用等美術排期，也能先做出能玩的版本', -2.1, 4.38, 0.15, '#5c4a3c', { font: SANS, weight: 500, align: 'left' });
+  [[-1.55, 'Tripo AI', '生成模型', C.blue], [0, 'Blender', '修模 · 綁骨', C.coral], [1.55, 'Cocos', '放進魚機', C.green]].forEach(([x, a, b, c], i) => {
+    P.parts((g, ink) => { g.fillStyle = ink(c); D.rect(g, x - 0.62, 2.25, 1.24, 1.55, 0.12); }, { depth: 0.6 });
+    txt(P, a, x, 3.35, 0.17, C.cream, { font: MONO, weight: 700 }); txt(P, b, x, 2.75, 0.14, C.cream, { font: SANS, weight: 700 });
+    if (i < 2) txt(P, '→', x + 0.78, 3.0, 0.22, C.ink, { font: MONO, weight: 700 });
+  });
+  txt(P, '低模 · 貼圖 · 動作', -2.1, 1.75, 0.15, '#5c4a3c', { font: SANS, weight: 700, align: 'left' });
+  P.innerShade(C.ink, { alpha: 0.28, blurPx: 8 });
+};
+put([5, 5], H.popup(easelPts, pipePaint, { x: -4.2, z: -7.8, yaw: 0.15, scale: 0.85 }), 0.7, { kind: 'pipe' });
+
+// ---- ch7: E2E where an agent looks at every screenshot, and a UX sketch on the desk -----------------------------
+const e2eBoard = put([7, 7], H.popup(standPts(4.6, 3.0), standPaint('E2E · 依規格自動生成案例'), { x: 1.6, z: -9.6, yaw: -0.05, scale: 1.05 }), 0.55, { kind: 'e2e', reel: 'e2e' });
+H.glowing(e2eBoard.group);
+const SPECS = [[5, 3], [6, 4], [3, 3], [5, 4], [5, 3], [6, 5]];
+live(e2eBoard, { sx: -2.18, sy: 1.95, sw: 4.36, sh: 2.75 }, 460, 290, (g, W, Hh, t) => {
+  g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh);
+  const cyc = t % 9, at = Math.floor(cyc / 1.3);
+  g.textBaseline = 'middle'; g.font = `700 13px ${MONO}`; g.fillStyle = '#87d3a8'; g.fillText(`▸ 規格 → 生成 ${SPECS.length} 個案例 → agent 截圖檢查`, 12, 18);
+  SPECS.forEach(([c, r], i) => {
+    const x = 14 + (i % 3) * 148, y = 40 + Math.floor(i / 3) * 122, w = 136, h = 108;
+    g.fillStyle = '#7a2a24'; g.fillRect(x, y, w, h);
+    const bad = i === 4, cw = (w - 16) / c, ch = (h - 30) / r;
+    for (let a = 0; a < c; a++) for (let b = 0; b < r; b++) { g.fillStyle = '#f6efe0'; g.fillRect(x + 8 + a * cw + (bad && b === 1 && a === 2 ? 7 : 1), y + 8 + b * ch + 1, cw - 2, ch - 2); }
+    g.font = `500 10px ${MONO}`; g.fillStyle = '#f4ecdc'; g.fillText(`${c}×${r}`, x + 8, y + h - 10);
+    if (i < at) { g.fillStyle = bad ? 'rgba(217,101,74,.92)' : 'rgba(62,154,114,.92)'; g.beginPath(); g.arc(x + w - 18, y + h - 16, 13, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `900 15px ${SANS}`; g.textAlign = 'center'; g.fillText(bad ? '✕' : '✓', x + w - 18, y + h - 15); g.textAlign = 'left'; if (bad) { g.font = `700 11px ${SANS}`; g.fillStyle = '#ffd7cc'; g.fillText('符號錯位', x + 40, y + h - 10); } }
+    if (i === at) { const k = (cyc % 1.3) / 1.3; g.strokeStyle = '#f0c46a'; g.lineWidth = 3; g.strokeRect(x - 2, y - 2, w + 4, h + 4); if (k < 0.2) { g.fillStyle = `rgba(255,255,255,${0.7 - k * 3.5})`; g.fillRect(x, y, w, h); } }
+  });
+});
+const uxPts = draw((g) => { D.rect(g, -0.75, 0, 1.5, 1.15, 0.05); }, 1.6, 1.2, 'ux');
+const uxPaint = (P) => {
+  P.fill('#fbf8f1');
+  P.draw((g) => { g.strokeStyle = P2.rgba(C.navy, 0.8); g.lineWidth = 0.025; g.strokeRect(-0.6, 0.72, 1.2, 0.26); g.strokeRect(-0.6, 0.18, 0.55, 0.46); g.strokeRect(0.05, 0.42, 0.55, 0.22); g.fillStyle = C.coral; g.fillRect(0.05, 0.18, 0.55, 0.16); g.strokeStyle = C.coral; g.beginPath(); g.moveTo(-0.1, 0.05); g.quadraticCurveTo(0.2, -0.02, 0.32, 0.16); g.stroke(); });
+  txt(P, 'UI/UX', -0.32, 0.86, 0.12, C.navy, { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.25, blurPx: 4 });
+};
+onDesk(7, uxPts, uxPaint, -0.75, -0.55, 1.0, { kind: 'ux' }, { yaw: 0.15 });
+
+// ---- ch8: next: team pain points, each one flips over to what AI does about it ---------------------------------
+const painPts = draw((g) => { D.rect(g, -1.7, 1.2, 3.4, 2.1, 0.1); D.rect(g, -0.1, 0, 0.2, 1.3); D.ell(g, 0, 0.05, 0.6, 0.1); }, 3.6, 3.4, 'pain');
+const painPaint = (bg, fg, tag, line1, line2) => (P) => {
+  P.fill(bg);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -0.1, 0, 0.2, 1.3); D.ell(g, 0, 0.05, 0.6, 0.1); g.fillStyle = ink(bg); D.rect(g, -1.7, 1.2, 3.4, 2.1, 0.1); });
+  P.parts((g, ink) => { g.fillStyle = ink(fg); D.rect(g, -1.5, 2.72, 1.0, 0.36, 0.05); }, { depth: 0.6 });
+  txt(P, tag, -1.0, 2.9, 0.17, bg, { font: SANS, weight: 900 });
+  txt(P, line1, -1.5, 2.25, 0.26, fg, { font: SANS, weight: 900, align: 'left' });
+  txt(P, line2, -1.5, 1.72, 0.17, P2.rgba(fg, 0.8), { font: SANS, weight: 700, align: 'left' });
+  P.innerShade(C.ink, { alpha: 0.28, blurPx: 6 });
+};
+const PAINS = [
+  [-10.6, -4.2, 0.55, '改一行，全部重測', '回歸測試都靠人手', 'Agent 依規格跑 E2E', '截圖判斷畫面對不對'],
+  [-6.4, -9.4, 0.3, '規格來回對不齊', '企劃、美術、RD 各說各話', '規格就是 context', '用自然語言直接生成'],
+  [6.6, -9.4, -0.3, '效能上線才發現', '玩家先卡，我們才知道', '每次提交自動測效能', 'slot-page-perf 給分數'],
+  [10.8, -4.2, -0.55, '經驗只在某人腦中', '人一走，知識就斷了', '封裝成團隊工作庫', 'agent 也讀得懂'],
+];
+const painPairs = PAINS.map(([x, z, yaw, a, b, c, d], i) => {
+  const prob = put([8, 8], H.popup(painPts, painPaint('#f4e3da', C.coralD, '痛點', a, b), { x, z, yaw, scale: 1.15 }), 0.4 + i * 0.12, { kind: 'pain', i });
+  const sol = put([99, 99], H.popup(painPts, painPaint('#e3efe6', C.greenD, 'AI 落地', c, d), { x, z, yaw, scale: 1.15 }), 0, { kind: 'cure', i, say: c });
+  return { prob, sol };
+});
+const signPts = draw((g) => { D.rect(g, -0.1, 0, 0.2, 3.2); D.poly(g, [[-0.2, 2.4], [1.9, 2.4], [2.35, 2.75], [1.9, 3.1], [-0.2, 3.1]]); D.poly(g, [[0.2, 1.5], [-1.9, 1.5], [-2.35, 1.85], [-1.9, 2.2], [0.2, 2.2]]); }, 4.8, 3.3, 'sign');
+const signPaint = (P) => {
+  P.fill(C.wood);
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); D.rect(g, -0.1, 0, 0.2, 3.2); g.fillStyle = ink(C.mustard); D.poly(g, [[-0.2, 2.4], [1.9, 2.4], [2.35, 2.75], [1.9, 3.1], [-0.2, 3.1]]); g.fillStyle = ink(C.cream); D.poly(g, [[0.2, 1.5], [-1.9, 1.5], [-2.35, 1.85], [-1.9, 2.2], [0.2, 2.2]]); });
+  txt(P, '下一站 · AI 落地', 1.0, 2.75, 0.2, C.ink, { font: SANS, weight: 900 });
+  txt(P, '團隊開發流程', -1.0, 1.85, 0.18, C.ink, { font: SANS, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 });
+};
+put([8, 8], H.popup(signPts, signPaint, { x: -4.4, z: 1.9, yaw: 0.2 }), 0.3, { kind: 'sign' });
+
+// ---- the slot machine: a 5×4 ways game. Wins pop, tiles cascade down, and each cascade bumps the multiplier --------
+const SW_ = 300, SH_ = 450;
+const slotScr = liveScreen(slot, SLOT, SW_, SH_, 1.25);
+slotScr.mesh.userData.pick = { kind: 'slot', h: slot }; picks.push(slotScr.mesh);
+const SYM = [
+  { g: 'A', c: '#c8452d', pay: 1 }, { g: 'K', c: '#3a64a8', pay: 1 }, { g: 'Q', c: '#2b8a5e', pay: 1 }, { g: 'J', c: '#8a4fa8', pay: 1 },
+  { g: '◆', c: '#1f9aa0', pay: 2 }, { g: '♣', c: '#34475c', pay: 2 }, { g: '★', c: '#e0ad45', pay: 4 }, { g: '♥', c: '#d9654a', pay: 3 },
+];
+const WILD = 99, MULTS = [1, 2, 3, 5], COLS = 5, ROWS = 4;
+const GX = 8, GY = 70, CW = (SW_ - 16) / COLS, CH = 76;
+const newTile = (c, y) => ({ s: c >= 1 && c <= 3 && Math.random() < 0.06 ? WILD : Math.floor(Math.random() * SYM.length), y, vy: 0, win: false });
+const grid = Array.from({ length: COLS }, (_, c) => Array.from({ length: ROWS }, (_, r) => newTile(c, r)));
+let spins = 0, sPhase = 'idle', sT = 0, sClock = 0, multI = 0, chainWin = 0, credit = 2000, bet = 2, lastWin = 0, winT = -9, sPops = [];
+function spin() {
+  if (sPhase !== 'idle') return;
+  spins++; multI = 0; chainWin = 0; credit -= bet; lastWin = 0;
+  grid.forEach((col, c) => col.forEach((t, r) => { Object.assign(t, newTile(c, r - ROWS - 0.6 - c * 0.7)); }));
+  if (spins % 3 === 0) { const s = 6; for (const c of [0, 1, 2]) grid[c][1 + (c % 2)].s = s; }   // every third spin is a guaranteed chain
+  sPhase = 'drop'; sT = sClock;
+}
+function evalWays() {
+  let won = 0;
+  for (let s = 0; s < SYM.length; s++) {
+    const hits = []; let ways = 1, n = 0;
+    for (let c = 0; c < COLS; c++) {
+      const rows = grid[c].map((t, r) => (t.s === s || t.s === WILD ? r : -1)).filter((r) => r >= 0);
+      if (!rows.length) break; n++; ways *= rows.length; hits.push(...rows.map((r) => [c, r]));
+    }
+    if (n >= 3) { won += SYM[s].pay * ways * (n - 2) * bet * MULTS[multI]; for (const [c, r] of hits) grid[c][r].win = true; }
+  }
+  return won;
+}
+function stepSlot(dt) {
+  sClock += dt;
+  if (sPhase === 'drop') {
+    let settled = true;
+    for (const col of grid) col.forEach((t, r) => {
+      if (t.y < r || t.vy !== 0) { settled = false; t.vy += 42 * dt; t.y += t.vy * dt; if (t.y >= r) { t.y = r; t.vy = t.vy > 3 ? -t.vy * 0.22 : 0; } }
+    });
+    if (settled && sClock - sT > 0.25) {
+      const w = evalWays();
+      if (w > 0) { chainWin += w; sPops.push({ v: w, m: MULTS[multI], t: sClock }); sPhase = 'show'; sT = sClock; }
+      else { sPhase = 'idle'; credit += chainWin; lastWin = chainWin; if (chainWin >= bet * 20 || multI >= 3) winT = sClock; }
+    }
+  } else if (sPhase === 'show' && sClock - sT > 0.75) { sPhase = 'pop'; sT = sClock; }
+  else if (sPhase === 'pop' && sClock - sT > 0.3) {
+    grid.forEach((col, c) => {
+      const keep = col.filter((t) => !t.win), k = ROWS - keep.length;
+      const fresh = Array.from({ length: k }, (_, i) => newTile(c, i - k - 0.4));
+      const next = [...fresh, ...keep]; next.forEach((t) => (t.vy = t.vy || 0)); grid[c] = next;
+    });
+    multI = Math.min(3, multI + 1); sPhase = 'drop'; sT = sClock;
+  }
+  sPops = sPops.filter((p) => sClock - p.t < 1.2);
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function drawTile(g, t, x, y, w, h, k) {
+  g.save(); g.translate(x + w / 2, y + h / 2); g.scale(k, k); g.translate(-w / 2, -h / 2);
+  const wild = t.s === WILD;
+  g.fillStyle = wild ? '#b9822a' : '#cfc4ae'; rr(g, 0, 3, w, h - 3, 7); g.fill();          // tile edge
+  const fg = g.createLinearGradient(0, 0, 0, h); if (wild) { fg.addColorStop(0, '#ffe7a0'); fg.addColorStop(1, '#e2a336'); } else { fg.addColorStop(0, '#fffaf0'); fg.addColorStop(1, '#eee4d0'); }
+  g.fillStyle = fg; rr(g, 0, 0, w, h - 5, 7); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (wild) { g.fillStyle = '#8a2a20'; g.font = `900 15px ${SANS}`; g.fillText('WILD', w / 2, h / 2 - 3); }
+  else { const s = SYM[t.s]; g.fillStyle = s.c; g.font = `900 ${s.g.length > 1 || /[A-Z]/.test(s.g) ? 34 : 38}px ${SANS}`; g.fillText(s.g, w / 2, h / 2 - 2); }
+  g.restore();
+}
+function drawSlot(t) {
+  const g = slotScr.g;
+  const bg = g.createLinearGradient(0, 0, 0, SH_); bg.addColorStop(0, '#7a2a24'); bg.addColorStop(0.5, '#a83c2c'); bg.addColorStop(1, '#6e2420'); g.fillStyle = bg; g.fillRect(0, 0, SW_, SH_);
+  // multiplier ladder
+  g.fillStyle = 'rgba(20,8,6,.35)'; g.fillRect(0, 0, SW_, 62);
+  g.fillStyle = '#f0c46a'; g.font = `700 11px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('1024 WAYS · 連消倍數', SW_ / 2, 13);
+  MULTS.forEach((m, i) => {
+    const on = i === multI && sPhase !== 'idle' || (sPhase === 'idle' && i === 0), x = 38 + i * 75, y = 41;
+    if (on) { g.fillStyle = 'rgba(255,215,122,.25)'; rr(g, x - 30, y - 16, 60, 32, 16); g.fill(); }
+    g.fillStyle = on ? '#ffd77a' : 'rgba(244,236,220,.45)'; g.font = `900 italic ${on ? 26 : 20}px ${SANS}`; g.fillText(`×${m}`, x, y + 1);
+  });
+  // grid
+  g.fillStyle = 'rgba(20,8,6,.3)'; rr(g, GX - 4, GY - 4, SW_ - 8, CH * ROWS + 8, 10); g.fill();
+  g.save(); g.beginPath(); g.rect(GX - 4, GY - 2, SW_ - 8, CH * ROWS + 4); g.clip();
+  grid.forEach((col, c) => col.forEach((tile) => {
+    let k = 1; if (tile.win && sPhase === 'pop') k = Math.max(0.01, 1 - (sClock - sT) / 0.3);
+    const x = GX + c * CW + 2, y = GY + tile.y * CH + 2;
+    drawTile(g, tile, x, y, CW - 4, CH - 4, k);
+    if (tile.win && sPhase === 'show') { g.strokeStyle = `rgba(255,215,122,${0.6 + 0.4 * Math.sin(t * 20)})`; g.lineWidth = 4; rr(g, x, y, CW - 4, CH - 6, 8); g.stroke(); }
+  }));
+  g.restore();
+  for (const p of sPops) {
+    const e = (sClock - p.t) / 1.2; g.globalAlpha = Math.min(1, (1 - e) * 3);
+    g.font = `900 30px ${SANS}`; g.textAlign = 'center'; g.strokeStyle = '#4a1510'; g.lineWidth = 6; g.fillStyle = '#ffd77a';
+    const txt_ = `+${p.v}` + (p.m > 1 ? ` ×${p.m}` : ''); g.strokeText(txt_, SW_ / 2, GY + CH * 2 - e * 30); g.fillText(txt_, SW_ / 2, GY + CH * 2 - e * 30); g.globalAlpha = 1;
+  }
+  // bottom bar: credit · spin · win
+  const by = GY + CH * ROWS + 10;
+  g.fillStyle = 'rgba(20,8,6,.45)'; g.fillRect(0, by, SW_, SH_ - by);
+  g.font = `700 12px ${MONO}`; g.textAlign = 'left'; g.fillStyle = 'rgba(244,236,220,.6)'; g.fillText('餘額', 12, by + 16); g.fillText('贏分', SW_ - 86, by + 16);
+  g.font = `700 15px ${MONO}`; g.fillStyle = '#f4ecdc'; g.fillText(credit.toLocaleString(), 12, by + 36);
+  g.fillStyle = '#ffd77a'; g.fillText((sPhase === 'idle' ? lastWin : chainWin).toLocaleString(), SW_ - 86, by + 36);
+  const cx = SW_ / 2, cy = by + 30, spinning = sPhase !== 'idle';
+  g.fillStyle = '#2b8a5e'; g.beginPath(); g.arc(cx, cy, 24, 0, 7); g.fill(); g.strokeStyle = '#ffd77a'; g.lineWidth = 3; g.stroke();
+  g.save(); g.translate(cx, cy); g.rotate(spinning ? t * 9 : 0); g.strokeStyle = '#f4ecdc'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 11, 0.3, 5.2); g.stroke();
+  g.fillStyle = '#f4ecdc'; g.beginPath(); g.moveTo(11 * Math.cos(5.2) + 6, 11 * Math.sin(5.2) - 1); g.lineTo(11 * Math.cos(5.2) - 3, 11 * Math.sin(5.2) - 7); g.lineTo(11 * Math.cos(5.2) - 2, 11 * Math.sin(5.2) + 5); g.fill(); g.restore();
+  if (sClock > winT && sClock < winT + 2.2) {
+    const k = sClock - winT; g.fillStyle = `rgba(40,10,6,${0.6 * Math.min(1, k * 4)})`; g.fillRect(0, 0, SW_, SH_);
+    g.fillStyle = '#ffd77a'; g.strokeStyle = '#4a1510'; g.lineWidth = 8; g.font = `900 ${48 + 5 * Math.sin(k * 14)}px ${SANS}`; g.textAlign = 'center';
+    g.strokeText('BIG WIN', SW_ / 2, SH_ / 2 - 14); g.fillText('BIG WIN', SW_ / 2, SH_ / 2 - 14);
+    g.font = `900 28px ${MONO}`; g.strokeText(lastWin.toLocaleString(), SW_ / 2, SH_ / 2 + 34); g.fillText(lastWin.toLocaleString(), SW_ / 2, SH_ / 2 + 34);
+  }
+  g.textAlign = 'left'; slotScr.tex.needsUpdate = true;
+}
+
+// ---- the fishing table: a 4-seat arcade shooter. Fish swim in from the sides; you hold one cannon, Go bots hold three ----
+const FW = 744, FH = 360;
+const fishScr = liveScreen(fish, FISH, FW, FH, 1.2);
+fishScr.mesh.userData.pick = { kind: 'fishscreen', h: fish }; picks.push(fishScr.mesh);
+const SEATS = [
+  { x: FW * 0.27, y: FH, up: true, col: '#f0c46a', name: '你', credit: 5000, bet: 1 },
+  { x: FW * 0.73, y: FH, up: true, col: '#86d4c0', name: 'BOT·1', credit: 7320, bet: 2 },
+  { x: FW * 0.27, y: 0, up: false, col: '#f1a6b8', name: 'BOT·2', credit: 4185, bet: 1 },
+  { x: FW * 0.73, y: 0, up: false, col: '#9fb6e8', name: 'BOT·3', credit: 9610, bet: 3 },
+];
+SEATS.forEach((s) => { s.a = 0; s.cd = 0.5 + Math.random(); s.kick = -9; });
+const KINDS = [
+  { w: 20, h: 10, c: '#ef7d2e', stripe: '#fff6ea', mult: 2, sp: 58, n: 10 },    // clown
+  { w: 24, h: 15, c: '#f2c94c', stripe: null, mult: 3, sp: 52, n: 7 },          // yellow tang
+  { w: 28, h: 12, c: '#5aa9e6', stripe: '#1f3f66', mult: 5, sp: 74, n: 5 },     // blue streak
+  { w: 22, h: 19, c: '#f1a6b8', stripe: '#c96a86', mult: 8, sp: 40, n: 3 },     // puffer
+  { w: 44, h: 28, c: '#7fc8b4', stripe: '#3e7f70', mult: 15, sp: 34, n: 2 },    // ray
+  { w: 56, h: 26, c: '#e2a336', stripe: '#fff1c2', mult: 40, sp: 28, n: 0.6, boss: true },
+];
+KINDS.forEach((k) => { k.w *= 1.3; k.h *= 1.3; });
+const KSUM = KINDS.reduce((a, k) => a + k.n, 0);
+let fishCursor = null, fT = 0, spawnCd = 0, school = [], shots = [], nets = [], coins = [], pops = [];
+function pickKind() { let r = Math.random() * KSUM; for (const k of KINDS) { if ((r -= k.n) <= 0) return k; } return KINDS[0]; }
+function spawn() {
+  const k = pickKind(), dir = Math.random() < 0.5 ? 1 : -1, y0 = 70 + Math.random() * (FH - 140);
+  const amp = 10 + Math.random() * 40, fq = 0.4 + Math.random() * 0.5, ph = Math.random() * 6;
+  const n = k.mult === 2 ? 3 + Math.floor(Math.random() * 2) : 1;   // clownfish come in a little line
+  for (let i = 0; i < n; i++) school.push({ k, dir, x: dir > 0 ? -60 - i * 42 : FW + 60 + i * 42, y0: y0 + i * 6, amp, fq, ph, age: -i * 0.6, y: y0, hd: 0, dead: 0, hit: -9 });
+}
+function fire(s, tx, ty) {
+  const a = Math.atan2(tx - s.x, s.up ? s.y - ty : ty - s.y), lim = 1.35;
+  s.a = Math.max(-lim, Math.min(lim, a)); s.kick = fT; s.credit -= s.bet;
+  const dx = Math.sin(s.a), dy = s.up ? -Math.cos(s.a) : Math.cos(s.a);
+  shots.push({ s, x: s.x + dx * 40, y: s.y + dy * 40, vx: dx * 460, vy: dy * 460, life: 2.4 });
+}
+function stepFish(dt) {
+  fT += dt; spawnCd -= dt;
+  if (spawnCd <= 0 && school.filter((f) => !f.dead).length < 16) { spawn(); spawnCd = 0.45 + Math.random() * 0.6; }
+  for (const f of school) {
+    if (f.dead) continue;
+    f.age += dt; f.x += f.dir * f.k.sp * dt;
+    f.y = f.y0 + f.amp * Math.sin(f.age * f.fq + f.ph);
+    f.hd = Math.atan2(f.amp * f.fq * Math.cos(f.age * f.fq + f.ph), f.k.sp);
+  }
+  school = school.filter((f) => (f.dead ? fT - f.dead < 0.7 : f.dir > 0 ? f.x < FW + 90 : f.x > -90));
+  // bots: pick a target (they like the big ones), lead it, fire
+  for (let i = 1; i < 4; i++) {
+    const s = SEATS[i]; s.cd -= dt;
+    const live = school.filter((f) => !f.dead && f.x > 30 && f.x < FW - 30);
+    if (s.cd <= 0 && live.length) {
+      live.sort((a, b) => b.k.mult - a.k.mult + (Math.random() - 0.5) * 12);
+      const f = live[0], d = Math.hypot(f.x - s.x, f.y - s.y) / 460, lx = f.x + f.dir * f.k.sp * d;
+      fire(s, lx, f.y); s.cd = 0.35 + Math.random() * 0.55;
+    }
+  }
+  const you = SEATS[0];
+  if (fishCursor && fT - you.kick > 0.15) you.a += (Math.max(-1.35, Math.min(1.35, Math.atan2(fishCursor.x - you.x, you.y - fishCursor.y))) - you.a) * Math.min(1, dt * 14);
+  for (const b of shots) {
+    b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < 6 || b.x > FW - 6) { b.vx *= -1; b.x = Math.max(6, Math.min(FW - 6, b.x)); }   // bullets bounce, like the real cabinets
+    if (b.y < 6 || b.y > FH - 6) { b.vy *= -1; b.y = Math.max(6, Math.min(FH - 6, b.y)); }
+    for (const f of school) {
+      if (f.dead) continue;
+      const r = Math.max(f.k.w, f.k.h) * 0.9;
+      if (Math.hypot(f.x - b.x, f.y - b.y) < r) { b.life = 0; castNet(b.s, b.x, b.y); break; }
+    }
+  }
+  shots = shots.filter((b) => b.life > 0);
+  nets = nets.filter((n) => fT - n.t < 0.6);
+  for (const c of coins) if (fT - c.t > 0.75 && !c.paid) { c.paid = true; c.s.credit += c.v; }
+  coins = coins.filter((c) => fT - c.t < 0.8);
+  pops = pops.filter((p) => fT - p.t < 1.4);
+}
+function castNet(s, x, y) {
+  nets.push({ s, x, y, t: fT });
+  for (const f of school) {
+    if (f.dead || Math.hypot(f.x - x, f.y - y) > 40 + f.k.w * 0.4) continue;
+    f.hit = fT;
+    if (Math.random() < Math.min(0.85, 1.7 / f.k.mult)) {
+      f.dead = fT; const win = f.k.mult * s.bet, nc = Math.min(8, 2 + Math.floor(f.k.mult / 5));
+      for (let i = 0; i < nc; i++) coins.push({ s, x: f.x + (Math.random() - 0.5) * 30, y: f.y + (Math.random() - 0.5) * 20, t: fT + i * 0.04, v: i ? 0 : win });
+      pops.push({ x: f.x, y: f.y, t: fT, win, big: f.k.mult >= 15, col: s.col });
+    }
+  }
+}
+function drawOneFish(g, f, t) {
+  const k = f.k, w = k.w, h = k.h, wag = Math.sin(t * (k.boss ? 5 : 10) + f.ph) * 0.35;
+  g.save(); g.translate(f.x, f.y); g.scale(f.dir, 1); g.rotate(f.hd);
+  if (f.dead) { const e = (fT - f.dead) / 0.7; g.rotate(Math.sin(e * 30) * 0.5); g.globalAlpha = 1 - e; }
+  if (k.boss) { g.fillStyle = 'rgba(255,215,122,.35)'; g.beginPath(); g.ellipse(0, 0, w * 1.25, h * 1.35, 0, 0, 7); g.fill(); }
+  g.fillStyle = k.c;
+  g.beginPath(); g.moveTo(-w * 0.75, 0); g.lineTo(-w * 1.4, -h * (0.85 + wag)); g.lineTo(-w * 1.25, 0); g.lineTo(-w * 1.4, h * (0.85 - wag)); g.closePath(); g.fill();
+  if (w > 40) { g.beginPath(); g.moveTo(-w * 0.1, -h * 0.6); g.lineTo(w * 0.15, -h * 1.5 - wag * 6); g.lineTo(w * 0.4, -h * 0.55); g.fill(); }   // ray / boss fin
+  g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, 7); g.fill();
+  if (k.stripe) {
+    g.save(); g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, 7); g.clip(); g.fillStyle = k.stripe;
+    if (k.mult === 2) for (const sx of [0.35, -0.2]) { g.fillRect(w * sx - 3, -h, 6, h * 2); }
+    else if (k.mult === 5) g.fillRect(-w, -h * 0.15, w * 1.6, h * 0.3);
+    else for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(-w * 0.5 + i * w * 0.28, (i % 2 ? -1 : 1) * h * 0.35, Math.max(2, h * 0.12), 0, 7); g.fill(); }
+    g.restore();
+  }
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(w * 0.1, -h * 0.45, w * 0.55, h * 0.22, 0, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(w * 0.6, -h * 0.2, Math.max(3, h * 0.2), 0, 7); g.fill();
+  g.fillStyle = '#1d1712'; g.beginPath(); g.arc(w * 0.64, -h * 0.2, Math.max(1.6, h * 0.11), 0, 7); g.fill();
+  if (fT - f.hit < 0.12) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,120,90,.55)'; g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, 7); g.fill(); }
+  g.restore();
+  if (k.boss && !f.dead) {
+    g.save(); g.translate(f.x, f.y - h - 16); g.fillStyle = 'rgba(30,20,10,.7)'; g.beginPath(); g.roundRect(-22, -11, 44, 22, 11); g.fill();
+    g.fillStyle = '#ffd77a'; g.font = `900 15px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`×${k.mult}`, 0, 1); g.restore();
+  }
+}
+function drawSeat(g, s, t) {
+  const sg = s.up ? 1 : -1;
+  g.save(); g.translate(s.x, s.y);
+  g.fillStyle = 'rgba(10,22,36,.8)'; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill();
+  g.strokeStyle = s.col; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.stroke();
+  const kick = Math.max(0, 1 - (fT - s.kick) / 0.12) * 6;
+  g.save(); g.rotate(s.up ? s.a : Math.PI - s.a);
+  g.fillStyle = '#3a4a5a'; g.beginPath(); g.roundRect(-9, -48 + kick, 18, 40, 4); g.fill();
+  g.fillStyle = s.col; g.fillRect(-10, -50 + kick, 20, 7); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-6, -42 + kick, 4, 30);
+  g.restore();
+  g.fillStyle = '#26323e'; g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fill(); g.fillStyle = s.col; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill();
+  // seat tag: name + credit, beside the turret
+  const tx = s.x < FW / 2 ? -150 : 56, ty = sg > 0 ? -30 : 6;
+  g.fillStyle = 'rgba(10,22,36,.75)'; g.beginPath(); g.roundRect(tx, ty, 96, 24, 6); g.fill();
+  g.fillStyle = s.col; g.font = `700 12px ${MONO}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(s.name, tx + 7, ty + 12);
+  g.fillStyle = '#f4ecdc'; g.textAlign = 'right'; g.fillText(Math.round(s.credit).toLocaleString(), tx + 90, ty + 12);
+  g.restore();
+}
+function drawFish(t) {
+  const g = fishScr.g, W = FW, Hh = FH;
+  const bg = g.createLinearGradient(0, 0, 0, Hh); bg.addColorStop(0, '#2a7fa0'); bg.addColorStop(0.55, '#1d5d82'); bg.addColorStop(1, '#173f5c'); g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
+  // sea-floor tiles and drifting caustics
+  g.strokeStyle = 'rgba(190,230,240,.10)'; g.lineWidth = 2;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { const cx = i * 92 + (j % 2) * 46 + Math.sin(t * 0.4 + i + j) * 6, cy = j * 80 + 20; g.beginPath(); g.ellipse(cx, cy, 40, 28, 0.3, 0, 7); g.stroke(); }
+  g.fillStyle = 'rgba(244,236,220,.06)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse((k * 180 + t * 14) % 920 - 90, 0, 50, 260, 0.35, 0, 7); g.fill(); }
+  // corals at the edges
+  const coral = [['#d9654a', 18, 300, 1], ['#f1a6b8', 50, 330, 0.8], ['#7fc8b4', 712, 70, 0.9], ['#e0ad45', 690, 300, 0.8], ['#c96a86', 30, 60, 0.7], ['#86d4c0', 726, 330, 1]];
+  for (const [c, x, y, s] of coral) { g.fillStyle = c; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x + Math.cos(i * 1.3) * 16 * s, y + Math.sin(i * 1.9) * 14 * s, 11 * s, 0, 7); g.fill(); } }
+  g.fillStyle = 'rgba(244,236,220,.35)'; for (let k = 0; k < 16; k++) { g.beginPath(); g.arc((k * 47 + 13) % W, Hh - ((t * 36 + k * 61) % Hh), 2.5, 0, 7); g.fill(); }
+  for (const f of school) drawOneFish(g, f, t);
+  for (const b of shots) { g.fillStyle = b.s.col; g.beginPath(); g.ellipse(b.x, b.y, 7, 4, Math.atan2(b.vy, b.vx), 0, 7); g.fill(); }
+  for (const n of nets) {
+    const k = (fT - n.t) / 0.6, r = 18 + Math.min(1, k * 3) * 30;
+    g.save(); g.globalAlpha = 1 - k; g.strokeStyle = n.s.col; g.lineWidth = 2;
+    g.beginPath(); g.arc(n.x, n.y, r, 0, 7); g.stroke(); g.lineWidth = 1;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(n.x, n.y); g.lineTo(n.x + Math.cos(a) * r, n.y + Math.sin(a) * r); g.stroke(); }
+    g.beginPath(); g.arc(n.x, n.y, r * 0.55, 0, 7); g.stroke(); g.restore();
+  }
+  for (const c of coins) {
+    const e = Math.max(0, Math.min(1, (fT - c.t) / 0.75)), q = e * e;
+    const x = c.x + (c.s.x - c.x) * q, y = c.y + (c.s.y - c.y) * q - Math.sin(e * Math.PI) * 40;
+    g.fillStyle = '#f0c46a'; g.beginPath(); g.ellipse(x, y, 7 * Math.abs(Math.cos(fT * 9 + c.x)) + 1.5, 7, 0, 0, 7); g.fill();
+    g.strokeStyle = '#a8742a'; g.lineWidth = 1.5; g.stroke();
+  }
+  for (const p of pops) {
+    const e = (fT - p.t) / 1.4, s = p.big ? 1 + Math.sin(Math.min(1, e * 4) * Math.PI) * 0.25 : 1;
+    g.save(); g.globalAlpha = Math.min(1, (1 - e) * 3); g.translate(p.x, p.y - e * 26); g.scale(s, s);
+    if (p.big) { g.fillStyle = '#8a2a20'; g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fill(); g.strokeStyle = '#ffd77a'; g.lineWidth = 4; g.stroke(); }
+    g.fillStyle = p.big ? '#ffd77a' : p.col; g.font = `900 ${p.big ? 22 : 18}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.strokeStyle = 'rgba(10,22,36,.8)'; g.lineWidth = 4; g.strokeText(`+${p.win}`, 0, 0); g.fillText(`+${p.win}`, 0, 0); g.restore();
+  }
+  for (const s of SEATS) drawSeat(g, s, t);
+  if (fishCursor) { g.strokeStyle = 'rgba(240,196,106,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(fishCursor.x, fishCursor.y, 12, 0, 7); g.moveTo(fishCursor.x - 18, fishCursor.y); g.lineTo(fishCursor.x + 18, fishCursor.y); g.moveTo(fishCursor.x, fishCursor.y - 18); g.lineTo(fishCursor.x, fishCursor.y + 18); g.stroke(); }
+  fishScr.tex.needsUpdate = true;
+}
+function shootAt(u, v) { const s = SEATS[0]; if (fT - s.kick < 0.12) return; fire(s, u * FW, (1 - v) * FH); }
+
+
+// ================================================================================================================
+// story: steps, camera, moods, captions
+// ================================================================================================================
+const POSES = [
+  { t: [-1.3, 3.6, -0.8], yaw: 12, pitch: 40, dist: 25 },
+  { t: [0.2, 3.8, -2.6], yaw: -9, pitch: 38, dist: 27 },
+  { t: [-2.5, 2.4, -7.8], yaw: 0, pitch: 50, dist: 70 },
+  { t: [-2.5, 2.2, -9.5], yaw: 8, pitch: 46, dist: 58 },
+  { t: [-1.5, 3.0, -8.0], yaw: -4, pitch: 42, dist: 52 },
+  { t: [0.4, 3.4, -3.2], yaw: -6, pitch: 40, dist: 34 },
+  { t: [-1.3, 3.6, -0.8], yaw: 16, pitch: 42, dist: 27 },
+  { t: [-3.2, 3.6, -3.6], yaw: -2, pitch: 40, dist: 39 },
+  { t: [-0.6, 3.0, -4.2], yaw: 0, pitch: 40, dist: 46 },
+  { t: [0.5, 3.0, 0.5], yaw: -8, pitch: 46, dist: 30 },
+];
+const MOODOF = ['night', 'golden', 'day', 'dusk', 'day', 'dusk', 'night', 'golden', 'day', 'golden'];
+const SCREEN = ['night', 'odds', 'code', 'bye', 'cocos', 'perf', 'off', 'ai', 'next', 'next'];
+const COPY = [
+  { idx: '00 · 徐子桓 Derpy', title: '全端工程師 · AI Engineering', stat: ['9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發、效能優化與 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '對遠端與兼職合作有意願。往下滑，依時間順序看每段工作。', tip: '點點桌上的東西看看；右上角可以直接聯絡我。' },
+  { idx: '01 · 2019–2023', title: '全端工程師：體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '點螢幕等一顆進球，或看右邊的後台。' },
+  { idx: '02 · 2019–2023', title: 'Tech Leader · 開發組長', stat: ['10–15 人', '技術開發團隊'], short: '負責技術決策、Vue 3 前端架構規劃、專案分工與新人培訓。', body: '用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '點左邊的投影幕換下一頁，或點同事看他們在 review 什麼。' },
+  { idx: '03 · 2023 → 2024', title: '轉往遊戲開發', stat: ['', ''], short: '從網頁平台轉向 Cocos Creator 遊戲開發。', body: '', tip: '下一段：Cocos 遊戲、遊戲平台與 Robot Server。' },
+  { idx: '04 · 2024–2026', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['70+ · 10', '款老虎機 · 捕魚機'], short: '負責 2D / 3D 遊戲開發與維運，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，讓魚機伺服器依遊戲狀態安排機器人參與。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '點拉霸機轉一把、在魚機上開砲；左後方的機櫃可以看實錄。' },
+  { idx: '05 · 2024–2026', title: '效能分析 · 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄分析 Long Task 與主執行緒阻塞，用 Safari Web Inspector 分析記憶體配置；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '每台裝置的數字都不同，與其看我寫的 fps，不如 <a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">clone slot-page-perf ↗</a> 在你的手機上跑一次。也可以點桌上的 iPhone 看側錄。' },
+  { idx: '06 · 2026', title: '轉往 AI Engineering', stat: ['', ''], short: '公司結束營運，下一段專注 AI 工程化。', body: '', tip: '桌上那箱是一路累積的效能與流程筆記。' },
+  { idx: '07 · 2026–', title: '技術諮詢 · AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '協助團隊做架構評估、問題診斷、流程優化，並導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：依規格組合 Context、Skills 與規則，由 Agent 產生遊戲實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。自建 MCP Server，對照實驗下任務時間與 token 約減少 20–30%。開發 slot-page-perf 做效能分析與診斷報告。', tip: '點螢幕、E2E 看板或 <a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> 看板，看實錄。個人專案：<a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest</a>、<a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking</a>' },
+  { idx: '08 · 接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '點每一張痛點，看它翻成什麼。' },
+  { idx: '09 · 聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
+];
+let cur = 0, glide = null, mx = 0, my = 0, pmx = 0, pmy = 0, time = 0;
+const pose = { t: new THREE.Vector3(...POSES[0].t), yaw: POSES[0].yaw, pitch: POSES[0].pitch, dist: POSES[0].dist };
+const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+
+// turn to chapter n: what should stand rises (its own stagger), what should not folds away (a quick ripple first)
+function setChapter(n, base = 0.35) {
+  const downs = pieces.filter((q) => q.on && !(n >= q.from && n <= q.to));
+  const anyDown = downs.length > 0;
+  downs.forEach((q, i) => { q.on = false; H.fold(q.h, false, q.down ?? (downs.length - 1 - i) * 0.03); });
+  for (const q of pieces) if (!q.on && n >= q.from && n <= q.to) { q.on = true; H.fold(q.h, true, base + (anyDown ? 0.5 : 0) + q.delay); }
+}
+function go(n) {
+  if (n < 0 || n >= POSES.length || n === cur || (glide && time - glide.t0 < 0.9)) return;
+  const from = cur;
+  setChapter(n);
+  clearConfetti();
+  glide = { t0: time, dur: 1.9, a: { t: pose.t.clone(), yaw: pose.yaw, pitch: pose.pitch, dist: pose.dist }, b: POSES[n], ma: MOODOF[from], mb: MOODOF[n] };
+  cur = n; screenMode = SCREEN[n]; caption(n); reelTip.classList.remove('on'); reelH = null; bubbles.forEach((b) => (b.until = 0));
+}
+
+H.setCameraController((t, dt, ctx) => {
+  time = t;
+  if (glide) {
+    const k = ease((t - glide.t0) / glide.dur), { a, b } = glide;
+    pose.t.set(a.t.x + (b.t[0] - a.t.x) * k, a.t.y + (b.t[1] - a.t.y) * k, a.t.z + (b.t[2] - a.t.z) * k);
+    pose.yaw = a.yaw + (b.yaw - a.yaw) * k; pose.pitch = a.pitch + (b.pitch - a.pitch) * k;
+    pose.dist = a.dist * Math.pow(b.dist / a.dist, k);              // zoom in log space: an even feel
+    H.mixMood(glide.ma, glide.mb, k);
+    if (k >= 1) glide = null;
+  }
+  const s = 1 - Math.exp(-dt * 2.5); pmx += (mx - pmx) * s; pmy += (my - pmy) * s;
+  const yaw = (pose.yaw + pmx * 4 + Math.sin(t * 0.21) * 0.5) * Math.PI / 180, pit = (pose.pitch - pmy * 2.2 + Math.sin(t * 0.17) * 0.3) * Math.PI / 180;
+  ctx.target.copy(pose.t);
+  ctx.camera.position.set(pose.t.x + Math.sin(yaw) * Math.cos(pit) * pose.dist, pose.t.y + Math.sin(pit) * pose.dist, pose.t.z + Math.cos(yaw) * Math.cos(pit) * pose.dist);
+  ctx.camera.lookAt(pose.t);
+  if (ctx.shadowAt.distanceTo(pose.t) > 1.5) { ctx.shadowAt.copy(pose.t); ctx.fitShadow(ctx.lights, ctx.shadowAt); }
+});
+
+// ---- life: screen ticks, odds flicker, wobbles, confetti, bubbles -----------------------------------------------------
+const wobbles = new Map();
+const wobble = (h, amp = -0.14) => { if (h === desk) return; wobbles.set(h, { t0: time, amp }); };
+const confetti = [];
+const confMats = [C.coral, C.mustard, C.green, C.blue, C.cream].map((c) => paperMaterial({ color: c, map: H.paper.map, side: THREE.DoubleSide }));
+const confGeo = new THREE.PlaneGeometry(0.3, 0.2);
+function burst(origin) {
+  for (let i = 0; i < 70; i++) {
+    const m = new THREE.Mesh(confGeo, confMats[i % confMats.length]); m.castShadow = true;
+    m.position.copy(origin).add(new THREE.Vector3((Math.random() - 0.5) * 3.5, (Math.random() - 0.5) * 2, 0.3));
+    m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    H.scene.add(m);
+    confetti.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 7, 5 + Math.random() * 6, 1.5 + Math.random() * 4), w: new THREE.Vector3(Math.random() * 9, Math.random() * 9, Math.random() * 9), rest: false });
+  }
+}
+function clearConfetti() { for (const c of confetti) H.scene.remove(c.m); confetti.length = 0; }
+let lastScreen = -1, lastTick = 0, lastFishDraw = -1, lastLive = -1;
+const allPieces = pieces.map(({ h }) => h);
+// ---- performance: shadows re-render only while something moves; the pixel ratio follows the frame rate ---------------
+H.renderer.shadowMap.autoUpdate = false;
+let lastShadow = -1, perfT0 = -1, perfN = 0, steadyUp = 0;
+const PR0 = Math.min(devicePixelRatio || 1, 1.5);
+let prCap = PR0;
+H.setPixelCap?.(prCap);
+function governor(t) {
+  if (document.hidden || t < 3 || glide) { perfT0 = -1; return; }   // skip the warm-up (shader compiles) and the page turns
+  if (perfT0 < 0) { perfT0 = performance.now(); perfN = 0; return; }
+  perfN++;
+  const ms = performance.now() - perfT0; if (ms < 1500) return;
+  const fps = perfN * 1000 / ms; perfT0 = performance.now(); perfN = 0;
+  if (fps < 45 && prCap > 0.75) { prCap = Math.max(0.75, +(prCap - 0.25).toFixed(2)); steadyUp = 0; H.setPixelCap?.(prCap); }
+  else if (fps > 58 && prCap < PR0) { if (++steadyUp >= 4) { prCap = Math.min(PR0, prCap + 0.25); steadyUp = 0; H.setPixelCap?.(prCap); } }
+  else steadyUp = 0;
+}
+H.onStep((t, dt) => {
+  governor(t);
+  let busy = !!glide || wobbles.size > 0 || confetti.some((c) => !c.rest);
+  for (const h of allPieces) { h.group.visible = h.p > 0.002 || (h.open === 1 && !h.pending); if (!busy && h.group.visible && h.p > 0.002 && h.p < 0.999) busy = true; }
+  if (busy || t - lastShadow > 1 / 10) { H.renderer.shadowMap.needsUpdate = true; lastShadow = t; }   // a piece folded away is out of the book until its page turns
+  for (const [h, w] of wobbles) { const e = t - w.t0; if (e > 1.6) { wobbles.delete(h); continue; } h.pivot.rotation.x += w.amp * Math.sin(e * 17) * Math.exp(-e * 3.6); }
+  if (t - lastTick > 0.55 && (screenMode === 'odds')) {
+    lastTick = t; const i = Math.floor(Math.random() * odds.length), j = Math.floor(Math.random() * 3), d = (Math.random() - 0.5) * 0.3;
+    odds[i][j] = Math.max(1.05, odds[i][j] + d); flash[i][j] = d > 0 ? t : -t;
+  }
+  if (t - lastScreen > 1 / 20) { lastScreen = t; drawScreen(t); }
+  if (t - lastFishDraw > 1 / 24) { lastFishDraw = t; if (slot.group.visible) drawSlot(t); if (fish.group.visible) drawFish(t); }
+  if (slot.group.visible) stepSlot(dt);
+  if (t - lastLive > 1 / 15) { lastLive = t; for (const l of lives) if (l.h.group.visible) { l.fn(l.L.g, l.L.c.width, l.L.c.height, t); l.L.tex.needsUpdate = true; } }
+  if (figure.group.visible) figure.pivot.children[0].rotation.y = t * 0.9;
+  if (fish.group.visible) stepFish(dt);
+  for (const c of confetti) {
+    if (c.rest) continue;
+    c.v.y -= 13 * dt; c.v.multiplyScalar(Math.exp(-dt * 1.6)); c.v.y = Math.max(c.v.y, -3.2);
+    c.m.position.addScaledVector(c.v, dt); c.m.rotation.x += c.w.x * dt; c.m.rotation.y += c.w.y * dt; c.m.rotation.z += c.w.z * dt;
+    const p = c.m.position, onTop = Math.abs(p.x) < DESK.w / 2 - 0.1 && p.z < -0.05 && p.z > -DESK.d + 0.05, floor = onTop && p.y > DESK.h - 0.3 ? DESK.h + 0.07 : 0.03;
+    if (p.y <= floor && c.v.y < 0) { p.y = floor + Math.random() * 0.01; c.m.rotation.set(-Math.PI / 2 + (Math.random() - 0.5) * 0.2, 0, Math.random() * 6); c.rest = true; }
+  }
+  placeBubbles();
+});
+
+// ---- input: one gesture = one step ----------------------------------------------------------------------------------
+let wheelAcc = 0, wheelT = 0;
+addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const now = performance.now(); if (now - wheelT > 260) wheelAcc = 0; wheelT = now; wheelAcc += e.deltaY;
+  if (Math.abs(wheelAcc) > 38) { go(cur + Math.sign(wheelAcc)); wheelAcc = 0; }
+}, { passive: false });
+let ty = null;
+addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', (e) => { if (ty == null) return; const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 44) go(cur + Math.sign(dy)); ty = null; }, { passive: true });
+addEventListener('keydown', (e) => {
+  if (['ArrowDown', 'PageDown', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+});
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let lastHit = null;
+function pickAt(cx, cy) {
+  const r = H.renderer.domElement.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, H.camera);
+  const hit = ray.intersectObjects(picks, false).find((x) => x.object.userData.pick.h.p > 0.7 && x.object.userData.pick.h.group.visible);
+  lastHit = hit || null;
+  return hit ? hit.object.userData.pick : null;
+}
+let hoverInfo = null, hoverT = 0, down = null;
+const reelOf = (info) => info && (info.reel || (info.kind === 'monitor' && cur === 7 ? 'harness' : null));
+const reelTip = document.getElementById('reelTip'); let reelH = null;
+function showReelTip(info) {
+  const k = reelOf(info);
+  if (!k) { reelTip.classList.remove('on'); reelH = null; return; }
+  if (reelH === info.h) return;
+  reelH = info.h; reelTip.querySelector('b').textContent = REELS[k].t; reelTip.querySelector('span').textContent = REELS[k].d;
+  reelTip.classList.remove('on'); void reelTip.offsetWidth; reelTip.classList.add('on');
+}
+addEventListener('pointermove', (e) => {
+  mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1;
+  const now = performance.now(); if (now - hoverT < 60 || e.pointerType === 'touch') return; hoverT = now;
+  const info = pickAt(e.clientX, e.clientY);
+  if (info && info !== hoverInfo && !wobbles.has(info.h)) wobble(info.h, -0.07);
+  fishCursor = info && info.kind === 'fishscreen' && lastHit.uv ? { x: lastHit.uv.x * FW, y: (1 - lastHit.uv.y) * FH } : null;
+  showReelTip(info);
+  hoverInfo = info; H.renderer.domElement.style.cursor = info ? (info.kind === 'fishscreen' ? 'crosshair' : 'pointer') : 'default';
+});
+addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+let cups = 1, lampOn = true;
+const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '一起走吧', '官網今晚上版', '再錄一次，這段掉幀', '收拾一下，重新開始', '一句話，生出一款 slot', '下一個痛點是哪個？', '來聊聊吧 👋'];
+addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) { down = null; return; }
+  down = null;
+  if (e.target.closest && e.target.closest('#ui a, #ui button, #dots')) return;
+  const info = pickAt(e.clientX, e.clientY); if (!info) return;
+  wobble(info.h, -0.16);
+  const rk = reelOf(info); if (rk) { openReel(rk); return; }
+  if (info.kind === 'contact') { openSheet(CONTACT); return; }
+  if (info.kind === 'monitor') {
+    if (cur === 1 && screenMode !== 'goal') { screenMode = 'goal'; goalT = time; const p = new THREE.Vector3(); scrMesh.getWorldPosition(p); burst(p); }
+  } else if (info.kind === 'person') say(info.h, info.say, 5.6);
+  else if (info.kind === 'me') say(info.h, ME_SAYS[cur], 5.8);
+  else if (info.kind === 'mug') say(info.h, `第 ${++cups} 杯咖啡 ☕`, 1.4);
+  else if (info.kind === 'lamp') { lampOn = !lampOn; for (const L of H.lampLights) L.userData.k = lampOn ? 1 : 0; if (!glide) H.mixMood(MOODOF[cur]); lamp.pivot.children[0].userData.setGlow?.(lampOn ? (cur === 0 ? 1.4 : 0.35) : 0); }
+  else if (info.kind === 'vue2' && cur >= 1) say(info.h, 'Options API，陪了我好幾年', 2.0);
+  else if (info.kind === 'vue3' && cur >= 1) say(info.h, '<script setup> 真香', 2.0);
+  else if (info.kind === 'flag') say(info.h, 'Tech Lead · 10 人', 3.0);
+  else if (info.kind === 'rack') say(info.h, 'Go 服務 p99 38ms', 6.6);
+  else if (info.kind === 'board') say(info.h, 'Sprint 24：還剩 3 張卡', 5.6);
+  else if (info.kind === 'slot') { spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
+  else if (info.kind === 'fishscreen') { if (lastHit.uv) shootAt(lastHit.uv.x, lastHit.uv.y); }
+  else if (info.kind === 'fish') say(info.h, 'Go 機器人伺服器派了 3 個機器人上桌', 6.8);
+  else if (info.kind === 'phones') say(info.h, '每一台都要實測', 4.0);
+  else if (info.kind === 'box') say(info.h, '收好了', 1.8);
+  else if (info.kind === 'notes') say(info.h, 'Spine 快取、貼圖壓縮、Label 快取…', 2.0);
+  else if (info.kind === 'bot') say(info.h, info.say, 3.6);
+  else if (info.kind === 'slides') { slideI = (slideI + 1) % SLIDES.length; slideT = time; }
+  else if (info.kind === 'backoffice') { const r = boRows[Math.floor(Math.random() * boRows.length)]; r.lock = time; say(info.h, '注量太集中，先封盤', 5.2); }
+  else if (info.kind === 'sched') say(info.h, '每 30 秒巡一次房', 7.6);
+  else if (info.kind === 'site') say(info.h, '前台、會員、後台都自己寫', 6.0);
+  else if (info.kind === 'clips') say(info.h, '寫了好幾期的分享剪報', 4.8);
+  else if (info.kind === 'ga') say(info.h, '大家都卡在下單那一步', 1.4);
+  else if (info.kind === 'iphone') say(info.h, '側錄中，一格一格看', 2.4);
+  else if (info.kind === 'figure') say(info.h, 'Tripo 生成 → Blender 修', 1.8);
+  else if (info.kind === 'pipe') say(info.h, '美術還沒排到？先自己做', 5.2);
+  else if (info.kind === 'e2e') say(info.h, '有一張符號錯位，退回去', 4.8);
+  else if (info.kind === 'ux') say(info.h, '按鈕再大一點，手指才點得到', 1.4);
+  else if (info.kind === 'books') say(info.h, '最近在讀 UX 那本', 1.4);
+  else if (info.kind === 'keyboard') say(info.h, '喀噠喀噠', 0.8);
+  else if (info.kind === 'sign') say(info.h, '往這走 →', 3.4);
+  else if (info.kind === 'pain') { const pr = painPairs[info.i], qa = pieces.find((q) => q.h === pr.prob), qb = pieces.find((q) => q.h === pr.sol); qa.on = false; H.fold(pr.prob, false, 0); qb.on = true; H.fold(pr.sol, true, 0.35); }
+  else if (info.kind === 'cure') say(info.h, '✓ ' + info.say, 3.6);
+  else if (info.kind === 'link') { say(info.h, info.say, info.url === LINKS.gh ? 4.2 : 5.6); window.open(info.url, '_blank', 'noopener'); }
+});
+
+// ---- speech bubbles (HTML, pinned to a piece) ------------------------------------------------------------------------
+const bubbles = [];
+const layer = document.getElementById('bubbles');
+function say(h, text, y = 5) {
+  for (const b of bubbles) if (b.h === h) b.until = 0;
+  const el = document.createElement('div'); el.className = 'bubble'; el.textContent = text; layer.appendChild(el);
+  bubbles.push({ h, el, y, until: time + 2.8 });
+}
+const _bp = new THREE.Vector3();
+function placeBubbles() {
+  const r = H.renderer.domElement.getBoundingClientRect();
+  if (reelH) {
+    if (!reelH.group.visible || reelH.p < 0.7) { reelTip.classList.remove('on'); reelH = null; }
+    else { const c = reelH.pivot.children[0], bb = c.geometry?.boundingBox; _bp.set(0, 0, 0); c.localToWorld(_bp); _bp.project(H.camera);
+      const x = r.left + (_bp.x * 0.5 + 0.5) * r.width, y = r.top + (-_bp.y * 0.5 + 0.5) * r.height;
+      reelTip.style.transform = `translate(${Math.min(innerWidth - 250, Math.max(10, x - 115))}px, ${Math.max(10, y - 170)}px)`; }
+  }
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (time > b.until) { b.el.classList.add('out'); if (time > b.until + 0.4) { b.el.remove(); bubbles.splice(i, 1); } continue; }
+    const card = b.h.pivot.children[0]; _bp.set(0, b.y, 0); card.localToWorld(_bp); _bp.project(H.camera);
+    b.el.style.transform = `translate(${r.left + (_bp.x * 0.5 + 0.5) * r.width}px, ${r.top + (-_bp.y * 0.5 + 0.5) * r.height}px) translate(-50%, -100%)`;
+  }
+}
+
+
+// ---- captions + nav ---------------------------------------------------------------------------------------------------
+const card = document.getElementById('card');
+function caption(n) {
+  const c = COPY[n];
+  card.classList.remove('up'); void card.offsetWidth;
+  card.querySelector('.idx').textContent = c.idx; card.querySelector('h1').textContent = c.title;
+  const st = card.querySelector('.stat'); st.classList.toggle('none', !c.stat || !c.stat[0]); st.querySelector('b').textContent = c.stat?.[0] || ''; st.querySelector('span').textContent = c.stat?.[1] || '';
+  card.querySelector('.short').textContent = c.short; card.querySelector('.long').textContent = c.body || '';
+  card.classList.remove('open'); card.querySelector('.more').textContent = c.body ? '看更多 ▾' : '';
+  card.querySelector('.tip').innerHTML = c.tip;
+  card.classList.add('up');
+  document.querySelectorAll('#dots button').forEach((b, i) => b.classList.toggle('on', i === n));
+  document.getElementById('hint').classList.toggle('gone', n === POSES.length - 1);
+}
+document.querySelectorAll('#dots button').forEach((b, i) => b.addEventListener('click', () => { go(i); }));
+card.querySelector('.more').addEventListener('click', () => { const o = card.classList.toggle('open'); card.querySelector('.more').textContent = o ? '收起 ▴' : '看更多 ▾'; });
+
+// ---- recordings and contact: a paper sheet that unfolds over the scene ------------------------------------------------
+// videos go in ./reels/<key>.mp4: set src when a recording is ready (record with mock data: no game names, no internal hosts)
+const REELS = {
+  perfrec: { t: 'iPhone 側錄：調整前後', d: '同一台舊手機，轉輪停下那一刻的掉幀，調整前後對照。', src: null },
+  bots: { t: '機器人巡房', d: '排程工具定時巡每台魚機伺服器，房裡有玩家才派機器人陪玩。', src: null },
+  harness: { t: '一句話，生出一款 slot', d: 'RD 用自然語言描述規格，AI Harness 生成可以玩的遊戲。', src: null },
+  e2e: { t: 'Agent 跑 E2E', d: '依規格自動生成測試案例，agent 一張張截圖判斷畫面對不對。', src: null },
+  perf: { t: 'slot-page-perf 實跑', d: '給一個網址，跑出載入、幀率、記憶體三個分數和優化清單。分數會隨裝置不同，最好的驗證方式是 clone 下來，用你自己的手機跑一次。', src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗' },
+};
+const sheet = document.getElementById('sheet'), sheetBody = sheet.querySelector('.body');
+const derpyMini = '<div class="derpy"><i>D</i><i>E</i><i>R</i><i>P</i><i>Y</i></div>';
+function openSheet(html) { sheetBody.innerHTML = html; sheet.classList.add('on'); }
+function closeSheet() { sheet.classList.remove('on'); setTimeout(() => { if (!sheet.classList.contains('on')) sheetBody.innerHTML = ''; }, 350); }
+sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.x')) closeSheet(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+function openReel(key) {
+  const r = REELS[key]; if (!r) return;
+  const screen = r.src ? `<video src="${r.src}" autoplay muted loop playsinline></video>` : `<div class="soon">${derpyMini}<div>實錄準備中</div><small>會用示意資料錄製，不含遊戲名稱與內部網址。</small></div>`;
+  openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${screen}</div>${r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : ''}`);
+}
+const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；偏好全遠端或兼職合作。</p>
+  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中 · 可遠端</dd></dl>
+  <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent('從紙上辦公室來的')}">寫信給我</a><a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">看 slot-page-perf ↗</a></div>`;
+document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
+
+H.start();
+{ const ld = document.getElementById('loading'); if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 800); } }
+H.cue(0.25, () => { setChapter(0, 0); caption(0); });
+window.__portfolio = { go, get cur() { return cur; } };
+
