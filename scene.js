@@ -1485,7 +1485,7 @@ const POSES = [
 const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'day', 'golden'];
 const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'next', 'next'];
 const COPY = [
-  { idx: '徐子桓 Derpy', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '後端以 Go 的 RESTful API 與服務開發為主。目前尋找全職機會。', tip: '' },
+  { idx: '徐子桓 Derpy', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '', tip: '' },
   { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
   { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊（成員隨專案進出），角色接近架構師：負責技術決策與新專案的架構設計。', body: '團隊有技術方向要決定時由我拍板；協助需求規劃與拆解，帶新人訓練，並和團隊一起訂定開發規範。另外用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['80+', '款老虎機與捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
