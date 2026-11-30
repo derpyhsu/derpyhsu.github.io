@@ -1,5 +1,5 @@
-// Portfolio: a pop-up-book paper office that grows with a career. Scenes 0-2 (sample).
-// Built on the Papercraft skill (MIT, xikhar/papercraft): harness.js and lib/ are the skill's files, unchanged.
+// Derpy's portfolio: a pop-up-book paper office that grows with a career (10 scenes).
+// Built on the Papercraft skill (MIT, xikhar/papercraft): harness.js and lib/ are the skill's files, with small marked edits (portfolio edit: ...).
 //
 // PAPER SPEC
 // BRIEF    one engineer's office told as a pop-up book: a single desk at night grows into a team floor.
@@ -1541,8 +1541,26 @@ const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · C
   <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">看 slot-page-perf ↗</a></div>`;
 document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
 
+// warm up behind the loading screen: upload every print and compile every shader now, so no page turn stalls on a
+// first-time texture upload or shader compile later
+async function prewarm() {
+  const R = H.renderer, vis = allPieces.map((h) => h.group.visible);
+  allPieces.forEach((h) => (h.group.visible = true));
+  H.scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'bumpMap', 'emissiveMap']) if (m[k]) R.initTexture(m[k]); });
+  try { await R.compileAsync(H.scene, H.camera); } catch (e) { /* older drivers: compile happens on first draw instead */ }
+  allPieces.forEach((h, i) => (h.group.visible = vis[i]));
+}
+await prewarm();
 H.start();
 { const ld = document.getElementById('loading'); if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 800); } }
+// ?fps: a small frame-rate readout, for checking on a real device
+if (new URLSearchParams(location.search).has('fps')) {
+  const el = Object.assign(document.createElement('div'), { style: 'position:fixed;left:10px;top:50px;z-index:20;font:700 12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);padding:6px 8px;border-radius:4px;pointer-events:none' });
+  document.body.appendChild(el); let n = 0, t0 = performance.now(), worst = 0, last = t0;
+  const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; if (t - t0 > 1000) { el.textContent = `${Math.round(n * 1000 / (t - t0))} fps · 最慢一格 ${Math.round(worst)}ms · ${H.renderer.domElement.width}px`; n = 0; t0 = t; worst = 0; } requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
 H.cue(0.25, () => { setChapter(0, 0); caption(0); });
 window.__portfolio = { go, get cur() { return cur; } };
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window.__portfolio, { H, pieces });
 
