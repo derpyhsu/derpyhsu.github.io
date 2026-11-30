@@ -537,7 +537,7 @@ const phonePaint = (P) => {
   [-1.95, -0.65, 0.65, 1.95].forEach((x, i) => {
     P.draw((g) => { g.strokeStyle = fps[i][1]; g.lineWidth = 0.04; g.beginPath(); for (let k = 0; k <= 10; k++) { const yy = 2.35 + (i === 2 ? (k < 5 ? 0.12 : 0.4) : 0.42) + Math.sin(k * 1.7 + i) * 0.05; k ? g.lineTo(x - 0.3 + k * 0.06, yy) : g.moveTo(x - 0.3, yy); } g.stroke(); });
     txt(P, fps[i][0], x, 3.1, i === 2 ? 0.17 : 0.26, fps[i][1], { font: MONO, weight: 700 });
-    txt(P, 'fps', x, 2.25, 0.12, '#7f9aa8', { font: MONO, weight: 500 });
+    txt(P, '實測', x, 2.25, 0.12, '#7f9aa8', { font: MONO, weight: 500 });
   });
   P.glow((g) => { for (const x of [-1.95, -0.65, 0.65, 1.95]) g.fillRect(x - 0.38, 2.12, 0.76, 1.4); });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
@@ -570,7 +570,7 @@ const botPaint = (col, badge) => (P) => {
   txt(P, badge, 0, 1.05, 0.2, C.ink, { font: MONO, weight: 700 });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
 };
-const BOTS = [[5.6, 2.2, C.green, 'e2e', '截圖看過了：5 過 1 錯'], [7.6, 0.4, C.mustard, 'perf', '40 轉跑完，報告出來了'], [3.8, 4.0, C.blue, 'slot', '一句話，生出一款 slot']];
+const BOTS = [[5.6, 2.2, C.green, 'e2e', '截圖看過了：5 過 1 錯'], [7.6, 0.4, C.mustard, 'perf', '40 轉跑完，報告出來了'], [3.8, 4.0, C.blue, 'slot', '4×4 Way Game，Free Game 3×3']];
 for (const [x, z, col, badge, line] of BOTS) { const h = put([7, 8], H.popup(botPts, botPaint(col, badge), { x, z, sway: 0.6 }), 0.9 + x * 0.04, { kind: 'bot', say: line }); H.glowing(h.group); }
 
 const easelPts = draw((g) => { D.rect(g, -2.4, 1.3, 4.8, 3.9, 0.08); seg(g, -1.6, 0, -1.2, 1.5, 0.16); seg(g, 1.6, 0, 1.2, 1.5, 0.16); D.rect(g, -2.5, 1.15, 5.0, 0.22, 0.05); }, 5.2, 5.4, 'easel');
@@ -680,7 +680,7 @@ function drawScreen(t) {
         if (k > 0) { g.fillStyle = f > 0 ? '#7ee0a8' : '#ff9a80'; g.font = `700 16px ${MONO}`; g.fillText(f > 0 ? '▲' : '▼', x + 26, y - 14); }
       });
     });
-    g.font = `500 18px ${MONO}`; g.fillStyle = '#6f8796'; g.fillText('vue@3 · ws 12ms · 60 fps', 24, Hh - 20);
+    g.font = `500 18px ${MONO}`; g.fillStyle = '#6f8796'; g.fillText('vue@3 · websocket', 24, Hh - 20);
     if (screenMode === 'goal') {
       const k = t - goalT;
       g.fillStyle = `rgba(224,173,69,${Math.min(0.92, k * 3)})`; g.fillRect(0, 0, W, Hh);
@@ -730,15 +730,15 @@ function drawScreen(t) {
   } else if (screenMode === 'ai') {
     // say it in words, get a slot: the harness turns a sentence into a playable spec
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
-    const k = t % 11, ask = '做一款 5×3、有免費遊戲的水果 slot';
+    const k = t % 11, ask = '產生 4×4 的 Way Game Slot，Free Game 要 3×3';
     g.fillStyle = '#22313d'; g.beginPath(); g.roundRect(22, 20, W - 44, 54, 12); g.fill();
     g.font = `500 21px ${SANS}`; g.fillStyle = '#e9dfcb'; g.fillText('🗨 ' + ask.slice(0, Math.floor(Math.min(1, k / 2.2) * ask.length)), 40, 47);
     const steps = ['讀規格', '產生設定', '組場景', '跑 E2E'];
     steps.forEach((st, i) => { const on = k > 2.6 + i * 0.7; g.font = `700 17px ${MONO}`; g.fillStyle = on ? '#87d3a8' : '#3d4c58'; g.fillText((on ? '✔ ' : '· ') + st, 30, 112 + i * 34); });
-    const gx = 260, gy = 96, cw = 84, ch = 70, sy = ['🍒', '🍋', '🍇', '⭐', '🍉'];
-    g.fillStyle = '#7a2a24'; g.fillRect(gx - 10, gy - 10, cw * 5 + 20, ch * 3 + 20);
-    for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) { const on = k > 5.2 + c * 0.25; g.fillStyle = on ? '#f6efe0' : '#5a2420'; g.fillRect(gx + c * cw + 3, gy + r * ch + 3, cw - 6, ch - 6); if (on) { g.font = `32px ${SANS}`; g.textAlign = 'center'; g.fillText(sy[(c * 3 + r * 2) % 5], gx + c * cw + cw / 2, gy + r * ch + ch / 2 + 2); g.textAlign = 'left'; } }
-    if (k > 6.8) { g.font = `700 18px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText('✔ 可以玩了 · 0 行手寫程式', 30, Hh - 32); }
+    const gx = 300, gy = 96, cw = 84, ch = 56, sy = ['🍒', '🍋', '🍇', '⭐', '🍉'];
+    g.fillStyle = '#7a2a24'; g.fillRect(gx - 10, gy - 10, cw * 4 + 20, ch * 4 + 20);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { const on = k > 5.2 + c * 0.25; g.fillStyle = on ? '#f6efe0' : '#5a2420'; g.fillRect(gx + c * cw + 3, gy + r * ch + 3, cw - 6, ch - 6); if (on) { g.font = `28px ${SANS}`; g.textAlign = 'center'; g.fillText(sy[(c * 3 + r * 2) % 5], gx + c * cw + cw / 2, gy + r * ch + ch / 2 + 2); g.textAlign = 'left'; } }
+    if (k > 6.8) { g.font = `700 18px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText('✔ 第一版產出 · 交給 E2E 驗收', 30, Hh - 32); }
   } else if (screenMode === 'perf') {
     // a Safari Web Inspector timeline taken on an iPhone: image memory and JS allocations by phase; before, it piles up; after, it is collected
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
@@ -1318,12 +1318,12 @@ const POSES = [
 const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'day', 'golden'];
 const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'next', 'next'];
 const COPY = [
-  { idx: '徐子桓 Derpy', title: '全端工程師 · AI Engineering', stat: ['9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發、效能優化與 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '對遠端與兼職合作有意願。', tip: '' },
+  { idx: '徐子桓 Derpy', title: '全端工程師 · AI Engineering', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '後端以 Go 的 RESTful API 與服務開發為主。目前尋找全職機會。', tip: '' },
   { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
-  { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10–15 人', '技術開發團隊'], short: '負責技術決策、Vue 3 前端架構規劃、專案分工與新人培訓。', body: '用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
-  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['70+ · 10', '款老虎機 · 捕魚機'], short: '負責 2D / 3D 遊戲開發與維運，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，讓魚機伺服器依遊戲狀態安排機器人參與。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
-  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄分析 Long Task 與主執行緒阻塞，在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
-  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：依規格組合 Context、Skills 與規則，由 Agent 產生遊戲實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。自建 MCP Server，對照實驗下任務時間與 token 約減少 20–30%。開發 slot-page-perf 做效能分析與診斷報告。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
+  { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊（成員隨專案進出），負責技術決策、Vue 3 前端架構規劃、專案分工與新人培訓。', body: '用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
+  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['70+ · 10', '款老虎機 · 捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
+  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
+  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server，對照實驗下在準確度不變的前提下，任務時間與 token 約減少 20–30%。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
   { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
   { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信或來電。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="tel:+886922859088">0922-859-088</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
@@ -1474,7 +1474,7 @@ addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 let cups = 1, lampOn = true;
-const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '平台今晚上版', '這段記憶體一直往上爬，有東西沒放掉', '一句話，生出一款 slot', '下一個痛點是哪個？', '來聊聊吧 👋'];
+const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '平台今晚上版', '這段記憶體一直往上爬，有東西沒放掉', '規格寫好，Agent 產出第一版 slot', '下一個痛點是哪個？', '來聊聊吧 👋'];
 addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) { down = null; return; }
   down = null;
@@ -1492,8 +1492,8 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'lamp') { lampOn = !lampOn; for (const L of H.lampLights) L.userData.k = lampOn ? 1 : 0; if (!glide) H.mixMood(MOODOF[cur]); lamp.pivot.children[0].userData.setGlow?.(lampOn ? (cur === 0 ? 1.4 : 0.35) : 0); }
   else if (info.kind === 'vue2' && cur >= 1) say(info.h, 'Options API，陪了我好幾年', 2.0);
   else if (info.kind === 'vue3' && cur >= 1) say(info.h, '<script setup> 真香', 2.0);
-  else if (info.kind === 'flag') say(info.h, 'Tech Lead · 10 人', 3.0);
-  else if (info.kind === 'rack') say(info.h, 'Go 服務 p99 38ms', 6.6);
+  else if (info.kind === 'flag') say(info.h, 'Tech Lead · 10+ 人', 3.0);
+  else if (info.kind === 'rack') say(info.h, 'Go RESTful API 與服務', 6.6);
   else if (info.kind === 'board') say(info.h, 'Sprint 24：還剩 3 張卡', 5.6);
   else if (info.kind === 'slot') { spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
   else if (info.kind === 'fishscreen') { if (lastHit.uv) shootAt(lastHit.uv.x, lastHit.uv.y); }
@@ -1581,8 +1581,8 @@ function openReel(key) {
   const screen = r.src ? `<video src="${r.src}" autoplay muted loop playsinline></video>` : `<div class="soon">${derpyMini}<div>實錄準備中</div><small>會用示意資料錄製，不含遊戲名稱與內部網址。</small></div>`;
   openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${screen}</div>${r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : ''}`);
 }
-const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；偏好全遠端或兼職合作。</p>
-  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>電話</dt><dd><a href="tel:+886922859088">0922-859-088</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中 · 可遠端</dd></dl>
+const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；尋找全職機會。</p>
+  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>電話</dt><dd><a href="tel:+886922859088">0922-859-088</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中</dd></dl>
   <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a></div>`;
 document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
 
