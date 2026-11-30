@@ -626,7 +626,59 @@ const queuePaint = (P) => {
   txt(P, 'OOM', 2.82, 2.74, 0.12, '#e5484d', { font: MONO, weight: 700, align: 'right' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([5, 5], H.popup(queuePts, queuePaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'queue', tip: { t: 'Cocos 原生載入排隊', d: '攔截 Cocos 原生的下載、解碼、上傳，改成排隊處理，消除 CPU long task 造成的畫面卡頓；用 Safari 側錄排查 GPU 記憶體的資源占比，避免 iPhone 上 OOM。' } });
+put([5, 5], H.popup(queuePts, queuePaint, { x: 3.2, z: -11.5, yaw: -0.05, scale: 0.9 }), 0.95, { kind: 'queue', tip: { t: 'Cocos 原生載入排隊', d: '攔截 Cocos 原生的下載、解碼、上傳，改成排隊處理：long task 不再塞住主執行緒，iPhone 上的記憶體也壓在 OOM 線下。' } });
+// the hunt itself: CPU (a long task in the flame chart, traced down to the native loads) and GPU (memory by kind,
+// Spine textures on top, and one 2048 x 2048 atlas that holds a small picture)
+const profPaint = (P) => {
+  P.fill('#fbf8f1');
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.2, 0, -1.8, 1.5, 0.18); seg(g, 2.2, 0, 1.8, 1.5, 0.18); D.rect(g, -3.2, 1.25, 6.4, 0.22, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.1, 1.4, 6.2, 5.3, 0.1); });
+  txt(P, 'CPU / GPU profiling', 0, 6.3, 0.3, C.ink, { font: MONO, weight: 700 });
+  txt(P, 'CPU', -2.75, 5.72, 0.16, C.slate, { font: MONO, weight: 700, align: 'left' });
+  txt(P, 'GPU', 0.25, 5.72, 0.16, C.slate, { font: MONO, weight: 700, align: 'left' });
+  P.draw((g) => {
+    const lens = (x, y, r, c) => { g.strokeStyle = c; g.lineWidth = 0.06; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 0.1; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + r * 0.72, y - r * 0.72); g.lineTo(x + r * 1.25, y - r * 1.25); g.stroke(); };
+    g.fillStyle = '#e3e6ea'; g.fillRect(-0.012, 1.65, 0.024, 4.25);
+    // CPU: the main thread, one long task (red corner, as DevTools marks it), a lens on it, its stack below
+    const ty = 5.05;
+    g.fillStyle = '#d7dbe0'; g.fillRect(-2.8, ty - 0.02, 2.55, 0.02);
+    for (const [x, w] of [[-2.8, 0.12], [-2.6, 0.08], [-2.42, 0.15], [-1.0, 0.1], [-0.82, 0.14], [-0.6, 0.09], [-0.45, 0.12]]) { g.fillStyle = '#9aa3ad'; g.fillRect(x, ty, w, 0.16); }
+    g.fillStyle = '#f0c46a'; g.fillRect(-2.2, ty, 1.05, 0.16);
+    g.fillStyle = '#e5484d'; g.beginPath(); g.moveTo(-1.42, ty + 0.16); g.lineTo(-1.15, ty + 0.16); g.lineTo(-1.15, ty - 0.11 + 0.16); g.closePath(); g.fill();
+    lens(-1.68, ty + 0.08, 0.36, C.ink);
+    g.strokeStyle = P2.rgba(C.ink, 0.35); g.lineWidth = 0.02; g.setLineDash([0.06, 0.05]); g.beginPath(); g.moveTo(-2.04, ty - 0.2); g.lineTo(-2.8, 4.45); g.moveTo(-1.32, ty - 0.2); g.lineTo(-0.3, 4.45); g.stroke(); g.setLineDash([]);
+    // the zoomed stack: wide frames narrowing down to three native calls side by side
+    const fx = -2.8, fw = 2.5; let y = 4.3;
+    [['#f0c46a', 0, 1], ['#e9b45a', 0.04, 0.92], ['#c9a0dc', 0.08, 0.8]].forEach(([c, a, k]) => { g.fillStyle = c; g.fillRect(fx + fw * a, y, fw * k, 0.2); y -= 0.24; });
+    const icons = [0, 1, 2], iw = (fw * 0.8 - 0.1) / 3;
+    icons.forEach((k) => { const x = fx + fw * 0.12 + k * (iw + 0.05); g.fillStyle = ['#7f9aa8', '#86a578', '#d9897a'][k]; g.fillRect(x, y - 0.3, iw, 0.5);
+      g.strokeStyle = C.ink; g.lineWidth = 0.035; g.lineCap = 'round'; const cx = x + iw / 2, cy = y - 0.05; g.beginPath();
+      if (k === 0) { g.moveTo(cx, cy + 0.13); g.lineTo(cx, cy - 0.07); g.moveTo(cx - 0.08, cy + 0.01); g.lineTo(cx, cy - 0.07); g.lineTo(cx + 0.08, cy + 0.01); g.moveTo(cx - 0.12, cy - 0.13); g.lineTo(cx + 0.12, cy - 0.13); }
+      else if (k === 1) { g.rect(cx - 0.12, cy - 0.1, 0.24, 0.2); g.moveTo(cx - 0.12, cy - 0.05); g.lineTo(cx - 0.02, cy + 0.03); g.lineTo(cx + 0.04, cy - 0.01); g.lineTo(cx + 0.12, cy + 0.05); }
+      else { g.rect(cx - 0.1, cy - 0.13, 0.2, 0.11); g.moveTo(cx, cy + 0.13); g.lineTo(cx, cy); g.moveTo(cx - 0.07, cy + 0.06); g.lineTo(cx, cy + 0.13); g.lineTo(cx + 0.07, cy + 0.06); }
+      g.stroke(); });
+    // CPU usage over time, the spike right where the long task is
+    g.strokeStyle = C.coral; g.lineWidth = 0.045; g.lineJoin = 'round'; g.beginPath();
+    for (let i = 0; i <= 24; i++) { const u = i / 24, x = -2.8 + u * 2.55, v = 0.12 + 0.05 * Math.sin(i * 1.9) + (u > 0.22 && u < 0.62 ? 0.55 : 0); i ? g.lineTo(x, 1.95 + v) : g.moveTo(x, 1.95 + v); }
+    g.stroke(); g.fillStyle = '#d7dbe0'; g.fillRect(-2.8, 1.93, 2.55, 0.02);
+    // GPU: memory by kind, Spine textures the biggest share
+    const by = 5.05, bx = 0.25, bw = 2.55, kinds = [[0.52, C.coral], [0.2, C.mustard], [0.12, C.blue], [0.16, '#c9ccd1']];
+    let x = bx; for (const [k, c] of kinds) { g.fillStyle = c; g.fillRect(x, by, bw * k - 0.02, 0.32); x += bw * k; }
+    lens(bx + bw * 0.26, by + 0.16, 0.36, C.ink);
+    g.strokeStyle = P2.rgba(C.ink, 0.35); g.lineWidth = 0.02; g.setLineDash([0.06, 0.05]); g.beginPath(); g.moveTo(bx + bw * 0.26 - 0.36, by - 0.15); g.lineTo(bx + 0.35, 4.3); g.moveTo(bx + bw * 0.26 + 0.36, by - 0.15); g.lineTo(bx + 2.25, 4.3); g.stroke(); g.setLineDash([]);
+    // one 2048 x 2048 atlas: a small Spine part in a corner, the rest wasted
+    const ax = bx + 0.35, ay = 2.4, aw = 1.9;
+    g.fillStyle = '#fff'; g.fillRect(ax, ay, aw, aw);
+    g.save(); g.beginPath(); g.rect(ax, ay, aw, aw); g.clip(); g.strokeStyle = P2.rgba('#e5484d', 0.35); g.lineWidth = 0.03; g.beginPath(); for (let k = -aw; k < aw * 2; k += 0.14) { g.moveTo(ax + k, ay); g.lineTo(ax + k + aw, ay + aw); } g.stroke(); g.restore();
+    g.fillStyle = '#fbf8f1'; g.fillRect(ax + 0.06, ay + aw - 0.62, 0.56, 0.56);
+    g.fillStyle = C.green; D.ell(g, ax + 0.34, ay + aw - 0.28, 0.17, 0.2); g.fillStyle = C.mustard; D.ell(g, ax + 0.34, ay + aw - 0.24, 0.07, 0.07);
+    g.strokeStyle = C.ink; g.lineWidth = 0.04; g.strokeRect(ax, ay, aw, aw); g.lineWidth = 0.025; g.setLineDash([0.05, 0.04]); g.strokeRect(ax + 0.06, ay + aw - 0.62, 0.56, 0.56); g.setLineDash([]);
+    // an iPhone: this was recorded in Safari on the device
+    g.fillStyle = C.slate; g.beginPath(); g.roundRect(0.78, 5.55, 0.18, 0.34, 0.04); g.fill(); g.fillStyle = '#1d5d82'; g.fillRect(0.8, 5.59, 0.14, 0.26);
+  });
+  txt(P, '2048²', 0.6 + 1.9 - 0.02, 4.42, 0.13, C.ink, { font: MONO, weight: 700, align: 'right' });
+  P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
+};
+put([5, 5], H.popup(queuePts, profPaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'prof', tip: { t: 'CPU / GPU 資源排查', d: '用 Chrome DevTools 讀火焰圖，追到主執行緒的 long task 來自 Cocos 原生下載、解碼、上傳同時併發；在 iPhone 上用 Safari 側錄 GPU 記憶體，發現 Spine 貼圖占最多，再逐一找出尺寸過大的圖資，例如一張小圖卻用了 2048 × 2048。' } });
 
 // ================================================================================================================
 // CHAPTER 5: the investor pulls out: the machines fold, a box of notes stays on the desk
@@ -1616,6 +1668,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'slot') { leverT = time; spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
   else if (info.kind === 'fishscreen') { if (lastHit.uv) shootAt(lastHit.uv.x, lastHit.uv.y); }
   else if (info.kind === 'fish') say(info.h, 'Go 機器人伺服器派了 3 個機器人上桌', 6.8);
+  else if (info.kind === 'prof') say(info.h, '先量，再改', 7.0);
   else if (info.kind === 'queue') say(info.h, '下載、解碼、上傳排隊來，主執行緒不塞車', 7.0);
   else if (info.kind === 'box') say(info.h, '收好了', 1.8);
   else if (info.kind === 'notes') say(info.h, 'Spine 快取、貼圖壓縮、Label 快取…', 2.0);
