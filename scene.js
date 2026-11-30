@@ -626,7 +626,7 @@ const queuePaint = (P) => {
   txt(P, 'OOM', 2.82, 2.74, 0.12, '#e5484d', { font: MONO, weight: 700, align: 'right' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([5, 5], H.popup(queuePts, queuePaint, { x: 3.2, z: -11.5, yaw: -0.05, scale: 0.9 }), 0.95, { kind: 'queue', tip: { t: 'Cocos 原生載入排隊', d: '攔截 Cocos 原生的下載、解碼、上傳，改成排隊處理：long task 不再塞住主執行緒，iPhone 上的記憶體也壓在 OOM 線下。' } });
+put([5, 5], H.popup(queuePts, queuePaint, { x: 3.2, z: -11.5, yaw: -0.05, scale: 0.9 }), 0.95, { kind: 'queue', tip: { t: 'Cocos 原生載入排隊', d: '攔截 Cocos 原生的下載、解碼、上傳，改成排隊處理，long task 不再塞住主執行緒；並檢查逐款遊戲的影像記憶體及 JS allocation，優化壓縮並調校至 OOM 標準之下。' } });
 // the hunt itself: CPU (a long task in the flame chart, traced down to the native loads) and GPU (memory by kind,
 // Spine textures on top, and one 2048 x 2048 atlas that holds a small picture)
 const profPaint = (P) => {
