@@ -1,4 +1,4 @@
-// Derpy's portfolio: a pop-up-book paper office that grows with a career (8 scenes).
+// Derpy's portfolio: a pop-up-book paper office that grows with a career (8 scenes, plus my chameleon on the monitor).
 // Built on the Papercraft skill (MIT, xikhar/papercraft): harness.js and lib/ are the skill's files, with small marked edits (portfolio edit: ...).
 //
 // PAPER SPEC
@@ -201,6 +201,44 @@ const scrMesh = new THREE.Mesh(new THREE.PlaneGeometry(MON.sw - 0.08, MON.sh - 0
 scrMesh.position.set(MON.sx + MON.sw / 2, MON.sy + MON.sh / 2, 0.052);
 monitor.pivot.children[0].add(scrMesh);
 scrMesh.userData.pick = { kind: 'monitor', h: monitor }; picks.push(scrMesh);
+
+// my chameleon, gripping the monitor's top-right corner; it shifts colour with each chapter
+const cham = { c: document.createElement('canvas'), col: new THREE.Color('#5aa36b'), to: new THREE.Color(), tongue: -9, look: 0, blink: 3, last: -1, msg: 0 };
+cham.c.width = 384; cham.c.height = 224;
+cham.tex = new THREE.CanvasTexture(cham.c); cham.tex.colorSpace = THREE.SRGBColorSpace;
+const CHAM_COL = ['#4f9a62', '#7cbf5a', '#3f9a8c', '#c9a23a', '#d0703f', '#4f86b8', '#8a6fb8', '#5aa36b'];
+const CHAM_SAYS = ['我是 Derpy 養的變色龍', '換章節，我也換個顏色', '（盯著你的游標）', '今天有蟋蟀嗎？'];
+const chamMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.12), new THREE.MeshStandardMaterial({ map: cham.tex, transparent: true, alphaTest: 0.4, roughness: 0.9 }));
+chamMesh.position.set(1.5, 4.34, 0.07); chamMesh.scale.setScalar(1.3);
+monitor.pivot.children[0].add(chamMesh);
+chamMesh.userData.pick = { kind: 'chameleon', h: monitor }; picks.push(chamMesh);
+function drawCham(t) {
+  const g = cham.c.getContext('2d'), S = 160;              // 1 unit = 160px; origin: left edge, monitor top at y = 0.30u from bottom
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cham.c.width, cham.c.height);
+  g.setTransform(S, 0, 0, -S, 0, cham.c.height); g.lineJoin = 'round'; g.lineCap = 'round';
+  const body = '#' + cham.col.getHexString(), dark = '#' + cham.col.clone().multiplyScalar(0.62).getHexString(), lite = '#' + cham.col.clone().lerp(new THREE.Color('#fff4d6'), 0.45).getHexString();
+  const breathe = 1 + Math.sin(t * 2.2) * 0.02, by = 0.30;
+  const shape = (fill) => {
+    g.beginPath(); g.ellipse(0.98, by + 0.29, 0.5, 0.21 * breathe, 0.06, 0, 7); g.fill();          // body
+    g.beginPath(); g.moveTo(0.52, by + 0.43); g.quadraticCurveTo(0.42, by + 0.62, 0.30, by + 0.52); g.lineTo(0.12, by + 0.30); g.quadraticCurveTo(0.3, by + 0.13, 0.58, by + 0.16); g.closePath(); g.fill();   // head + casque
+    g.lineWidth = fill ? 0.11 : 0.17;                                                                     // legs gripping the bezel
+    for (const [x0, x1] of [[0.66, 0.6], [0.86, 0.9], [1.2, 1.16], [1.36, 1.44]]) { g.beginPath(); g.moveTo(x0, by + 0.2); g.lineTo(x1, by - 0.02); g.stroke(); }
+    g.lineWidth = fill ? 0.09 : 0.15; g.beginPath(); g.moveTo(1.44, by + 0.27); g.quadraticCurveTo(1.72, by + 0.24, 1.76, by - 0.05);   // tail over the corner, curled
+    g.arc(1.62, by - 0.05, 0.14, 0, Math.PI * 1.75, true); g.stroke();
+  };
+  g.fillStyle = g.strokeStyle = '#f4ecdc'; g.save(); g.lineWidth = 0.06; shape(false); g.restore();       // cut-paper margin
+  g.fillStyle = g.strokeStyle = body; shape(true);
+  g.fillStyle = dark; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(0.74 + i * 0.18, by + 0.3, 0.035, 0.13, 0.15, 0, 7); g.fill(); }
+  g.fillStyle = lite; g.beginPath(); g.ellipse(0.95, by + 0.13, 0.36, 0.05, 0.04, 0, 7); g.fill();
+  g.strokeStyle = dark; g.lineWidth = 0.025; g.beginPath(); g.moveTo(0.5, by + 0.47); for (let i = 0; i < 7; i++) g.lineTo(0.6 + i * 0.13, by + 0.48 + (i % 2 ? 0.04 : 0.02) - Math.abs(i - 3) * 0.012); g.stroke();   // crest
+  const tg = Math.max(0, 1 - Math.abs(t - cham.tongue - 0.25) * 4);                                       // tongue flick
+  if (tg > 0) { g.strokeStyle = '#e0607e'; g.lineWidth = 0.035; g.beginPath(); g.moveTo(0.16, by + 0.27); g.lineTo(0.16 - tg * 0.15, by + 0.27 + tg * 0.02); g.stroke(); g.fillStyle = '#e0607e'; g.beginPath(); g.arc(0.16 - tg * 0.15, by + 0.27 + tg * 0.02, 0.035, 0, 7); g.fill(); }
+  const ex = 0.38, ey = by + 0.36, blink = (t % cham.blink) < 0.12;                                       // turret eye
+  g.fillStyle = body; g.beginPath(); g.arc(ex, ey, 0.085, 0, 7); g.fill(); g.strokeStyle = dark; g.lineWidth = 0.018; g.stroke();
+  if (blink) { g.strokeStyle = '#2e2520'; g.lineWidth = 0.02; g.beginPath(); g.moveTo(ex - 0.05, ey); g.lineTo(ex + 0.05, ey); g.stroke(); }
+  else { const a = cham.look; g.fillStyle = '#2e2520'; g.beginPath(); g.arc(ex + Math.cos(a) * 0.035, ey + Math.sin(a) * 0.035, 0.03, 0, 7); g.fill(); }
+  cham.tex.needsUpdate = true;
+}
 
 // desk lamp (an arm lamp, the shade toward the desk)
 const lampPts = draw((g) => {
@@ -1371,6 +1409,10 @@ H.onStep((t, dt) => {
   if (slot.group.visible) stepSlot(dt);
   if (t - lastLive > 1 / 15) { lastLive = t; for (const l of lives) if (l.h.group.visible) { l.fn(l.L.g, l.L.c.width, l.L.c.height, t); l.L.tex.needsUpdate = true; } }
   if (figure.group.visible) figure.pivot.children[0].rotation.y = t * 0.9;
+  if (monitor.group.visible && t - cham.last > 1 / 15) {
+    cham.last = t; cham.to.set(CHAM_COL[cur] || CHAM_COL[0]); cham.col.lerp(cham.to, 0.06);
+    cham.look += (Math.sin(t * 0.37) * 1.4 + Math.sin(t * 0.91) * 0.9 + Math.PI - cham.look) * 0.08; drawCham(t);
+  }
   if (fish.group.visible) stepFish(dt);
   for (const c of confetti) {
     if (c.rest) continue;
@@ -1440,6 +1482,7 @@ addEventListener('pointerup', (e) => {
     if (cur === 1 && screenMode !== 'goal') { screenMode = 'goal'; goalT = time; const p = new THREE.Vector3(); scrMesh.getWorldPosition(p); burst(p); }
   } else if (info.kind === 'person') say(info.h, info.say, 5.6);
   else if (info.kind === 'me') say(info.h, ME_SAYS[cur], 5.8);
+  else if (info.kind === 'chameleon') { cham.tongue = time; say(info.h, CHAM_SAYS[cham.msg++ % CHAM_SAYS.length], 4.6); }
   else if (info.kind === 'mug') say(info.h, `第 ${++cups} 杯咖啡 ☕`, 1.4);
   else if (info.kind === 'lamp') { lampOn = !lampOn; for (const L of H.lampLights) L.userData.k = lampOn ? 1 : 0; if (!glide) H.mixMood(MOODOF[cur]); lamp.pivot.children[0].userData.setGlow?.(lampOn ? (cur === 0 ? 1.4 : 0.35) : 0); }
   else if (info.kind === 'vue2' && cur >= 1) say(info.h, 'Options API，陪了我好幾年', 2.0);
