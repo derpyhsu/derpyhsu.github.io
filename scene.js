@@ -1449,7 +1449,7 @@ function pickAt(cx, cy) {
   return hit ? hit.object.userData.pick : null;
 }
 let hoverInfo = null, hoverT = 0, down = null;
-const reelOf = (info) => info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null));
+const reelOf = (info) => { const k = info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null)); const r = k && REELS[k]; return r && (r.src || r.link) ? k : null; };   // a reel with no recording yet stays closed
 const reelTip = document.getElementById('reelTip'); let reelH = null;
 function showReelTip(info) {
   const k = reelOf(info);
