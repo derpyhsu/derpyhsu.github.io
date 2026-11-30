@@ -579,11 +579,12 @@ const fish = put([4, 4], H.popup(fishPts, fishPaint, { x: -14.5, z: -10, yaw: 0.
 
 // the fix behind the Safari OOMs: Cocos' native download -> decode -> upload, held in a queue. Left: everything at once
 // (long tasks block the main thread, memory crosses the line); right: one at a time (short tasks, memory stays under)
-const queuePts = draw((g) => { D.rect(g, -3.1, 1.4, 6.2, 4.6, 0.1); seg(g, -2.2, 0, -1.8, 1.5, 0.18); seg(g, 2.2, 0, 1.8, 1.5, 0.18); D.rect(g, -3.2, 1.25, 6.4, 0.22, 0.05); }, 6.6, 6.1, 'queueBoard');
+const queuePts = draw((g) => { D.rect(g, -3.1, 1.4, 6.2, 5.3, 0.1); seg(g, -2.2, 0, -1.8, 1.5, 0.18); seg(g, 2.2, 0, 1.8, 1.5, 0.18); D.rect(g, -3.2, 1.25, 6.4, 0.22, 0.05); }, 6.6, 6.8, 'queueBoard');
 const TEX = ['#e0ad45', '#5f7fa6', '#d9654a', '#3e9a72', '#8a6fb8', '#e0ad45'];
 const queuePaint = (P) => {
   P.fill('#fbf8f1');
-  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.2, 0, -1.8, 1.5, 0.18); seg(g, 2.2, 0, 1.8, 1.5, 0.18); D.rect(g, -3.2, 1.25, 6.4, 0.22, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.1, 1.4, 6.2, 4.6, 0.1); });
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.2, 0, -1.8, 1.5, 0.18); seg(g, 2.2, 0, 1.8, 1.5, 0.18); D.rect(g, -3.2, 1.25, 6.4, 0.22, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.1, 1.4, 6.2, 5.3, 0.1); });
+  txt(P, 'Cocos native load queue', 0, 6.3, 0.3, C.ink, { font: MONO, weight: 700 });
   P.draw((g) => {
     const tile = (x, y, c, r = 0) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = c; g.fillRect(-0.13, -0.13, 0.26, 0.26); g.strokeStyle = C.ink; g.lineWidth = 0.025; g.strokeRect(-0.13, -0.13, 0.26, 0.26); g.restore(); };
     const station = (x, y, k, busy) => {   // download, decode, upload
@@ -1615,7 +1616,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'slot') { leverT = time; spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
   else if (info.kind === 'fishscreen') { if (lastHit.uv) shootAt(lastHit.uv.x, lastHit.uv.y); }
   else if (info.kind === 'fish') say(info.h, 'Go 機器人伺服器派了 3 個機器人上桌', 6.8);
-  else if (info.kind === 'queue') say(info.h, '下載、解碼、上傳排隊來，主執行緒不塞車', 6.4);
+  else if (info.kind === 'queue') say(info.h, '下載、解碼、上傳排隊來，主執行緒不塞車', 7.0);
   else if (info.kind === 'box') say(info.h, '收好了', 1.8);
   else if (info.kind === 'notes') say(info.h, 'Spine 快取、貼圖壓縮、Label 快取…', 2.0);
   else if (info.kind === 'bot') say(info.h, info.say, 3.6);
