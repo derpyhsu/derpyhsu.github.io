@@ -31,6 +31,7 @@
   #card p { font: 400 15px/1.75 "Noto Sans TC", sans-serif; margin: 0 0 14px; color: #4a3d33; }
   #card .tip a { color: var(--coral); font-weight: 700; text-decoration: none; border-bottom: 1.5px solid rgba(217,101,74,.35); }
   #card .tip a:hover { border-bottom-color: var(--coral); }
+  #card .tip:empty { display: none; }
   #card .tip { font: 500 12.5px/1.55 "Noto Sans TC", sans-serif; color: #7a6450; display: block; }
   #card .tip::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--coral); box-sizing: border-box;
                        background: radial-gradient(circle, var(--coral) 0 2.5px, transparent 3px); display: inline-block; vertical-align: -2px; margin-right: 8px; animation: ping 1.8s ease-in-out infinite; }
@@ -157,7 +158,7 @@
   <button id="talk">✉ 聯絡我</button>
   <nav id="dots" aria-label="章節">
     <button><span>簡介</span></button><button><span>全端</span></button><button><span>Tech Lead</span></button>
-    <button><span>→ 遊戲</span></button><button><span>Cocos</span></button><button><span>效能 · 3D</span></button><button><span>→ AI</span></button><button><span>AI</span></button><button><span>未來</span></button><button><span>聯絡</span></button>
+    <button><span>Cocos 遊戲</span></button><button><span>效能 · 3D</span></button><button><span>AI</span></button><button><span>未來</span></button><button><span>聯絡</span></button>
   </nav>
   <div id="hint">SCROLL<i></i></div>
 </div>

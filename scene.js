@@ -1,4 +1,4 @@
-// Derpy's portfolio: a pop-up-book paper office that grows with a career (10 scenes).
+// Derpy's portfolio: a pop-up-book paper office that grows with a career (8 scenes).
 // Built on the Papercraft skill (MIT, xikhar/papercraft): harness.js and lib/ are the skill's files, with small marked edits (portfolio edit: ...).
 //
 // PAPER SPEC
@@ -74,8 +74,12 @@ const woodPrint = (base) => (P) => {
 const pieces = [];
 const picks = [];
 const pickOf = (h) => { let r = null; h.group.traverse((o) => { if (!r && o.userData.pick) r = o.userData.pick; }); return r; };
+// pieces were authored for 10 chapters; the two bridge chapters (3: org change, 6: closure) were folded into their
+// neighbours, so authored chapter numbers map onto the 8 that remain (a range inside a removed chapter never shows)
+const FROM8 = [0, 1, 2, 3, 3, 4, 5, 5, 6, 7], TO8 = [0, 1, 2, 2, 3, 4, 4, 5, 6, 7];
 const put = (range, h, delay, info = null) => {
-  const [from, to] = Array.isArray(range) ? range : [range, 99];
+  let [from, to] = Array.isArray(range) ? range : [range, 99];
+  if (from <= 9) from = FROM8[from]; if (to <= 9) to = TO8[to];
   pieces.push({ h, delay, from, to, on: false });
   if (info) { info.h = h; h.group.traverse((o) => { if (o.isMesh) { o.userData.pick = info; picks.push(o); } }); }
   return h;
@@ -1262,27 +1266,23 @@ const POSES = [
   { t: [-1.3, 3.6, -0.8], yaw: 12, pitch: 40, dist: 25 },
   { t: [0.2, 3.8, -2.6], yaw: -9, pitch: 38, dist: 27 },
   { t: [-2.5, 2.4, -7.8], yaw: 0, pitch: 50, dist: 70 },
-  { t: [-2.5, 2.2, -9.5], yaw: 8, pitch: 46, dist: 58 },
   { t: [-1.5, 3.0, -8.0], yaw: -4, pitch: 42, dist: 52 },
   { t: [0.4, 3.4, -3.2], yaw: -6, pitch: 40, dist: 34 },
-  { t: [-1.3, 3.6, -0.8], yaw: 16, pitch: 42, dist: 27 },
   { t: [-3.2, 3.6, -3.6], yaw: -2, pitch: 40, dist: 39 },
   { t: [-0.6, 3.0, -4.2], yaw: 0, pitch: 40, dist: 46 },
   { t: [0.5, 3.0, 0.5], yaw: -8, pitch: 46, dist: 30 },
 ];
-const MOODOF = ['night', 'golden', 'day', 'dusk', 'day', 'dusk', 'night', 'golden', 'day', 'golden'];
-const SCREEN = ['night', 'odds', 'code', 'bye', 'cocos', 'perf', 'off', 'ai', 'next', 'next'];
+const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'day', 'golden'];
+const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'next', 'next'];
 const COPY = [
-  { idx: '00 · 徐子桓 Derpy', title: '全端工程師 · AI Engineering', stat: ['9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發、效能優化與 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '對遠端與兼職合作有意願。往下滑，依時間順序看每段工作。', tip: '點點桌上的東西看看；右上角可以直接聯絡我。' },
-  { idx: '01 · 2019–2023', title: '全端工程師：體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '點螢幕等一顆進球，或看右邊的後台。' },
-  { idx: '02 · 2019–2023', title: 'Tech Leader · 開發組長', stat: ['10–15 人', '技術開發團隊'], short: '負責技術決策、Vue 3 前端架構規劃、專案分工與新人培訓。', body: '用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '點左邊的投影幕換下一頁，或點同事看他們在 review 什麼。' },
-  { idx: '03 · 2023 → 2024', title: '轉往遊戲開發', stat: ['', ''], short: '從網頁平台轉向 Cocos Creator 遊戲開發。', body: '', tip: '下一段：Cocos 遊戲、遊戲平台與 Robot Server。' },
-  { idx: '04 · 2024–2026', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['70+ · 10', '款老虎機 · 捕魚機'], short: '負責 2D / 3D 遊戲開發與維運，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，讓魚機伺服器依遊戲狀態安排機器人參與。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '點拉霸機轉一把、在魚機上開砲；左後方的機櫃可以看實錄。' },
-  { idx: '05 · 2024–2026', title: '效能分析 · 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄分析 Long Task 與主執行緒阻塞，用 Safari Web Inspector 分析記憶體配置；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '每台裝置的數字都不同，與其看我寫的 fps，不如 <a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">clone slot-page-perf ↗</a> 在你的手機上跑一次。也可以點桌上的 iPhone 看側錄。' },
-  { idx: '06 · 2026', title: '轉往 AI Engineering', stat: ['', ''], short: '公司結束營運，下一段專注 AI 工程化。', body: '', tip: '桌上那箱是一路累積的效能與流程筆記。' },
-  { idx: '07 · 2026–', title: '技術諮詢 · AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '協助團隊做架構評估、問題診斷、流程優化，並導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：依規格組合 Context、Skills 與規則，由 Agent 產生遊戲實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。自建 MCP Server，對照實驗下任務時間與 token 約減少 20–30%。開發 slot-page-perf 做效能分析與診斷報告。', tip: '點螢幕、E2E 看板或 <a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> 看板，看實錄。個人專案：<a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest</a>、<a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking</a>' },
-  { idx: '08 · 接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '點每一張痛點，看它翻成什麼。' },
-  { idx: '09 · 聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
+  { idx: '徐子桓 Derpy', title: '全端工程師 · AI Engineering', stat: ['9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發、效能優化與 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '對遠端與兼職合作有意願。', tip: '' },
+  { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
+  { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10–15 人', '技術開發團隊'], short: '負責技術決策、Vue 3 前端架構規劃、專案分工與新人培訓。', body: '用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
+  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['70+ · 10', '款老虎機 · 捕魚機'], short: '負責 2D / 3D 遊戲開發與維運，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，讓魚機伺服器依遊戲狀態安排機器人參與。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
+  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄分析 Long Task 與主執行緒阻塞，用 Safari Web Inspector 分析記憶體配置；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
+  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：依規格組合 Context、Skills 與規則，由 Agent 產生遊戲實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。自建 MCP Server，對照實驗下任務時間與 token 約減少 20–30%。開發 slot-page-perf 做效能分析與診斷報告。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
+  { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
+  { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信或來電。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="tel:+886922859088">0922-859-088</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
 let cur = 0, glide = null, mx = 0, my = 0, pmx = 0, pmy = 0, time = 0;
 const pose = { t: new THREE.Vector3(...POSES[0].t), yaw: POSES[0].yaw, pitch: POSES[0].pitch, dist: POSES[0].dist };
@@ -1407,7 +1407,7 @@ function pickAt(cx, cy) {
   return hit ? hit.object.userData.pick : null;
 }
 let hoverInfo = null, hoverT = 0, down = null;
-const reelOf = (info) => info && (info.reel || (info.kind === 'monitor' && cur === 7 ? 'harness' : null));
+const reelOf = (info) => info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null));
 const reelTip = document.getElementById('reelTip'); let reelH = null;
 function showReelTip(info) {
   const k = reelOf(info);
@@ -1427,7 +1427,7 @@ addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 let cups = 1, lampOn = true;
-const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '一起走吧', '官網今晚上版', '再錄一次，這段掉幀', '收拾一下，重新開始', '一句話，生出一款 slot', '下一個痛點是哪個？', '來聊聊吧 👋'];
+const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '平台今晚上版', '再錄一次，這段掉幀', '一句話，生出一款 slot', '下一個痛點是哪個？', '來聊聊吧 👋'];
 addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) { down = null; return; }
   down = null;
@@ -1537,8 +1537,8 @@ function openReel(key) {
   openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${screen}</div>${r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : ''}`);
 }
 const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；偏好全遠端或兼職合作。</p>
-  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中 · 可遠端</dd></dl>
-  <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">看 slot-page-perf ↗</a></div>`;
+  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>電話</dt><dd><a href="tel:+886922859088">0922-859-088</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中 · 可遠端</dd></dl>
+  <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a></div>`;
 document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
 
 // warm up behind the loading screen: upload every print and compile every shader now, so no page turn stalls on a
