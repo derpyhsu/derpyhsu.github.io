@@ -207,7 +207,7 @@ const cham = { c: document.createElement('canvas'), col: new THREE.Color('#5aa36
 cham.c.width = 384; cham.c.height = 224;
 cham.tex = new THREE.CanvasTexture(cham.c); cham.tex.colorSpace = THREE.SRGBColorSpace;
 const CHAM_COL = ['#4f9a62', '#7cbf5a', '#3f9a8c', '#c9a23a', '#d0703f', '#4f86b8', '#8a6fb8', '#5aa36b'];
-const CHAM_SAYS = ['我是 Derpy 養的變色龍', '換章節，我也換個顏色', '（盯著你的游標）', '今天有蟋蟀嗎？'];
+const CHAM_SAYS = ['我是小島輝，Derpy 養的變色龍', '換章節，我也換個顏色', '（盯著你的游標）', '今天有蟋蟀嗎？'];
 const chamMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.12), new THREE.MeshStandardMaterial({ map: cham.tex, transparent: true, alphaTest: 0.4, roughness: 0.9 }));
 chamMesh.position.set(1.5, 4.34, 0.07); chamMesh.scale.setScalar(1.3);
 monitor.pivot.children[0].add(chamMesh);
