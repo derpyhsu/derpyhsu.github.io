@@ -302,6 +302,7 @@ const notePaint = (bg, fg, label, sub) => (P) => {
 };
 const vue2 = onDesk([1, 5], notePts, notePaint(C.mustard, C.navy, 'Vue 2', 'Options API'), -2.0, -2.5, 0.5, { kind: 'vue2' }, { yaw: 0.12 });
 const vue3 = onDesk([1, 5], notePts, notePaint(C.green, '#f4ecdc', 'Vue 3', 'Composition API'), -1.3, -1.7, 1.7, { kind: 'vue3' }, { yaw: -0.1 });
+const goNote = onDesk([1, 5], notePts, notePaint('#2f8fb0', '#f4ecdc', 'Go', 'RESTful API'), 3.65, -1.95, 1.8, { kind: 'go' }, { yaw: -0.15, scale: 0.8 });   // the back end, across the desk from the Vue cards
 
 const ballPts = draw((g) => { D.ell(g, 0, 0.66, 0.56, 0.56); D.rect(g, -0.3, 0, 0.6, 0.2, 0.05); }, 1.3, 1.3, 'ball');
 const ballPaint = (P) => {
@@ -956,19 +957,6 @@ const tripodPaint = (P) => {
 const tripod = onDesk([5, 5], tripodPts, tripodPaint, 1.85, -1.05, 0.6, { kind: 'iphone' }, { yaw: 0.25 });
 H.glowing(tripod.group);
 
-const figPts = draw((g) => { D.rect(g, -0.55, 0, 1.1, 0.22, 0.06); D.rect(g, -0.06, 0.2, 0.12, 0.4); D.poly(g, [[-0.75, 1.0], [-0.2, 1.45], [0.5, 1.3], [0.8, 0.95], [0.45, 0.62], [-0.25, 0.6]]); D.poly(g, [[-0.65, 1.0], [-1.05, 1.35], [-0.95, 0.95], [-1.05, 0.62]]); }, 2.0, 1.6, 'figure');
-const figPaint = (P) => {
-  P.fill(C.mustard);
-  P.parts((g, ink) => {
-    g.fillStyle = ink(C.slate); D.rect(g, -0.55, 0, 1.1, 0.22, 0.06); D.rect(g, -0.06, 0.2, 0.12, 0.4);
-    g.fillStyle = ink(C.coral); D.poly(g, [[-0.65, 1.0], [-1.05, 1.35], [-0.95, 0.95], [-1.05, 0.62]]);
-    g.fillStyle = ink(C.mustard); D.poly(g, [[-0.75, 1.0], [-0.2, 1.45], [0.5, 1.3], [0.8, 0.95], [0.45, 0.62], [-0.25, 0.6]]);
-  });
-  P.draw((g) => { g.strokeStyle = P2.rgba(C.mustardD, 0.9); g.lineWidth = 0.025; g.beginPath(); for (const [a, b] of [[[-0.2, 1.45], [0.1, 0.95]], [[0.5, 1.3], [0.1, 0.95]], [[0.8, 0.95], [0.1, 0.95]], [[0.45, 0.62], [0.1, 0.95]], [[-0.25, 0.6], [0.1, 0.95]], [[-0.75, 1.0], [0.1, 0.95]]]) { g.moveTo(...a); g.lineTo(...b); } g.stroke(); g.fillStyle = C.ink; g.beginPath(); g.arc(0.52, 1.05, 0.06, 0, 7); g.fill(); });
-  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
-};
-const figure = onDesk(5, figPts, figPaint, 3.45, -1.9, 0.85, { kind: 'figure', reel: 'model3d' }, { cross: true });
-
 // the pipeline whiteboard: one goblin thief, three times: AI model -> rigged -> animated
 const GOB = { skin: '#8cbf3f', skinD: '#6f9a2e', hat: '#2f3138', hatL: '#4a4d55', mask: '#1f2024', eye: '#f1e3b8', shirt: '#f2efe8', stripe: '#2f3138', pants: '#3a3d45', sack: '#93603a', sackD: '#6b4224', shoe: '#f2efe8', red: '#c8423a', clay: '#c4beb2', clayD: '#a19b8f', wire: '#4f73a0', wireF: '#d8e1ec', bone: '#e39a2e' };
 function goblin(g, ox, oy, s, mode, walk = false) {
@@ -1477,7 +1465,6 @@ H.onStep((t, dt) => {
   if (t - lastFishDraw > 1 / 24) { lastFishDraw = t; if (slot.group.visible) drawSlot(t); if (fish.group.visible) drawFish(t); }
   if (slot.group.visible) { stepSlot(dt); stepLever(t); }
   if (t - lastLive > 1 / 15) { lastLive = t; for (const l of lives) if (l.h.group.visible) { l.fn(l.L.g, l.L.c.width, l.L.c.height, t); l.L.tex.needsUpdate = true; } }
-  if (figure.group.visible) figure.pivot.children[0].rotation.y = t * 0.9;
   if (monitor.group.visible && t - cham.last > 1 / 15) {
     cham.last = t; cham.to.set(CHAM_COL[cur] || CHAM_COL[0]); cham.col.lerp(cham.to, 0.06);
     cham.look += (Math.sin(t * 0.37) * 1.4 + Math.sin(t * 0.91) * 0.9 + Math.PI - cham.look) * 0.08; drawCham(t);
@@ -1556,6 +1543,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'lamp') { lampOn = !lampOn; for (const L of H.lampLights) L.userData.k = lampOn ? 1 : 0; if (!glide) H.mixMood(MOODOF[cur]); lamp.pivot.children[0].userData.setGlow?.(lampOn ? (cur === 0 ? 1.4 : 0.35) : 0); }
   else if (info.kind === 'vue2' && cur >= 1) say(info.h, 'Options API，陪了我好幾年', 2.0);
   else if (info.kind === 'vue3' && cur >= 1) say(info.h, '<script setup> 真香', 2.0);
+  else if (info.kind === 'go' && cur >= 1) say(info.h, '後端 API 也自己寫', 2.0);
   else if (info.kind === 'flag') say(info.h, 'Tech Lead · 10+ 人', 3.0);
   else if (info.kind === 'rack') say(info.h, 'Go RESTful API 與服務', 6.6);
   else if (info.kind === 'board') say(info.h, 'Sprint 24：還剩 3 張卡', 5.6);
@@ -1572,7 +1560,6 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'clips') say(info.h, '寫了好幾期的分享剪報', 4.8);
   else if (info.kind === 'ga') say(info.h, '大家都卡在下單那一步', 1.4);
   else if (info.kind === 'iphone') say(info.h, 'Safari 側錄：看記憶體在哪個階段飆高', 2.4);
-  else if (info.kind === 'figure') say(info.h, 'Tripo 生成 → Blender 修', 1.8);
   else if (info.kind === 'pipe') say(info.h, '美術還沒排到？先自己做', 7.2);
   else if (info.kind === 'e2e') say(info.h, '有一張符號錯位，退回去', 4.8);
   else if (info.kind === 'ux') say(info.h, '按鈕再大一點，手指才點得到', 1.4);
