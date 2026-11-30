@@ -1591,14 +1591,15 @@ function say(h, text, y = 5) {
   const el = document.createElement('div'); el.className = 'bubble'; el.textContent = text; layer.appendChild(el);
   bubbles.push({ h, el, y, until: time + 2.8 });
 }
-const _bp = new THREE.Vector3();
+const _bp = new THREE.Vector3(), _tipBox = new THREE.Box3();
 function placeBubbles() {
   const r = H.renderer.domElement.getBoundingClientRect();
   if (reelH) {
     if (!reelH.group.visible || reelH.p < 0.7) { reelTip.classList.remove('on'); reelH = null; }
-    else { const c = reelH.pivot.children[0], bb = c.geometry?.boundingBox; _bp.set(0, 0, 0); c.localToWorld(_bp); _bp.project(H.camera);
+    else {   // above the card's top edge, so a tall board is not covered
+      _tipBox.setFromObject(reelH.pivot.children[0]); _tipBox.getCenter(_bp); _bp.y = _tipBox.max.y; _bp.project(H.camera);
       const x = r.left + (_bp.x * 0.5 + 0.5) * r.width, y = r.top + (-_bp.y * 0.5 + 0.5) * r.height;
-      reelTip.style.transform = `translate(${Math.min(innerWidth - 250, Math.max(10, x - 115))}px, ${Math.max(10, y - 170)}px)`; }
+      reelTip.style.transform = `translate(${Math.min(innerWidth - 250, Math.max(10, x - 115))}px, ${Math.max(10, y - reelTip.offsetHeight - 14)}px)`; }
   }
   for (let i = bubbles.length - 1; i >= 0; i--) {
     const b = bubbles[i];
