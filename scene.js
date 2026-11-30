@@ -1538,7 +1538,7 @@ function openReel(key) {
 }
 const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；偏好全遠端或兼職合作。</p>
   <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中 · 可遠端</dd></dl>
-  <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent('從紙上辦公室來的')}">寫信給我</a><a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">看 slot-page-perf ↗</a></div>`;
+  <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">看 slot-page-perf ↗</a></div>`;
 document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
 
 H.start();
