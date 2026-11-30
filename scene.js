@@ -414,7 +414,7 @@ for (const [row, z] of [[0, -10.5], [1, -17]]) for (const x of [-16, -8, 0, 8, 1
   const d0 = 0.25 + dist * 0.12 + row * 0.15;
   put([2, 2], H.popup(tdPts, null, { x, z, yaw, materials: tdMat }), d0, { kind: 'desk' });
   const i = ti++, stays = STAY.includes(i);
-  put(stays ? [2, 4] : [2, 2], H.popup(personPts, null, { x: x + 0.15, z: z - 0.9, yaw, materials: people[i % 4] }), d0 + 0.2, { kind: 'person', say: REVIEWS[i], i });
+  put([2, 2], H.popup(personPts, null, { x: x + 0.15, z: z - 0.9, yaw, materials: people[i % 4] }), d0 + 0.2, { kind: 'person', say: REVIEWS[i], i });
   if (stays) { team.push({ x, z, yaw, i }); }
 }
 
@@ -482,7 +482,7 @@ const boxPaint = (label) => (P) => {
   P.innerShade('#5a3a20', { alpha: 0.35, blurPx: 6 });
 };
 const boxMat = H.printed(boxPts, boxPaint('私人物品'));
-const leavers = pieces.filter((q) => q.from === 2 && q.to === 2 && pickOf(q.h)?.kind === 'person');
+const leavers = pieces.filter((q) => q.from === 2 && q.to === 2 && pickOf(q.h)?.kind === 'person' && !STAY.includes(pickOf(q.h).i));
 leavers.forEach((q, i) => { q.down = 0.15 + i * 0.12; });   // the five who are let go fold one by one
 team.forEach(({ x, z, yaw }, k) => put([3, 3], H.popup(boxPts, null, { x: x + 1.5, z: z - 0.4, yaw, materials: boxMat }), 0.9 + k * 0.12, { kind: 'box' }));
 
@@ -490,6 +490,31 @@ team.forEach(({ x, z, yaw }, k) => put([3, 3], H.popup(boxPts, null, { x: x + 1.
 // CHAPTER 4: the startup: Cocos slots and a fishing table
 // ================================================================================================================
 team.forEach(({ x, z, yaw }, k) => put([4, 4], H.popup(tdPts, null, { x, z, yaw, materials: tdMat }), 0.2 + k * 0.08, { kind: 'desk' }));
+// colleagues, not reports: from behind like me, at their own desks
+const backOf = (bun) => draw((g) => { D.rect(g, -0.16, 0, 0.32, 1.9); D.rect(g, -1.35, 1.6, 2.7, 2.35, 0.62); D.ell(g, 0, 3.92, 0.95, 0.42); D.rect(g, -0.3, 3.8, 0.6, 0.5); D.ell(g, 0, 4.62, 0.7, 0.76); D.ell(g, -0.68, 4.5, 0.14, 0.22); D.ell(g, 0.68, 4.5, 0.14, 0.22); if (bun) D.ell(g, 0, 5.3, 0.38, 0.3); }, 3.0, 5.8, 'back');
+const backPts = backOf(false), bunPts = backOf(true);
+const backPaint = (shirt, hairC, style) => (P) => {
+  P.fill(shirt);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.16, 0, 0.32, 1.9);
+    g.fillStyle = ink(shirt); D.rect(g, -1.35, 1.6, 2.7, 2.35, 0.62);
+    g.fillStyle = ink(P2.shade(shirt, -0.15)); D.ell(g, 0, 3.92, 0.95, 0.42);
+    g.fillStyle = ink(C.skinD); D.rect(g, -0.3, 3.8, 0.6, 0.5);
+    g.fillStyle = ink(C.skin); D.ell(g, -0.68, 4.5, 0.14, 0.22); D.ell(g, 0.68, 4.5, 0.14, 0.22);
+    g.fillStyle = ink(hairC); D.ell(g, 0, 4.66, 0.7, 0.74);
+    if (style === 'long') D.rect(g, -0.72, 3.75, 1.44, 1.0, 0.3);
+    if (style === 'bun') D.ell(g, 0, 5.3, 0.36, 0.3);
+  });
+  P.innerShade(C.ink, { alpha: 0.35, blurPx: 9 });
+};
+const backs = [H.printed(backPts, backPaint(C.blue, C.hair, 'short')), H.printed(bunPts, backPaint(C.green, C.hairB, 'bun')), H.printed(backPts, backPaint(C.coral, C.hair, 'long')), H.printed(backPts, backPaint(C.slateL, C.hairB, 'short')), H.printed(backPts, backPaint(C.sage, C.hair, 'short'))];
+const chairMat = H.printed(chairPts, chairPaint);
+const MATES_SAY = ['Spine 動畫我接了', '魚機的同步再測一輪', '後台報表好了', '這版 particle 有點吃效能', '明天出測試包'];
+team.forEach(({ x, z, yaw }, k) => {
+  const d = 0.35 + k * 0.08, cx = x - 1.0;   // seated off-centre, so the monitor shows beside them, as mine does
+  put([4, 4], H.popup(k === 1 ? bunPts : backPts, null, { x: cx, z: z + 1.2, yaw, scale: 0.8, materials: backs[k] }), d + 0.15, { kind: 'mate', say: MATES_SAY[k] });
+  put([4, 4], H.popup(chairPts, null, { x: cx, z: z + 1.9, yaw, scale: 0.8, materials: chairMat }), d, { kind: 'chair' });
+});
 
 const SLOT = { sx: -1.45, sy: 1.3, sw: 2.9, sh: 4.35 };
 // the pull handle is its own part (leverPivot below), so it can swing down on each spin
@@ -1410,7 +1435,7 @@ const COPY = [
   { idx: '徐子桓 Derpy', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '後端以 Go 的 RESTful API 與服務開發為主。目前尋找全職機會。', tip: '' },
   { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
   { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊（成員隨專案進出），角色接近架構師：負責技術決策與新專案的架構設計。', body: '團隊有技術方向要決定時由我拍板；協助需求規劃與拆解，帶新人訓練，並和團隊一起訂定開發規範。另外用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
-  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['70+ · 10', '款老虎機 · 捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
+  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['80+', '款老虎機與捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
   { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
   { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
@@ -1575,6 +1600,7 @@ addEventListener('pointerup', (e) => {
   if (info.kind === 'monitor') {
     if (cur === 1 && screenMode !== 'goal') { screenMode = 'goal'; goalT = time; const p = new THREE.Vector3(); scrMesh.getWorldPosition(p); burst(p); }
   } else if (info.kind === 'person') say(info.h, info.say, 5.6);
+  else if (info.kind === 'mate') say(info.h, info.say, 4.8);
   else if (info.kind === 'me') say(info.h, ME_SAYS[cur], 5.8);
   else if (info.kind === 'chameleon') { cham.tongue = time; say(info.h, CHAM_SAYS[cham.msg++ % CHAM_SAYS.length], 4.6); }
   else if (info.kind === 'mug') say(info.h, `第 ${++cups} 杯咖啡 ☕`, 1.4);
