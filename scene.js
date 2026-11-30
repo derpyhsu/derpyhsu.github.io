@@ -1005,10 +1005,11 @@ function goblin(g, ox, oy, s, mode, walk = false) {
   }
   g.restore();
 }
-const pipePts = draw((g) => { D.rect(g, -4.5, 1.6, 9.0, 4.4, 0.08); D.rect(g, -3.9, 0, 0.18, 1.8); D.rect(g, 3.72, 0, 0.18, 1.8); D.rect(g, -4.3, 0, 1.0, 0.12); D.rect(g, 3.3, 0, 1.0, 0.12); }, 9.2, 6.2, 'pipeBoard');
+const pipePts = draw((g) => { D.rect(g, -4.5, 1.6, 9.0, 5.0, 0.08); D.rect(g, -3.9, 0, 0.18, 1.8); D.rect(g, 3.72, 0, 0.18, 1.8); D.rect(g, -4.3, 0, 1.0, 0.12); D.rect(g, 3.3, 0, 1.0, 0.12); }, 9.2, 6.8, 'pipeBoard');
 const pipePaint = (P) => {
   P.fill(C.board);
-  P.parts((g, ink) => { g.fillStyle = ink(C.slateL); D.rect(g, -3.9, 0, 0.18, 1.8); D.rect(g, 3.72, 0, 0.18, 1.8); D.rect(g, -4.3, 0, 1.0, 0.12); D.rect(g, 3.3, 0, 1.0, 0.12); D.rect(g, -4.5, 1.6, 9.0, 4.4, 0.08); g.fillStyle = ink(C.board); D.rect(g, -4.32, 1.78, 8.64, 4.04, 0.04); });
+  P.parts((g, ink) => { g.fillStyle = ink(C.slateL); D.rect(g, -3.9, 0, 0.18, 1.8); D.rect(g, 3.72, 0, 0.18, 1.8); D.rect(g, -4.3, 0, 1.0, 0.12); D.rect(g, 3.3, 0, 1.0, 0.12); D.rect(g, -4.5, 1.6, 9.0, 5.0, 0.08); g.fillStyle = ink(C.board); D.rect(g, -4.32, 1.78, 8.64, 4.64, 0.04); });
+  txt(P, 'AI 3D model workflow', 0, 6.02, 0.4, C.ink, { font: MONO, weight: 700 });
   P.draw((g) => {
     for (const x of [-2.9, 0, 2.9]) { g.fillStyle = P2.rgba(C.ink, 0.12); D.ell(g, x, 2.72, 0.75, 0.1); }
     g.strokeStyle = P2.rgba('#cf4840', 0.7); g.lineWidth = 0.03; g.beginPath(); g.moveTo(-1.0, 2.72); g.lineTo(1.0, 2.72); g.stroke();   // Blender's floor axes
@@ -1572,7 +1573,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'ga') say(info.h, '大家都卡在下單那一步', 1.4);
   else if (info.kind === 'iphone') say(info.h, 'Safari 側錄：看記憶體在哪個階段飆高', 2.4);
   else if (info.kind === 'figure') say(info.h, 'Tripo 生成 → Blender 修', 1.8);
-  else if (info.kind === 'pipe') say(info.h, '美術還沒排到？先自己做', 6.6);
+  else if (info.kind === 'pipe') say(info.h, '美術還沒排到？先自己做', 7.2);
   else if (info.kind === 'e2e') say(info.h, '有一張符號錯位，退回去', 4.8);
   else if (info.kind === 'ux') say(info.h, '按鈕再大一點，手指才點得到', 1.4);
   else if (info.kind === 'books') say(info.h, '最近在讀 UX 那本', 1.4);
