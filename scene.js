@@ -969,20 +969,61 @@ const figPaint = (P) => {
 };
 const figure = onDesk(5, figPts, figPaint, 3.45, -1.9, 0.85, { kind: 'figure', reel: 'model3d' }, { cross: true });
 
+// the pipeline whiteboard: one goblin thief, three times: AI model -> rigged -> animated
+const GOB = { skin: '#8cbf3f', skinD: '#6f9a2e', hat: '#2f3138', hatL: '#4a4d55', mask: '#1f2024', eye: '#f1e3b8', shirt: '#f2efe8', stripe: '#2f3138', pants: '#3a3d45', sack: '#93603a', sackD: '#6b4224', shoe: '#f2efe8', red: '#c8423a', clay: '#c4beb2', clayD: '#a19b8f', wire: '#4f73a0', wireF: '#d8e1ec', bone: '#e39a2e' };
+function goblin(g, ox, oy, s, mode, walk = false) {
+  const col = (c) => (mode === 'clay' ? ([GOB.hat, GOB.hatL, GOB.mask, GOB.pants, GOB.stripe].includes(c) ? GOB.clayD : GOB.clay) : mode === 'wire' ? GOB.wireF : c);
+  const ink = mode === 'wire' ? GOB.wire : mode === 'clay' ? '#8a8478' : C.ink;
+  g.save(); g.translate(ox, oy); g.scale(s, s);
+  const part = (path, c) => { g.beginPath(); path(); g.fillStyle = col(c); g.fill(); if (ink) { g.strokeStyle = ink; g.lineWidth = mode === 'wire' ? 0.035 : 0.03; g.lineJoin = 'round'; g.stroke(); } };
+  const limb = (x0, y0, x1, y1, w, c) => part(() => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * w / 2, ny = dx / L * w / 2; g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); }, c);
+  const J = walk ? { fK: [0.3, 0.38], fA: [0.42, 0.1], bK: [-0.12, 0.36], bA: [-0.36, 0.14], el: [0.42, 1.0], hd: [0.62, 1.2] }
+                 : { fK: [0.14, 0.38], fA: [0.16, 0.1], bK: [-0.12, 0.38], bA: [-0.14, 0.1], el: [0.36, 0.95], hd: [0.5, 0.72] };
+  const shoe = ([x, y]) => { part(() => g.ellipse(x + 0.07, y - 0.02, 0.17, 0.08, 0, 0, 7), GOB.shoe); if (mode === 'color') { g.fillStyle = GOB.red; D.ell(g, x - 0.04, y - 0.02, 0.06, 0.06); } };
+  limb(-0.1, 0.66, ...J.bK, 0.17, GOB.pants); limb(...J.bK, ...J.bA, 0.16, GOB.pants); shoe(J.bA);
+  part(() => g.ellipse(-0.42, 1.0, 0.3, 0.36, 0.2, 0, 7), GOB.sack);
+  part(() => { g.moveTo(-0.38, 1.33); g.lineTo(-0.52, 1.5); g.lineTo(-0.28, 1.47); g.closePath(); }, GOB.sackD);
+  part(() => g.roundRect(-0.25, 0.58, 0.5, 0.7, 0.14), GOB.shirt);
+  if (mode === 'color') { g.fillStyle = GOB.stripe; for (const y of [0.7, 0.88, 1.06]) g.fillRect(-0.24, y, 0.48, 0.08); }
+  limb(0.1, 0.66, ...J.fK, 0.17, GOB.pants); limb(...J.fK, ...J.fA, 0.16, GOB.pants); shoe(J.fA);
+  part(() => { g.moveTo(-0.38, 1.78); g.lineTo(-0.84, 2.02); g.lineTo(-0.46, 1.56); g.closePath(); }, GOB.skin);
+  part(() => g.ellipse(0.05, 1.74, 0.5, 0.44, 0, 0, 7), GOB.skin);
+  part(() => { g.moveTo(-0.46, 1.86); g.bezierCurveTo(-0.5, 2.5, 0.58, 2.5, 0.54, 1.86); g.closePath(); }, GOB.hat);
+  part(() => g.roundRect(-0.52, 1.8, 1.1, 0.2, 0.08), GOB.hatL);
+  part(() => g.roundRect(-0.04, 1.55, 0.6, 0.2, 0.1), GOB.mask);
+  if (mode !== 'wire') { g.fillStyle = mode === 'clay' ? '#e2ddd3' : GOB.eye; D.ell(g, 0.14, 1.65, 0.07, 0.05); D.ell(g, 0.38, 1.65, 0.07, 0.05); }
+  limb(0.14, 1.15, ...J.el, 0.13, GOB.skin); limb(...J.el, ...J.hd, 0.12, GOB.skin); part(() => g.arc(...J.hd, 0.08, 0, 7), GOB.skinD);
+  if (mode === 'wire') {   // a few mesh lines over the head and the body
+    g.strokeStyle = P2.rgba(GOB.wire, 0.55); g.lineWidth = 0.02;
+    g.save(); g.beginPath(); g.ellipse(0.05, 1.74, 0.5, 0.44, 0, 0, 7); g.roundRect(-0.25, 0.58, 0.5, 0.7, 0.14); g.ellipse(-0.42, 1.0, 0.3, 0.36, 0.2, 0, 7); g.clip();
+    g.beginPath(); for (let k = -6; k <= 6; k++) { g.moveTo(k * 0.16 - 1, 0.4); g.lineTo(k * 0.16 + 1, 2.4); g.moveTo(k * 0.16 + 1, 0.4); g.lineTo(k * 0.16 - 1, 2.4); } g.stroke(); g.restore();
+  }
+  if (mode === 'clay') {   // the rig on top: spine, neck, an arm, two legs
+    const bones = [[[0, 0.66], [0, 1.2]], [[0, 1.2], [0.05, 1.95]], [[0.14, 1.15], J.el], [J.el, J.hd], [[0.1, 0.66], J.fK], [J.fK, J.fA], [[-0.1, 0.66], J.bK], [J.bK, J.bA]];
+    g.strokeStyle = GOB.bone; g.lineWidth = 0.06; g.lineCap = 'round'; g.beginPath(); for (const [a, b] of bones) { g.moveTo(...a); g.lineTo(...b); } g.stroke();
+    for (const [a, b] of bones) for (const p of [a, b]) { g.fillStyle = '#fff'; D.ell(g, p[0], p[1], 0.05, 0.05); g.lineWidth = 0.025; g.beginPath(); g.arc(p[0], p[1], 0.05, 0, 7); g.stroke(); }
+  }
+  g.restore();
+}
+const pipePts = draw((g) => { D.rect(g, -4.5, 1.6, 9.0, 4.4, 0.08); D.rect(g, -3.9, 0, 0.18, 1.8); D.rect(g, 3.72, 0, 0.18, 1.8); D.rect(g, -4.3, 0, 1.0, 0.12); D.rect(g, 3.3, 0, 1.0, 0.12); }, 9.2, 6.2, 'pipeBoard');
 const pipePaint = (P) => {
-  P.fill('#eef0e6');
-  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -1.6, 0, -1.2, 1.5, 0.16); seg(g, 1.6, 0, 1.2, 1.5, 0.16); D.rect(g, -2.5, 1.15, 5.0, 0.22, 0.05); g.fillStyle = ink('#eef0e6'); D.rect(g, -2.4, 1.3, 4.8, 3.9, 0.08); });
-  txt(P, '魚機角色 · 自己做', -2.1, 4.75, 0.28, C.ink, { font: SANS, weight: 900, align: 'left' });
-  txt(P, '不用等美術排期，也能先做出能玩的版本', -2.1, 4.38, 0.15, '#5c4a3c', { font: SANS, weight: 500, align: 'left' });
-  [[-1.55, 'Tripo AI', '生成模型', C.blue], [0, 'Blender', '修模 · 綁骨', C.coral], [1.55, 'Cocos', '放進魚機', C.green]].forEach(([x, a, b, c], i) => {
-    P.parts((g, ink) => { g.fillStyle = ink(c); D.rect(g, x - 0.62, 2.25, 1.24, 1.55, 0.12); }, { depth: 0.6 });
-    txt(P, a, x, 3.35, 0.17, C.cream, { font: MONO, weight: 700 }); txt(P, b, x, 2.75, 0.14, C.cream, { font: SANS, weight: 700 });
-    if (i < 2) txt(P, '→', x + 0.78, 3.0, 0.22, C.ink, { font: MONO, weight: 700 });
+  P.fill(C.board);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slateL); D.rect(g, -3.9, 0, 0.18, 1.8); D.rect(g, 3.72, 0, 0.18, 1.8); D.rect(g, -4.3, 0, 1.0, 0.12); D.rect(g, 3.3, 0, 1.0, 0.12); D.rect(g, -4.5, 1.6, 9.0, 4.4, 0.08); g.fillStyle = ink(C.board); D.rect(g, -4.32, 1.78, 8.64, 4.04, 0.04); });
+  P.draw((g) => {
+    for (const x of [-2.9, 0, 2.9]) { g.fillStyle = P2.rgba(C.ink, 0.12); D.ell(g, x, 2.72, 0.75, 0.1); }
+    g.strokeStyle = P2.rgba('#cf4840', 0.7); g.lineWidth = 0.03; g.beginPath(); g.moveTo(-1.0, 2.72); g.lineTo(1.0, 2.72); g.stroke();   // Blender's floor axes
+    g.strokeStyle = P2.rgba('#50a046', 0.7); g.beginPath(); g.moveTo(-0.3, 2.45); g.lineTo(0.3, 3.0); g.stroke();
+    goblin(g, -2.95, 2.75, 1.15, 'wire'); goblin(g, -0.05, 2.75, 1.15, 'clay'); goblin(g, 2.8, 2.75, 1.15, 'color', true);
+    g.strokeStyle = C.ink; g.lineWidth = 0.07; g.lineCap = 'round'; g.lineJoin = 'round';   // marker arrows
+    for (const x of [-1.62, 1.28]) { g.beginPath(); g.moveTo(x, 4.0); g.lineTo(x + 0.42, 4.0); g.moveTo(x + 0.26, 4.16); g.lineTo(x + 0.42, 4.0); g.lineTo(x + 0.26, 3.84); g.stroke(); }
+    // a strip of keyframes under the walker, the playhead on one of them
+    g.strokeStyle = P2.rgba(C.ink, 0.45); g.lineWidth = 0.03; g.beginPath(); g.moveTo(1.9, 2.2); g.lineTo(3.9, 2.2); g.stroke();
+    [1.95, 2.45, 2.95, 3.45, 3.85].forEach((x, i) => { g.save(); g.translate(x, 2.2); g.rotate(Math.PI / 4); g.fillStyle = i === 2 ? C.mustard : '#f4efe2'; g.fillRect(-0.07, -0.07, 0.14, 0.14); g.strokeStyle = C.ink; g.lineWidth = 0.025; g.strokeRect(-0.07, -0.07, 0.14, 0.14); g.restore(); });
+    g.strokeStyle = C.coral; g.lineWidth = 0.04; g.beginPath(); g.moveTo(2.95, 1.98); g.lineTo(2.95, 2.42); g.stroke();
   });
-  txt(P, '低模 · 貼圖 · 動作', -2.1, 1.75, 0.15, '#5c4a3c', { font: SANS, weight: 700, align: 'left' });
-  P.innerShade(C.ink, { alpha: 0.28, blurPx: 8 });
+  P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
 };
-put([5, 5], H.popup(easelPts, pipePaint, { x: -4.2, z: -7.8, yaw: 0.15, scale: 0.85 }), 0.7, { kind: 'pipe', reel: 'model3d' });
+put([5, 5], H.popup(pipePts, pipePaint, { x: -4.8, z: -8.6, yaw: 0.15 }), 0.7, { kind: 'pipe', reel: 'model3d' });
 
 // ---- ch7: E2E where an agent looks at every screenshot, and a UX sketch on the desk -----------------------------
 const e2eBoard = put([7, 7], H.popup(standPts(4.6, 3.0), standPaint('E2E · 依規格自動生成案例'), { x: 1.6, z: -9.6, yaw: -0.05, scale: 1.05 }), 0.55, { kind: 'e2e' });
@@ -1531,7 +1572,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'ga') say(info.h, '大家都卡在下單那一步', 1.4);
   else if (info.kind === 'iphone') say(info.h, 'Safari 側錄：看記憶體在哪個階段飆高', 2.4);
   else if (info.kind === 'figure') say(info.h, 'Tripo 生成 → Blender 修', 1.8);
-  else if (info.kind === 'pipe') say(info.h, '美術還沒排到？先自己做', 5.2);
+  else if (info.kind === 'pipe') say(info.h, '美術還沒排到？先自己做', 6.6);
   else if (info.kind === 'e2e') say(info.h, '有一張符號錯位，退回去', 4.8);
   else if (info.kind === 'ux') say(info.h, '按鈕再大一點，手指才點得到', 1.4);
   else if (info.kind === 'books') say(info.h, '最近在讀 UX 那本', 1.4);
