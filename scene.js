@@ -1822,6 +1822,33 @@ const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · C
   <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a></div>`;
 document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
 
+// a warm glint on the top-right corner of every piece that opens something (a recording or a link), so they read as
+// clickable at a glance; it breathes, stays on, and is skipped while its chapter is hidden
+const BEACON_TEX = (() => {   // a warm glint: a soft yellow glow with a four-point sparkle
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,252,236,1)'); r.addColorStop(0.12, 'rgba(255,226,120,0.95)'); r.addColorStop(0.36, 'rgba(244,184,64,0.38)'); r.addColorStop(1, 'rgba(244,184,64,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  g.globalCompositeOperation = 'lighter';
+  for (const [w, len, a] of [[3.2, 58, 0.9], [2.0, 34, 0.55]]) for (let k = 0; k < (a > 0.6 ? 2 : 4); k++) {   // two long rays, then four short ones
+    g.save(); g.translate(64, 64); g.rotate(k * Math.PI / (a > 0.6 ? 2 : 4) + (a > 0.6 ? 0 : Math.PI / 4));
+    const l = g.createLinearGradient(-len, 0, len, 0); l.addColorStop(0, 'rgba(255,214,110,0)'); l.addColorStop(0.5, `rgba(255,246,214,${a})`); l.addColorStop(1, 'rgba(255,214,110,0)');
+    g.fillStyle = l; g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -w, len, 0); g.quadraticCurveTo(0, w, -len, 0); g.fill(); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const beacons = [];
+for (const info of new Set(picks.map((o) => o.userData.pick))) {
+  if (!(reelOf(info) || info.kind === 'link')) continue;
+  const card = info.h.pivot.children[0]; card.updateMatrixWorld(true);
+  const inv = card.matrixWorld.clone().invert(), box = new THREE.Box3(), m4 = new THREE.Matrix4();
+  card.traverse((m) => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld))); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: BEACON_TEX, transparent: true, depthWrite: false, toneMapped: false }));
+  s.userData.k = 0.9 / card.scale.x; s.scale.setScalar(s.userData.k);   // ~0.9 world units across, glow included
+  s.position.set(box.max.x - 0.62 / card.scale.x, box.max.y - 0.62 / card.scale.x, box.max.z + 0.35 / card.scale.x);   // in front of the print so the card never clips it, and inside its edge: over the far background the lens would blur the glow away
+  card.add(s); beacons.push([info.h, s, beacons.length * 1.7]);
+}
+H.onStep((t) => { for (const [h, s, o] of beacons) { if (!h.group.visible) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + o), 2); s.scale.setScalar(s.userData.k * (0.75 + 0.4 * k)); s.material.opacity = 0.55 + 0.45 * k; s.material.rotation = 0.25 * Math.sin(t * 0.7 + o); } });   // twinkles: mostly soft, a brief bright flash
+
 // warm up behind the loading screen: upload every print and compile every shader now, so no page turn stalls on a
 // first-time texture upload or shader compile later
 async function prewarm() {
