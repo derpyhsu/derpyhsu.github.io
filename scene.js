@@ -734,7 +734,7 @@ const coachPoster = posterPaint('#f4e3da', (P) => {
   txt(P, 'Go + Expo', 0.6, 3.6, 0.22, C.ink, { font: MONO, weight: 700 });
   txt(P, 'Android 先', 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
 }, 'coach-booking', '教練約課 App · 個人專案', '製作中');
-const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu' };
+const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu', lighthouse: 'https://claude.ai/artifact/AMC1QzT9kZ6sS6dk3ojkBJ' };
 put([7, 7], H.popup(easelPts, stockPoster, { x: 7.6, z: -3.8, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗' });
 put([7, 7], H.popup(easelPts, coachPoster, { x: 9.6, z: -8.0, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach' });   // opens its reel; GitHub is linked inside
 
@@ -983,7 +983,7 @@ const projPaint = (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.slate); seg(g, 0, 1.9, -1.0, 0, 0.12); seg(g, 0, 1.9, 1.0, 0, 0.12); D.rect(g, -0.08, 1.7, 0.16, 3.2); D.rect(g, -2.75, 4.85, 5.5, 0.22, 0.08); g.fillStyle = ink('#f7f3ea'); D.rect(g, -2.55, 1.85, 5.1, 3.05); });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 6 });
 };
-const proj = put([2, 2], H.popup(projPts, projPaint, { x: -13.5, z: -2.6, yaw: 0.42, scale: 1.1 }), 0.65, { kind: 'slides' });
+const proj = put([2, 2], H.popup(projPts, projPaint, { x: -13.5, z: -2.6, yaw: 0.42, scale: 1.1 }), 0.65, { kind: 'link', url: LINKS.lighthouse, say: '分享簡報：Lighthouse 體驗指標 ↗' });
 const SLIDES = [
   ['跨部門分享 · 第 5 場', '網頁為什麼會「卡」？', ['給客服、營運、設計的白話版'], 'title'],
   ['Lighthouse 是什麼', '幫網頁做健康檢查', ['效能', '無障礙', '最佳做法', 'SEO'], 'rings'],
