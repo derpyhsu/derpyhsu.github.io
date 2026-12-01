@@ -1,0 +1,54 @@
+# Derpy's portfolio — 交接說明（給接手的 Claude）
+
+這份是 Derpy 的個人作品網站：three.js + Papercraft 紙模型立體書，往下捲一次翻一章。
+網址 https://derpyhsu.github.io ，純靜態，push 到 main 就由 GitHub Pages 上線。
+
+## 以這個 repo 為準
+- **唯一的正式版本是這個 repo 的 main。** 舊帳號那邊另有一份 Claude artifact 鏡像和專案資料夾副本，都已經落後，不要再以它們為準。
+- 本機預覽：`python3 -m http.server 8000`。測試時用 `?fps` 看幀率與解析度，`?debug` 會把 `H` 與 `pieces` 掛在 `window.__portfolio`。
+
+## 結構
+- `scene.js`：全部場景、互動、文案。重要常數：
+  - `COPY`：8 章字卡（idx / title / stat / short / body / tip）。
+  - `POSES`、`MOODOF`、`SCREEN`、`ME_SAYS`：每章鏡頭、光線、螢幕內容、桌上人物台詞，都是 8 筆，順序一致。
+  - `put(range, hinge, delay, info)`：把物件註冊到章節範圍。物件的範圍是用舊的 10 章編號寫的，`put` 內的 `FROM8` / `TO8` 會轉成 8 章，新物件照同樣慣例或直接寫好範圍即可。
+  - `REELS`：點開的影片 / GIF 彈窗，素材放 `reels/`。沒有素材也沒有連結的 reel，`reelOf` 會讓它點不開（刻意的，避免半成品）。
+  - `CONTACT`：聯絡彈窗。
+  - 螢幕右上角的紙變色龍是 Derpy 真的養的「小島輝」，每章換色，是彩蛋，**不要在文案裡另外介紹牠**。
+- `index.html`：字卡、右側目錄、聯絡按鈕、彈窗、loading（DERPY 字卡）。
+- `harness.js`、`lib/`：Papercraft 工具組，有少量標註過的修改（`H.setPixelCap`、PCSS 取樣數、MSAA samples）。
+
+## 章節（8 章）
+簡介 → 第一份工作 全端 → 第一份工作 Tech Lead → 第二份工作 Cocos 遊戲 → 第二份工作 效能 · 3D → 第三份工作 AI → 接下來 → 聯絡。
+idx 格式固定為「年份 · 第 N 份工作 · 職位」。公司之間**不要**加轉折章節。
+
+## 文案原則（Derpy 明確要求過的）
+- 依履歷與 Derpy 補充的實際工作寫，**不要戲劇化**、不要編情節；標題就是那段時期的主要職責。
+- **網站上不寫公司名稱**；錄影 / 截圖只能用假資料，不放公司正式產出。
+- **不放會因裝置而失準的數字**（例如 fps、ms）。要證明效能，引導讀者 clone GitHub 專案自己測。例外：slot-page-perf 看板上的示意分數是 Derpy 要的（紅 54 / 綠 90 / 黃 71 這種好壞對比）。
+- 第三份工作**不要寫成「轉職 AI」**：他是進公司後才開始把 AI 導入開發流程。
+- 已拿掉的、不要加回：MCP「任務時間與 token 減少 20–30%」、Go「p99」、「一句話生出 slot」、遠端 / 兼職字樣、iPhone 側錄 / 機器人巡房 / E2E 的錄影彈窗、「先封盤」「每 30 秒巡一次房」等小話、卡片下方的操作提示。
+- 不需要強調「愛玩遊戲」，也不加獨立的興趣頁。
+
+## Derpy 補充的事實（比履歷準）
+- 年資 8–9 年，在找**全職**。首頁標題「Cocos 遊戲前端 · 全端工程師」。
+- Tech Lead：約 10+ 人（人員流動），角色接近架構師：技術決策、新專案架構設計、協助需求規劃拆解、新人訓練、和團隊一起訂規範。
+- Go：約 3 年後端水準，熟 RESTful API 與服務開發，沒做過 Go 效能調校。
+- 效能手法：Chrome DevTools 側錄，讀火焰圖與 CPU 峰值找阻塞；iPhone 上用 Safari Web Inspector 側錄，看影像記憶體與 JS allocation 在哪個階段飆高，找堆積、洩漏、占比。這些**不需要錄影**。
+- 記憶體檢查流程：Agent + Chrome DevTools MCP，固定跑 50 轉、Free Game、開關下注紀錄後查殘留 / 堆積，再用 Safari 看圖像占幾 MB；最後收進 slot-page-perf。只寫「有這套做法」，不寫成團隊 SOP。
+- AI 產生 slot：實際是下規格，例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」。
+- MCP Server：把既有 workflow 中固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 給 Agent 用。
+- Side projects：stock-backtest（為自己投資而寫）、coach-booking（為教練約課需求做的），照實寫，不用多解釋。
+
+## 隱私
+- 可公開：姓名、Email、電話 0922-859-088、GitHub、地點台中。
+- **絕不公開住址。**
+
+## 待辦
+- coach-booking 的截圖 / 錄影：Derpy 會向另一個對話要素材（假資料、手機 390×844 @2x 或網頁 1280×800、MP4 10–20 秒 5MB 內），拿到後做成彈窗放在 AI 章的 side project 旁。
+- 舊的讀者回饋紀錄在舊帳號的專案資料夾，結論已反映在上面的文案原則裡。
+
+## 效能注意
+- 手機像素比上限 1.25、桌機 2；依實際幀率自動降解析度。
+- 陰影只在有東西動時重算，其餘約 4 Hz。
+- 新增會動的物件，記得在 `H.onStep` 裡用 `group.visible` 跳過看不見的，並控制重繪頻率（現在的 canvas 螢幕是 15–24 fps）。
