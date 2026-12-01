@@ -678,7 +678,7 @@ const profPaint = (P) => {
   txt(P, '2048²', 0.6 + 1.9 - 0.02, 4.42, 0.13, C.ink, { font: MONO, weight: 700, align: 'right' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([5, 5], H.popup(queuePts, profPaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'prof', tip: { t: 'CPU / GPU 資源排查', d: '用 Chrome DevTools 讀火焰圖，追到主執行緒的 long task 來自 Cocos 原生下載、解碼、上傳同時併發；在 iPhone 上用 Safari 側錄 GPU 記憶體，發現 Spine 貼圖占最多，再逐一找出尺寸過大的圖資，例如一張小圖卻用了 2048 × 2048。' } });
+put([5, 5], H.popup(queuePts, profPaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'link', url: 'https://claude.ai/artifact/Rot6HqzQUdQpMq4ZtcGeBC', say: '分享簡報：FPS 與 CPU 效能排查 ↗', tip: { t: 'CPU / GPU 資源排查', d: '用 Chrome DevTools 讀火焰圖，追到主執行緒的 long task 來自 Cocos 原生下載、解碼、上傳同時併發；在 iPhone 上用 Safari 側錄 GPU 記憶體，發現 Spine 貼圖占最多，再逐一找出尺寸過大的圖資，例如一張小圖卻用了 2048 × 2048。' } });
 
 // ================================================================================================================
 // CHAPTER 5: the investor pulls out: the machines fold, a box of notes stays on the desk

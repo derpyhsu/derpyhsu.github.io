@@ -15,6 +15,7 @@
   - `REELS`：點開的影片 / GIF 彈窗，素材放 `reels/`。沒有素材也沒有連結的 reel，`reelOf` 會讓它點不開（刻意的，避免半成品）。
   - `REELS.perf`（`perfReport()`）：slot-page-perf 兩次實跑（案例 1 輕量、案例 2 重量級），用 CSS 分頁切換。數字取自 Derpy 給的兩份報告；遊戲名、公司名不放，節點路徑、檔名、UUID 都是編的示意名稱，不要貼回原始報告的文字。兩次都是軟體繪製，fps / 停頓不列。
   - 第 2 章投影機：點了在新分頁開 Lighthouse 分享簡報（`LINKS.lighthouse`，本帳號的 Claude artifact，需設為公開）。claude.ai artifact 不能被 iframe 嵌入，所以用新分頁。
+  - 第 5 章「CPU / GPU 資源排查」白板：點了在新分頁開 Cocos Spin 效能分析簡報（本帳號 artifact，需設為公開；原檔已由 Derpy 去識別化，函式名稱保留）。hover 仍顯示原本的 tip。
   - `CONTACT`：聯絡彈窗。
   - 黃色閃光（`beacons`）：點了會開 reel 或連結的物件，右上角自動加一個一直閃的黃色光點，不加文字（Derpy 選的）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
   - 螢幕右上角的紙變色龍是 Derpy 真的養的「小島輝」，每章換色，是彩蛋，**不要在文案裡另外介紹牠**。
