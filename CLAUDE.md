@@ -5,6 +5,7 @@
 
 ## 以這個 repo 為準
 - **唯一的正式版本是這個 repo 的 main。** 舊帳號那邊另有一份 Claude artifact 鏡像和專案資料夾副本，都已經落後，不要再以它們為準。
+- 彈窗開著時滾輪、觸控滑動、方向鍵不換章，讓彈窗自己捲動。
 - 本機預覽：`python3 -m http.server 8000`。測試時用 `?fps` 看幀率與解析度，`?debug` 會把 `H` 與 `pieces` 掛在 `window.__portfolio`。
 
 ## 結構
@@ -13,7 +14,7 @@
   - `POSES`、`MOODOF`、`SCREEN`、`ME_SAYS`：每章鏡頭、光線、螢幕內容、桌上人物台詞，都是 8 筆，順序一致。
   - `put(range, hinge, delay, info)`：把物件註冊到章節範圍。物件的範圍是用舊的 10 章編號寫的，`put` 內的 `FROM8` / `TO8` 會轉成 8 章，新物件照同樣慣例或直接寫好範圍即可。
   - `REELS`：點開的影片 / GIF 彈窗，素材放 `reels/`。沒有素材也沒有連結的 reel，`reelOf` 會讓它點不開（刻意的，避免半成品）。
-  - `REELS.perf`（`perfReport()`）：slot-page-perf 兩次實跑（案例 1 輕量、案例 2 重量級），用 CSS 分頁切換。數字取自 Derpy 給的兩份報告；遊戲名、公司名不放，節點路徑、檔名、UUID 都是編的示意名稱，不要貼回原始報告的文字。兩次都是軟體繪製，fps / 停頓不列。
+  - `REELS.perf`（`perfReport()`）：slot-page-perf 在一款範例 slot 上的實跑報告截圖（`reels/perf-sample.webp`，Derpy 給的，已是示意資料），跟 art-preflight 一樣用 `longshot` 長圖、彈窗捲動。舊的兩次實跑 CSS 分頁版已拿掉。
   - 第 2 章投影機：點了在新分頁開 Lighthouse 分享簡報（`LINKS.lighthouse`，本帳號的 Claude artifact，需設為公開）。claude.ai artifact 不能被 iframe 嵌入，所以用新分頁。
   - 第 5 章「CPU / GPU 資源排查」白板：點了在新分頁開 Cocos Spin 效能分析簡報（本帳號 artifact，需設為公開；原檔已由 Derpy 去識別化，函式名稱保留）。hover 仍顯示原本的 tip。
   - `REELS.art`（`artReport()`）：AI 章 slot-page-perf 左邊的 art-preflight 白板。點開是兩款老虎機的完整報告長圖（`reels/art-case1.webp` 輕量、`art-case2.webp` 重量級），CSS 分頁切換、往下滑看，彈窗用 `wide: true` 加寬到 1080px 讓字接近原尺寸。長圖是 Derpy 去識別化過的版本（無遊戲名、檔名隨機），白板上的數字取自案例 1。hover 顯示的是 `h`（工具的價值，一句話），彈窗副標是 `d`；其他 reel 沒有 `h` 就顯示 `d`。

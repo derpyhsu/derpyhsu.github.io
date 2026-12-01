@@ -1648,14 +1648,16 @@ H.onStep((t, dt) => {
 // ---- input: one gesture = one step ----------------------------------------------------------------------------------
 let wheelAcc = 0, wheelT = 0;
 addEventListener('wheel', (e) => {
+  if (sheet.classList.contains('on')) return;   // a popup is open: let it scroll, leave the chapters alone
   e.preventDefault();
   const now = performance.now(); if (now - wheelT > 260) wheelAcc = 0; wheelT = now; wheelAcc += e.deltaY;
   if (Math.abs(wheelAcc) > 38) { go(cur + Math.sign(wheelAcc)); wheelAcc = 0; }
 }, { passive: false });
 let ty = null;
 addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
-addEventListener('touchend', (e) => { if (ty == null) return; const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 44) go(cur + Math.sign(dy)); ty = null; }, { passive: true });
+addEventListener('touchend', (e) => { if (ty == null || sheet.classList.contains('on')) return; const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 44) go(cur + Math.sign(dy)); ty = null; }, { passive: true });
 addEventListener('keydown', (e) => {
+  if (sheet.classList.contains('on')) return;
   if (['ArrowDown', 'PageDown', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
   if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
 });
@@ -1786,44 +1788,10 @@ document.querySelectorAll('#dots button').forEach((b, i) => b.addEventListener('
 card.querySelector('.more').addEventListener('click', () => { const o = card.classList.toggle('open'); card.querySelector('.more').textContent = o ? '收起 ▴' : '看更多 ▾'; });
 
 // ---- recordings and contact: a paper sheet that unfolds over the scene ------------------------------------------------
-// the perf reel: two real runs of slot-page-perf, laid out like its own report. Game and company names are left out;
-// node paths, file names and UUIDs are made up stand-ins; device-bound numbers (fps, stalls) are left out: both runs used software rendering
-function perfReport() {
-  const ring = (v, c, dashed) => `<svg viewBox="0 0 112 112" width="96" height="96" aria-hidden="true"><circle cx="56" cy="56" r="46" fill="none" stroke="#e7dfd0" stroke-width="7"/><circle cx="56" cy="56" r="46" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(v / 100 * 289.03).toFixed(2)} 289.03" transform="rotate(-90 56 56)"/>${dashed ? `<circle cx="56" cy="56" r="52" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="5 4" opacity=".5"/>` : ''}<text x="56" y="57" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="700" font-family="'JetBrains Mono',monospace" fill="${c}">${v}</text></svg>`;
-  const R = '#e5484d', O = '#f76b15', Y = '#e2a336', G = '#30a46c';
-  const RUNS = [
-    { tab: '案例 1 · 輕量', meta: 'Cocos 2.4.9 · WebGL 1 · 幀率上限 60 · Fast 4G · 空快取 · spin 12 段、加速 3 段',
-      verdict: '轉起來順，記憶體在預算內；主要開銷是解碼後的音效和沒壓縮的貼圖。',
-      gauges: [[75, Y, '載入階段', '扣分最多：首次繪製與可操作時間'], [100, G, '幀率穩定度', '每一項都滿分', '暫定 · 量到 95%'], [89, Y, '資源占用', '扣分最多：音效解碼約 52 MB']],
-      items: [
-        ['P1', 'orange', '關掉面板後，畫面工作量沒回到待機', '關面板時把節點設成不啟用或銷毀，不要只是移出畫面；這次關掉後多出約 20 組符號節點還在畫，即時 Spine 從 76 個留在 133 個。例如 Reels/reel_*/CardSymbol 0 → 20、Reels/reel_*/CardSymbol/FxSpine 0 → 20。'],
-        ['P1', 'orange', '音效解碼後約 52 MB', '這塊不在 JS heap，也不在 GPU。進遊戲時不要一次解碼整包，用到再解，或改串流。'],
-        ['P1', 'orange', '看不見卻還在畫：縮放 0 的節點、alpha 0 的 Spine 附件、沒東西可畫的骨架', 'Cocos 2.4 不會略過這些，照樣組頂點、送 draw call，也會打斷合批。要不要關 active 或回收進池子，由工程師判斷。縮放 0：Canvas/TopBar/Ticker/TickerBody ×1；alpha 0 附件：TopBar/Multiplier/Item_*/glow ×16；空骨架：Reels/reel_*/CardSymbol/FrontSpine ×20。'],
-        ['P1', 'orange', '161 張貼圖全部沒壓縮，約 113 MB', '其中 2048×2048 7c2e91d4-5a3b-4f18-9e60-2b8d41c7a0f5.webp、1484×1484 e5b0a7f2-1c94-4d3e-8a26-9f71c3b80d12.jpg 比畫布 1400×828 還大，先縮到畫面尺寸；原生包加 ETC1 或 ASTC，不要為了 2 的冪把圖墊大。'],
-        ['P1', 'orange', '載入時系統字 Label 反覆重畫', '沒開快取的系統字每次更新都要重畫一張貼圖，例如 Canvas/Hud/HintLabel（系統字 40px，cacheMode NONE）、Reels/reel_*/CardSymbol/IdLabel ×20。固定文字改 BitmapFont，只有一兩個字的符號標籤用 CHAR 模式。'],
-        ['P2', 'yellow', '記憶體推估 186 MB，佔 300 MB 預算的 62%', 'GPU 133 MB、JS 40 MB；先處理上面音效和貼圖兩條，空間就夠。'],
-      ] },
-    { tab: '案例 2 · 重量級', meta: 'Cocos 2.4.9 · WebGL 1 · 幀率上限 60 · Fast 4G · 空快取 · spin 12 段 · 含買免費遊戲',
-      verdict: '畫面元素很重：1427 個 Spine、四千多個節點；強制 GC 後的記憶體地板一路上升，是這次最該先處理的。',
-      gauges: [[66, O, '載入階段', '扣分最多：可操作時間'], [46, R, '幀率穩定度', '軟體繪製，幀率只代表量測那台電腦', '暫定 · 量到 95%'], [49, R, '資源占用', 'JS heap 轉完沒回到轉前：玩越久越容易因記憶體不足閃退']],
-      items: [
-        ['P0', 'red', '暖機後記憶體地板一路上升，GC 收不回約 20 MB', '強制 GC 後的地板前半、後半都在增加。比對兩張 heap snapshot，看哪一類物件越來越多；這次符號底下的特效節點每轉多 1–2 個，例如 Reels/reel_*/Symbol/*/smoke_fx、Reels/reel_*/Symbol/*/gold_burst 208 → 224；常見原因是事件沒解除或動畫節點沒回收。'],
-        ['P0', 'red', '89 張貼圖全部沒壓縮，約 137 MB', '其中 2033×2017 4d9a6e13-b7c2-4e05-a1f8-6c3e29d7b440.webp、2017×1826 b18f0c57-3e6a-49d2-8c71-05a9e4f2d6b3.webp 比畫布 1400×825 還大，先縮到畫面尺寸；原生包加 ETC1 或 ASTC，不要為了 2 的冪把圖墊大。'],
-        ['P1', 'orange', '記憶體推估 493 MB，佔 300 MB 預算的 164%', 'JS 約 297 MB、GPU 182 MB。待機時大貼圖就在卡上，不是切場景會放掉的。'],
-        ['P1', 'orange', '1427 個 Spine，其中 946 個整輪沒顯示過', '在畫的 217 個裡 180 個即時運算、batched 0，看不見還在算的有 68 個。沒顯示過的延後建立或放進物件池，不需要即時混合的改 SHARED_CACHE，同圖集開 enableBatch。'],
-        ['P1', 'orange', '音效解碼後約 75 MB', '這塊不在 JS heap，也不在 GPU。進遊戲時不要一次解碼整包，用到再解，或改串流。'],
-      ] },
-  ];
-  const run = (r, i) => `<div class="run r${i + 1}"><div class="runmeta">${r.meta}</div><p class="verdict">${r.verdict}</p>
-    <div class="gauges">${r.gauges.map(([v, c, n, h, prov]) => `<div>${ring(v, c, prov)}<b style="color:${c}">${n}${prov ? `<small>${prov}</small>` : ''}</b><span>${h}</span></div>`).join('')}</div>
-    <h3 class="todo-h">可優化項目</h3>
-    ${r.items.map(([p, lv, t, fix], k) => `<details class="acc"${k ? '' : ' open'}><summary><i class="pb ${lv}">${p}</i><span>${t}</span></summary><div class="body"><div class="k">建議</div><p>${fix}</p></div></details>`).join('')}</div>`;
-  return `<div class="runs"><input type="radio" name="perfrun" id="perfrun1" checked><input type="radio" name="perfrun" id="perfrun2">
-    <div class="runtabs">${RUNS.map((r, i) => `<label for="perfrun${i + 1}">${r.tab}</label>`).join('')}</div>${RUNS.map(run).join('')}</div>
-    <p class="fxnote">兩次都在桌機上用軟體繪製量測，幀率和停頓只代表那台電腦，這裡只列跟裝置無關的發現。</p>`;
+// the perf reel: slot-page-perf's own report page for one run on a sample slot (Derpy's screenshot, mock data)
+function perfReport() {   // one real run on a sample slot, as the report page itself
+  return `<img class="longshot" src="reels/perf-sample.webp" width="2016" height="5326" loading="lazy" alt="slot-page-perf 報告：範例 slot">`;
 }
-// the art-preflight reel: its full report for two slot games, one long picture each (reels/art-case*.webp), behind CSS
-// tabs like the perf reel. The pictures are de-identified by Derpy: no game or company names, file names are random stand-ins
 function artReport() {
   const CASES = [['案例 1 · 輕量', 'reels/art-case1.webp', 1280, 7911], ['案例 2 · 重量級', 'reels/art-case2.webp', 1249, 8000]];
   return `<div class="runs"><input type="radio" name="artrun" id="artrun1" checked><input type="radio" name="artrun" id="artrun2">
@@ -1861,7 +1829,7 @@ const REELS = {
   },
   perf: {
     t: 'slot-page-perf 實跑', cta: '▶ 看報告',
-    d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是兩款老虎機的實跑；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
+    d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是一款範例 slot 的實跑報告；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
     html: perfReport(),
   },
