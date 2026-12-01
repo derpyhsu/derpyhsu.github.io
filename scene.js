@@ -43,14 +43,17 @@ const MOOD_SET = {
     post: { exposure: 0.86, tint: [1.02, 0.995, 0.975], saturation: 0.97, haze: '#ecdcc0' } },
 };
 
-// phones are fill-bound: a smaller shadow map, fewer soft-shadow and blur taps (MSAA stays: on phone tile GPUs it is cheap)
-const PHONE = matchMedia('(pointer: coarse)').matches;
+// phones are fill-bound: every pixel runs PCSS shadows, a depth-of-field gather and a grade pass with contact AO (15 depth
+// reads a pixel). Phones get a smaller shadow map, fewer shadow and blur taps, no contact AO / sharpen / chroma, and start
+// at 1x. ?full forces the desktop look on a phone, ?phone the phone one on a desktop (to compare on one device)
+const QS = new URLSearchParams(location.search);
+const PHONE = QS.has('phone') || (!QS.has('full') && matchMedia('(pointer: coarse)').matches);
 const H = createHarness({
   ground: C.ground, stock: '#f3ece0', bounds: { x0: -42, x1: 42, z0: -36, z1: 18 },
   view: { pitch: 40, dist: 25, target: [0, 3.4, -0.6], fov: 28, yaw: 12 },
   autoOpen: false, roam: true, mood: 'night', moods: MOOD_SET,
   light: { ground: '#a8957a', leak: '#9a6440', shadowExtent: 38, distance: 90, mapSize: PHONE ? 1024 : 2048, target: new THREE.Vector3(0, 0, -6), ...(PHONE ? { blockerSamples: 4, filterSamples: 8 } : {}) },
-  lens: { taps: PHONE ? 10 : 16, samples: 2, haze: '#d9ccb2', hazeStart: 40, hazeEnd: 110, hazeAmount: 0.22, focusBand: 0.36, ramp: 0.34, maxBlur: 12, vignette: 0.05, greenDesat: 0.1 },
+  lens: { taps: PHONE ? 8 : 16, samples: 2, ...(PHONE ? { ao: 0, sharpen: 0, chroma: 0, edgeLine: 0 } : {}), haze: '#d9ccb2', hazeStart: 40, hazeEnd: 110, hazeAmount: 0.22, focusBand: 0.36, ramp: 0.34, maxBlur: 12, vignette: 0.05, greenDesat: 0.1 },
 });
 
 // ---- helpers ----------------------------------------------------------------------------------------------------
@@ -1596,7 +1599,7 @@ const allPieces = pieces.map(({ h }) => h);
 // ---- performance: shadows re-render only while something moves; the pixel ratio follows the frame rate ---------------
 H.renderer.shadowMap.autoUpdate = false;
 let lastShadow = -1, perfT0 = -1, perfN = 0, steadyUp = 0;
-const PR0 = Math.min(devicePixelRatio || 1, PHONE ? 1.25 : 2);   // phones fill-bound at 1.25; desktops keep the sharp 2x they always had
+const PR0 = Math.min(devicePixelRatio || 1, PHONE ? 1 : 2);   // phones fill-bound at 1.25; desktops keep the sharp 2x they always had
 let prCap = PR0;
 H.setPixelCap?.(prCap);
 function governor(t) {
@@ -1605,7 +1608,8 @@ function governor(t) {
   perfN++;
   const ms = performance.now() - perfT0; if (ms < 1500) return;
   const fps = perfN * 1000 / ms; perfT0 = performance.now(); perfN = 0;
-  if (fps < 45 && prCap > 0.75) { prCap = Math.max(0.75, +(prCap - 0.25).toFixed(2)); steadyUp = 0; H.setPixelCap?.(prCap); }
+  const FLOOR = PHONE ? 0.6 : 0.75;
+  if (fps < 45 && prCap > FLOOR) { prCap = Math.max(FLOOR, +(prCap - (PHONE ? 0.2 : 0.25)).toFixed(2)); steadyUp = 0; H.setPixelCap?.(prCap); }
   else if (fps > 58 && prCap < PR0) { if (++steadyUp >= 4) { prCap = Math.min(PR0, prCap + 0.25); steadyUp = 0; H.setPixelCap?.(prCap); } }
   else steadyUp = 0;
 }
@@ -1942,7 +1946,7 @@ H.setPixelCap?.(prCap);   // H.setPixelCap exists only once the harness has star
 if (new URLSearchParams(location.search).has('fps')) {
   const el = Object.assign(document.createElement('div'), { style: 'position:fixed;left:10px;top:50px;z-index:20;font:700 12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);padding:6px 8px;border-radius:4px;pointer-events:none' });
   document.body.appendChild(el); let n = 0, t0 = performance.now(), worst = 0, last = t0;
-  const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; if (t - t0 > 1000) { el.textContent = `${Math.round(n * 1000 / (t - t0))} fps · 最慢一格 ${Math.round(worst)}ms · ${H.renderer.domElement.width}px`; n = 0; t0 = t; worst = 0; } requestAnimationFrame(f); };
+  const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; if (t - t0 > 1000) { el.textContent = `${Math.round(n * 1000 / (t - t0))} fps · 最慢一格 ${Math.round(worst)}ms · ${H.renderer.domElement.width}px · 倍率 ${prCap} · ${PHONE ? '手機' : '桌機'}設定`; n = 0; t0 = t; worst = 0; } requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
 H.cue(0.25, () => { setChapter(0, 0); caption(0); });
