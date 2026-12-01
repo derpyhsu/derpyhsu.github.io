@@ -1838,9 +1838,7 @@ const REELS = {
     clips: [   // captions all read "stage: what was done", so the same stage reads the same way
       { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo：生成 3D 模型' },
       { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫' },
-      { src: 'reels/model3d-blender-bride.mp4', cap: 'Blender：綁骨架、調整動畫' },
-      { src: 'reels/model3d-blender-football.mp4', cap: 'Blender：綁骨架、調整動畫' },
-      { src: 'reels/model3d-blender-fighter.mp4', cap: 'Blender：綁骨架、調整動畫' },
+      { src: 'reels/model3d-blender-knight.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-cocos-ogre.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
       { src: 'reels/model3d-cocos-particles.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
       { src: 'reels/model3d-cocos-zombie.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
