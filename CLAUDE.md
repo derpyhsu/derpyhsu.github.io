@@ -45,7 +45,7 @@ idx 格式固定為「年份 · 第 N 份工作 · 職位」。公司之間**不
 - **絕不公開住址。**
 
 ## 待辦
-- ~~coach-booking 的截圖 / 錄影~~：已完成。素材取自 coach-booking repo 的 `docs/showcase`（假資料），放在 `reels/coach-*`；AI 章 coach-booking 海報的 hover 與點開標題是「個人開發 APP：課到 Kado」（`REELS.coach`，直式畫面用 `tall: true`），GitHub 連結在彈窗裡。
+- ~~coach-booking 的截圖 / 錄影~~：已完成。素材取自 coach-booking repo 的 `docs/showcase`（假資料），放在 `reels/coach-*`；AI 章 coach-booking 海報的 hover 與點開標題是「個人開發 APP：課到 Kado」（`REELS.coach`，直式畫面用 `tall: true`），GitHub 連結在彈窗裡。海報右上的「製作中」是對的：App 還沒上架，上架前不要拿掉。
 - 舊的讀者回饋紀錄在舊帳號的專案資料夾，結論已反映在上面的文案原則裡。
 
 ## 效能注意
