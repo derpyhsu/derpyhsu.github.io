@@ -105,6 +105,7 @@
   #sheet video, #sheet .screen img { width: 100%; height: 100%; object-fit: contain; background: #14110e; }
   #sheet video.lift, #sheet .screen img.lift { object-fit: cover; transform: scale(var(--lift, 1.2)); transform-origin: center bottom; }
   #sheet .screen.clips { aspect-ratio: 4 / 3; }
+  #sheet .screen.clips.tall { aspect-ratio: auto; height: min(60vh, 560px); width: calc(min(60vh, 560px) * 390 / 844); max-width: 100%; margin-inline: auto; }   /* phone captures, 390 x 844 */
   #sheet .clipbar { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
   #sheet .steps { display: flex; gap: 6px; flex: none; }
   #sheet .steps button { all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; text-align: center; font: 700 14px/28px "JetBrains Mono", monospace; background: #e7dcc6; color: var(--ink); }

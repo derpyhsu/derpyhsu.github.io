@@ -736,7 +736,7 @@ const coachPoster = posterPaint('#f4e3da', (P) => {
 }, 'coach-booking', '教練約課 App · 個人專案', '製作中');
 const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu' };
 put([7, 7], H.popup(easelPts, stockPoster, { x: 7.6, z: -3.8, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗' });
-put([7, 7], H.popup(easelPts, coachPoster, { x: 9.6, z: -8.0, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'link', url: LINKS.coach, say: '個人專案 · GitHub ↗' });
+put([7, 7], H.popup(easelPts, coachPoster, { x: 9.6, z: -8.0, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach' });   // opens its reel; GitHub is linked inside
 
 // the hero of this chapter: slot-page-perf, printed like one of its own reports
 const boardPts = draw((g) => { D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); }, 7.9, 7.1, 'perfBoard');
@@ -1768,6 +1768,19 @@ const REELS = {
       { src: 'reels/model3d-cocos-particles.gif', cap: 'Cocos 3.3：調整角色並加上對應的 particle' },
     ],
   },
+  coach: {
+    t: '個人開發 APP：課到 Kado',
+    d: '為教練約課的需求做的 App，Go 後端加 Expo。學員看教練空檔直接預約，教練處理取消申請；畫面都是假資料。',
+    tall: true,
+    clips: [
+      { src: 'reels/coach-booking.mp4', cap: '學員約一堂課' },
+      { src: 'reels/coach-1.png', cap: '依教練空檔直接預約' },
+      { src: 'reels/coach-2.png', cap: '確認時段與取消規則再送出' },
+      { src: 'reels/coach-3.png', cap: '預約完成，首頁立刻看到下一堂' },
+      { src: 'reels/coach-4.png', cap: '教練處理學員的取消申請' },
+    ],
+    link: LINKS.coach, linkText: 'GitHub ↗',
+  },
   perf: {
     t: 'slot-page-perf 實跑',
     d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是一款 Ways 老虎機的實跑，已拿掉遊戲名稱、網址與檔名；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
@@ -1795,7 +1808,7 @@ function openReel(key) {
   if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`); return; }
   if (!clips) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${soon}</div>${link}`); return; }
   const steps = clips.map((c, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="${c.cap || i + 1}">${i + 1}</button>`).join('');
-  openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen clips">${clipMedia(clips[0])}</div><div class="clipbar"><div class="steps">${steps}</div><p class="cap">${clips[0].cap || ''}</p></div>${link}`);
+  openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen clips${r.tall ? ' tall' : ''}">${clipMedia(clips[0])}</div><div class="clipbar"><div class="steps">${steps}</div><p class="cap">${clips[0].cap || ''}</p></div>${link}`);
   const screen = sheetBody.querySelector('.screen'), cap = sheetBody.querySelector('.cap');
   sheetBody.querySelectorAll('.steps button').forEach((b) => b.addEventListener('click', () => {
     const c = clips[+b.dataset.i];
