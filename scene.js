@@ -1834,14 +1834,18 @@ function artReport() {
 const REELS = {
   model3d: {
     t: 'AI + Tripo + Blender：3D 角色流程',
-    d: '從 Tripo 生成、Blender 綁骨走路、放進 Cocos 3.3，到套進 3D 魚機遊戲的出場動畫與特效。',
-    clips: [
-      { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo 生成 3D 模型', lift: 1.28 },
-      { src: 'reels/model3d-blender-rig.gif', cap: '在 Blender 中拉骨架及調整動畫細節', lift: 1.22 },
-      { src: 'reels/model3d-cocos-ogre.gif', cap: 'Cocos 3.3：調整角色並加上對應的 particle' },
-      { src: 'reels/model3d-cocos-particles.gif', cap: 'Cocos 3.3：調整角色並加上對應的 particle' },
-      { src: 'reels/model3d-cocos-zombie.mp4', cap: 'Cocos 3.3：把模型放進場景，加上 particle 特效' },
-      { src: 'reels/model3d-fish-game.mp4', cap: '套進 3D 魚機遊戲：配上出場動畫，編排對應的特效' },
+    d: 'Tripo 生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、調整 shader 風格 → 套進 3D 魚機遊戲，配上出場動畫與特效。',
+    clips: [   // captions all read "stage: what was done", so the same stage reads the same way
+      { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo：生成 3D 模型', lift: 1.28 },
+      { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫', lift: 1.22 },
+      { src: 'reels/model3d-blender-bride.mp4', cap: 'Blender：綁骨架、調整動畫' },
+      { src: 'reels/model3d-blender-football.mp4', cap: 'Blender：綁骨架、調整動畫' },
+      { src: 'reels/model3d-blender-fighter.mp4', cap: 'Blender：綁骨架、調整動畫' },
+      { src: 'reels/model3d-cocos-ogre.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
+      { src: 'reels/model3d-cocos-particles.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
+      { src: 'reels/model3d-cocos-zombie.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
+      { src: 'reels/model3d-cocos-shader.mp4', cap: 'Cocos 3.3：製作地圖場景、調整角色 shader 風格' },
+      { src: 'reels/model3d-fish-game.mp4', cap: '3D 魚機遊戲：套上出場動畫、編排特效' },
     ],
   },
   coach: {
@@ -1891,7 +1895,7 @@ function openReel(key) {
   if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`, !!r.wide); return; }
   if (!clips) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${soon}</div>${link}`); return; }
   const steps = clips.map((c, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="${c.cap || i + 1}">${i + 1}</button>`).join('');
-  openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen clips${r.tall ? ' tall' : ''}">${clipMedia(clips[0])}</div><div class="clipbar"><div class="steps">${steps}</div><p class="cap">${clips[0].cap || ''}</p></div>${link}`);
+  openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen clips${r.tall ? ' tall' : ''}">${clipMedia(clips[0])}</div><div class="clipbar"><div class="steps">${steps}</div><p class="cap">${clips[0].cap || ''}</p></div>${link}`, !r.tall);
   const screen = sheetBody.querySelector('.screen'), cap = sheetBody.querySelector('.cap');
   sheetBody.querySelectorAll('.steps button').forEach((b) => b.addEventListener('click', () => {
     const c = clips[+b.dataset.i];

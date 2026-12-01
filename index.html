@@ -98,6 +98,7 @@
                   background-image: radial-gradient(rgba(120,90,50,.06) 1px, transparent 1.2px); background-size: 5px 5px; border-radius: 4px; box-shadow: 0 2px 0 #b9a582, 0 30px 60px -20px rgba(30,15,5,.7);
                   transform-origin: 50% 100%; transform: perspective(1000px) rotateX(-70deg); transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
   #sheet.wide .paper { width: min(1080px, calc(100vw - 28px)); }
+  #sheet.wide .screen.clips { aspect-ratio: auto; height: min(62vh, 640px); }   /* the bigger sheet: the clip area grows with it but always leaves room for the caption */
   #sheet.on .paper { transform: perspective(1000px) rotateX(0) rotate(-.4deg); }
   #sheet .x { position: absolute; right: 12px; top: 10px; all: unset; cursor: pointer; font: 400 26px/1 sans-serif; color: #7a6450; position: absolute; right: 16px; top: 12px; }
   #sheet h2 { font: 900 26px/1.25 "Noto Serif TC", serif; margin: 0 0 6px; }
