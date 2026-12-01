@@ -766,6 +766,47 @@ const boardPaint = (P) => {
 };
 put([7, 7], H.popup(boardPts, boardPaint, { x: -7.6, z: -8.2, yaw: 0.22, scale: 1.12 }), 0.35, { kind: 'perfboard', reel: 'perf' });
 
+// its neighbour: art-preflight, printed like the top of its own report (case 1 of the reel: the light slot game)
+const artPaint = (P) => {
+  const PAGE = '#f6f5f2', CARD = '#ffffff', LINE = '#e3e1db', RED = '#b42318', ORG = '#b3541e', INK = '#22252b', MUTE = '#6b7079';
+  const box = (g, x, y, w, h) => { g.fillStyle = CARD; g.strokeStyle = LINE; g.lineWidth = 0.025; g.beginPath(); g.roundRect(x, y, w, h, 0.08); g.fill(); g.stroke(); };
+  const chip = (x, y, t, c, w = 0.56) => { P.draw((g) => { g.strokeStyle = c; g.lineWidth = 0.022; g.beginPath(); g.roundRect(x, y - 0.11, w, 0.22, 0.11); g.stroke(); }); txt(P, t, x + w / 2, y, 0.12, c, { font: MONO, weight: 700 }); };
+  P.fill(PAGE);
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink(PAGE); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
+  txt(P, 'art-preflight', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
+  txt(P, 'GitHub ↗', 3.35, 6.45, 0.17, C.blueD, { font: MONO, weight: 700, align: 'right' });
+  txt(P, '案例 1 · 輕量老虎機 · 只讀檔案，不改原始檔', -3.35, 6.05, 0.17, MUTE, { font: SANS, weight: 500, align: 'left' });
+  // the three summary boxes
+  P.draw((g) => { box(g, -3.35, 4.55, 2.15, 1.2); box(g, -1.07, 4.55, 2.15, 1.2); box(g, 1.2, 4.55, 2.15, 1.2); });
+  [[-3.2, '要處理的素材', '11 個'], [-0.92, '可以自動修正', '4 條'], [1.35, '最多同時疊', '14.8 層']].forEach(([x, l, v]) => {
+    txt(P, l, x, 5.55, 0.13, MUTE, { font: SANS, weight: 500, align: 'left' });
+    txt(P, v, x, 5.18, 0.3, INK, { font: SANS, weight: 900, align: 'left' });
+  });
+  chip(-3.2, 4.78, 'P0 6', RED); chip(-2.58, 4.78, 'P1 5', ORG);
+  txt(P, '改完逐格比對畫面', -0.92, 4.78, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
+  txt(P, '全螢幕 · 估算', 1.35, 4.78, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
+  // one finding card: the picture on the left (a soft sprite on transparency checks), the finding on the right
+  P.draw((g) => {
+    box(g, -3.35, 1.6, 6.7, 2.75);
+    const cx = -3.2, cy = 2.25, cw = 1.55, chh = 1.75;
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 11; j++) { g.fillStyle = (i + j) % 2 ? '#e9e9e9' : '#f7f7f7'; g.fillRect(cx + i * cw / 10, cy + j * chh / 11, cw / 10, chh / 11); }
+    const r = P2.rng(13);
+    for (let k = 0; k < 10; k++) { const x = cx + 0.2 + r() * 1.15, y = cy + 0.3 + r() * 1.15, rr = 0.2 + r() * 0.28, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(150,150,150,0.75)'); gr.addColorStop(1, 'rgba(150,150,150,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  });
+  txt(P, 'img_01 ×16 片', -3.2, 2.05, 0.11, MUTE, { font: SANS, weight: 500, align: 'left' });
+  chip(-1.45, 4.08, 'P0', RED, 0.38);
+  txt(P, 'u7m3s.json', -0.98, 4.08, 0.19, INK, { font: SANS, weight: 900, align: 'left' });
+  txt(P, 'Spine 3.7 JSON', 0.42, 4.08, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
+  const rows = [['問題', '第 0.4 秒同時疊了約 14.8 層全螢幕'], ['', '占最多：img_01 ×16 片，放大 6–51 倍'], ['建議', 'Spine 編輯器：減少同時出現的片數'], ['', '不需要的時段用附件 key 關掉'], ['目標', '這一刻降到 1.5 層以下']];
+  rows.forEach(([k, t], i) => {
+    const y = 3.7 - i * 0.37;
+    if (k) txt(P, k, -1.45, y, 0.13, MUTE, { font: SANS, weight: 700, align: 'left' });
+    txt(P, t, -0.98, y, 0.145, INK, { font: SANS, weight: 500, align: 'left' });
+  });
+  P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
+};
+put([7, 7], H.popup(boardPts, artPaint, { x: -16.6, z: -8.8, yaw: 0.3, scale: 1.1 }), 0.5, { kind: 'artboard', reel: 'art' });
+
 // ================================================================================================================
 // CHAPTER 7: a calling card
 // ================================================================================================================
@@ -1478,7 +1519,7 @@ const POSES = [
   { t: [-2.5, 2.4, -7.8], yaw: 0, pitch: 50, dist: 70 },
   { t: [-1.5, 3.0, -8.0], yaw: -4, pitch: 42, dist: 52 },
   { t: [0.4, 3.4, -3.2], yaw: -6, pitch: 40, dist: 34 },
-  { t: [-3.2, 3.6, -3.6], yaw: -2, pitch: 40, dist: 39 },
+  { t: [-4.4, 3.6, -3.6], yaw: -2, pitch: 40, dist: 45 },   // wider than before: two boards on the left (slot-page-perf, art-preflight)
   { t: [-0.6, 3.0, -4.2], yaw: 0, pitch: 40, dist: 46 },
   { t: [2.6, 2.6, 2.2], yaw: -8, pitch: 30, dist: 30 },
 ];
@@ -1490,7 +1531,7 @@ const COPY = [
   { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊（成員隨專案進出），角色接近架構師：負責技術決策與新專案的架構設計。', body: '團隊有技術方向要決定時由我拍板；協助需求規劃與拆解，帶新人訓練，並和團隊一起訂定開發規範。另外用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['80+', '款老虎機與捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
-  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
+  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/art-preflight" target="_blank" rel="noopener">art-preflight ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
   { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
   { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信或來電。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="tel:+886922859088">0922-859-088</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
@@ -1626,7 +1667,7 @@ function showReelTip(info) {   // a recording's title and blurb, or a card's own
   const k = reelOf(info), tip = k ? REELS[k] : info?.tip;
   if (!tip) { reelTip.classList.remove('on'); reelH = null; return; }
   if (reelH === info.h) return;
-  reelH = info.h; reelTip.querySelector('b').textContent = tip.t; reelTip.querySelector('span').textContent = tip.d;
+  reelH = info.h; reelTip.querySelector('b').textContent = tip.t; reelTip.querySelector('span').textContent = tip.h || tip.d;   // h: a shorter hover line, when the sheet's blurb is long
   reelTip.querySelector('em').style.display = k ? '' : 'none'; reelTip.querySelector('br').style.display = k ? '' : 'none';
   reelTip.classList.remove('on'); void reelTip.offsetWidth; reelTip.classList.add('on');
 }
@@ -1771,6 +1812,14 @@ function perfReport() {
     <div class="runtabs">${RUNS.map((r, i) => `<label for="perfrun${i + 1}">${r.tab}</label>`).join('')}</div>${RUNS.map(run).join('')}</div>
     <p class="fxnote">兩次都在桌機上用軟體繪製量測，幀率和停頓只代表那台電腦，這裡只列跟裝置無關的發現；遊戲名稱已拿掉，節點路徑與檔名是示意用的替代名稱。</p>`;
 }
+// the art-preflight reel: its full report for two slot games, one long picture each (reels/art-case*.webp), behind CSS
+// tabs like the perf reel. The pictures are de-identified by Derpy: no game or company names, file names are random stand-ins
+function artReport() {
+  const CASES = [['案例 1 · 輕量', 'reels/art-case1.webp', 1280, 7911], ['案例 2 · 重量級', 'reels/art-case2.webp', 1249, 8000]];
+  return `<div class="runs"><input type="radio" name="artrun" id="artrun1" checked><input type="radio" name="artrun" id="artrun2">
+    <div class="runtabs">${CASES.map(([t], i) => `<label for="artrun${i + 1}">${t}</label>`).join('')}</div>
+    ${CASES.map(([t, src, w, h], i) => `<div class="run r${i + 1}"><img class="longshot" src="${src}" width="${w}" height="${h}" loading="lazy" alt="art-preflight 報告：${t}"></div>`).join('')}</div>`;
+}
 // recordings go in ./reels/: src for one video, clips for a sequence (record with mock data: no game names, no internal hosts)
 const REELS = {
   model3d: {
@@ -1802,10 +1851,17 @@ const REELS = {
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
     html: perfReport(),
   },
+  art: {
+    t: 'art-preflight：美術交件前的健檢',
+    h: '交件前跑一次，不開遊戲就找出吃記憶體、拖慢載入、壓低幀率的美術資源，附可省多少；無損的直接修好，問題留在美術端解決。',
+    d: '讀 Spine、圖集、圖片、音效就算，不用開遊戲：列出問題在哪、算式和改法，能自動改的改完逐格比對畫面不變才寫出。下面是兩款老虎機的完整報告，往下滑看；遊戲名稱已拿掉，檔名是隨機的替代名稱。',
+    wide: true, link: 'https://github.com/derpyhsu/art-preflight', linkText: 'GitHub · clone 下來試試 ↗',
+    html: artReport(),
+  },
 };
 const sheet = document.getElementById('sheet'), sheetBody = sheet.querySelector('.body');
 const derpyMini = '<div class="derpy"><i>D</i><i>E</i><i>R</i><i>P</i><i>Y</i></div>';
-function openSheet(html) { sheetBody.innerHTML = html; sheet.classList.add('on'); }
+function openSheet(html, wide = false) { sheetBody.innerHTML = html; sheet.classList.toggle('wide', wide); sheet.classList.add('on'); }   // wide: long report pictures, read near 1:1
 function closeSheet() { sheet.classList.remove('on'); setTimeout(() => { if (!sheet.classList.contains('on')) sheetBody.innerHTML = ''; }, 350); }
 sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.x')) closeSheet(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
@@ -1820,7 +1876,7 @@ function openReel(key) {
   const clips = r.clips?.length ? r.clips : (r.src ? [{ src: r.src, cap: '' }] : null);
   const soon = `<div class="soon">${derpyMini}<div>實錄準備中</div><small>會用示意資料錄製，不含遊戲名稱與內部網址。</small></div>`;
   const link = r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : '';
-  if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`); return; }
+  if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`, !!r.wide); return; }
   if (!clips) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${soon}</div>${link}`); return; }
   const steps = clips.map((c, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="${c.cap || i + 1}">${i + 1}</button>`).join('');
   openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen clips${r.tall ? ' tall' : ''}">${clipMedia(clips[0])}</div><div class="clipbar"><div class="steps">${steps}</div><p class="cap">${clips[0].cap || ''}</p></div>${link}`);

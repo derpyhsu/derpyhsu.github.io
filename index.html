@@ -97,6 +97,7 @@
   #sheet .paper { position: relative; width: min(720px, calc(100vw - 28px)); max-height: calc(100vh - 40px); overflow: auto; box-sizing: border-box; padding: 26px 26px 22px; background: var(--paper);
                   background-image: radial-gradient(rgba(120,90,50,.06) 1px, transparent 1.2px); background-size: 5px 5px; border-radius: 4px; box-shadow: 0 2px 0 #b9a582, 0 30px 60px -20px rgba(30,15,5,.7);
                   transform-origin: 50% 100%; transform: perspective(1000px) rotateX(-70deg); transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+  #sheet.wide .paper { width: min(1080px, calc(100vw - 28px)); }
   #sheet.on .paper { transform: perspective(1000px) rotateX(0) rotate(-.4deg); }
   #sheet .x { position: absolute; right: 12px; top: 10px; all: unset; cursor: pointer; font: 400 26px/1 sans-serif; color: #7a6450; position: absolute; right: 16px; top: 12px; }
   #sheet h2 { font: 900 26px/1.25 "Noto Serif TC", serif; margin: 0 0 6px; }
@@ -147,6 +148,9 @@
   #sheet .runtabs label:hover { color: #5c4a3c; background: #f4ecdc; }
   #sheet .run { display: none; }
   #perfrun1:checked ~ .r1, #perfrun2:checked ~ .r2 { display: block; }
+  #artrun1:checked ~ .r1, #artrun2:checked ~ .r2 { display: block; }
+  #artrun1:checked ~ .runtabs label[for="artrun1"], #artrun2:checked ~ .runtabs label[for="artrun2"] { color: var(--ink); background: #fbf8f1; box-shadow: inset 0 -3px 0 var(--coral, #d9654a); }
+  #sheet img.longshot { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 1px 0 #cdbd9f; background: #f6f5f2; }   /* art-preflight reports: one long picture, the sheet scrolls */
   #perfrun1:checked ~ .runtabs label[for="perfrun1"], #perfrun2:checked ~ .runtabs label[for="perfrun2"] { color: var(--ink); background: #fbf8f1; box-shadow: inset 0 -3px 0 var(--coral, #d9654a); }
   #perfrun1:focus-visible ~ .runtabs label[for="perfrun1"], #perfrun2:focus-visible ~ .runtabs label[for="perfrun2"] { outline: 2px solid #4f73a0; outline-offset: 2px; }
   #sheet .fxnote { font: 500 14px/1.6 "Noto Sans TC", sans-serif; color: #5c4a3c; margin: 12px 0 0; }

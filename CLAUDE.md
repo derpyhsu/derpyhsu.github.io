@@ -16,6 +16,8 @@
   - `REELS.perf`（`perfReport()`）：slot-page-perf 兩次實跑（案例 1 輕量、案例 2 重量級），用 CSS 分頁切換。數字取自 Derpy 給的兩份報告；遊戲名、公司名不放，節點路徑、檔名、UUID 都是編的示意名稱，不要貼回原始報告的文字。兩次都是軟體繪製，fps / 停頓不列。
   - 第 2 章投影機：點了在新分頁開 Lighthouse 分享簡報（`LINKS.lighthouse`，本帳號的 Claude artifact，需設為公開）。claude.ai artifact 不能被 iframe 嵌入，所以用新分頁。
   - 第 5 章「CPU / GPU 資源排查」白板：點了在新分頁開 Cocos Spin 效能分析簡報（本帳號 artifact，需設為公開；原檔已由 Derpy 去識別化，函式名稱保留）。hover 仍顯示原本的 tip。
+  - `REELS.art`（`artReport()`）：AI 章 slot-page-perf 左邊的 art-preflight 白板。點開是兩款老虎機的完整報告長圖（`reels/art-case1.webp` 輕量、`art-case2.webp` 重量級），CSS 分頁切換、往下滑看，彈窗用 `wide: true` 加寬到 1080px 讓字接近原尺寸。長圖是 Derpy 去識別化過的版本（無遊戲名、檔名隨機），白板上的數字取自案例 1。hover 顯示的是 `h`（工具的價值，一句話），彈窗副標是 `d`；其他 reel 沒有 `h` 就顯示 `d`。
+  - AI 章鏡頭（`POSES[5]`）為了讓兩塊白板都入鏡拉遠過（dist 45）。手機直式畫面太窄，art-preflight 白板會在左側畫面外。
   - `CONTACT`：聯絡彈窗。
   - 黃色閃光（`beacons`）：點了會開 reel 或連結的物件，右上角自動加一個一直閃的黃色光點，不加文字（Derpy 選的）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
   - 螢幕右上角的紙變色龍是 Derpy 真的養的「小島輝」，每章換色，是彩蛋，**不要在文案裡另外介紹牠**。
