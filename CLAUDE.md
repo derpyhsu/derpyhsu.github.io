@@ -18,7 +18,7 @@
   - 第 5 章「CPU / GPU 資源排查」白板：點了在新分頁開 Cocos Spin 效能分析簡報（本帳號 artifact，需設為公開；原檔已由 Derpy 去識別化，函式名稱保留）。hover 仍顯示原本的 tip。
   - `REELS.art`（`artReport()`）：AI 章 slot-page-perf 左邊的 art-preflight 白板。點開是兩款老虎機的完整報告長圖（`reels/art-case1.webp` 輕量、`art-case2.webp` 重量級），CSS 分頁切換、往下滑看，彈窗用 `wide: true` 加寬到 1080px 讓字接近原尺寸。長圖是 Derpy 去識別化過的版本（無遊戲名、檔名隨機），白板上的數字取自案例 1。hover 顯示的是 `h`（工具的價值，一句話），彈窗副標是 `d`；其他 reel 沒有 `h` 就顯示 `d`。
   - AI 章鏡頭（`POSES[5]`）為了讓兩塊白板都入鏡拉遠過（dist 45）。手機直式畫面太窄，art-preflight 白板會在左側畫面外。
-  - `REELS.model3d`：8 段，順序 Tripo → Blender ×2 → Cocos 3.3 ×4（particle ×3、地圖場景與 shader ×1）→ 3D 魚機遊戲。說明一律寫「階段：做了什麼」，同一階段用同一句（Derpy 要求統一命名）。素材都轉成 mp4（GIF 太大）。最後一段 `model3d-fish-game.mp4` 原片 3–6 秒有「永生寶可夢 · 水箭龜」橫幅，Derpy 選擇剪掉；片中其他怪物照原樣保留。
+  - `REELS.model3d`：8 段，順序 Tripo → Blender ×2 → Cocos 3.3 ×4（particle ×3、地圖場景與 shader ×1）→ 3D 魚機遊戲。說明一律寫「階段：做了什麼」，同一階段用同一句（Derpy 要求統一命名）。素材都轉成 mp4（GIF 太大）。第 1 段 Tripo 原片 1080×1080、角色偏下，已裁成 800×720 只留角色（上方的「Created With Tripo Studio」字樣和 QR code 一起裁掉）。最後一段 `model3d-fish-game.mp4` 原片 3–6 秒有「永生寶可夢 · 水箭龜」橫幅，Derpy 選擇剪掉；片中其他怪物照原樣保留。
   - 影片類彈窗（非直式）用加寬的 1080px 彈窗，畫面高度 min(62vh, 640px)；直式（`tall`）維持 720px。影片以原尺寸置中、超過才等比縮小，播放區背景透明（不要黑框）：完整顯示、不裁切、不放大超過原尺寸（Derpy 不要被縮放的感覺）；`lift` 裁切放大不要再用。
   - `CONTACT`：聯絡彈窗。
   - 紅色閃光（`beacons`）：點了會開 reel、連結或聯絡彈窗的物件，右上角自動加一個一直閃的紅色光點，不加文字（原本是黃色，Derpy 反映在紙上幾乎看不到，改紅色）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
