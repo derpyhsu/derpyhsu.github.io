@@ -1820,7 +1820,7 @@ function perfReport() {
     ${r.items.map(([p, lv, t, fix], k) => `<details class="acc"${k ? '' : ' open'}><summary><i class="pb ${lv}">${p}</i><span>${t}</span></summary><div class="body"><div class="k">建議</div><p>${fix}</p></div></details>`).join('')}</div>`;
   return `<div class="runs"><input type="radio" name="perfrun" id="perfrun1" checked><input type="radio" name="perfrun" id="perfrun2">
     <div class="runtabs">${RUNS.map((r, i) => `<label for="perfrun${i + 1}">${r.tab}</label>`).join('')}</div>${RUNS.map(run).join('')}</div>
-    <p class="fxnote">兩次都在桌機上用軟體繪製量測，幀率和停頓只代表那台電腦，這裡只列跟裝置無關的發現；遊戲名稱已拿掉，節點路徑與檔名是示意用的替代名稱。</p>`;
+    <p class="fxnote">兩次都在桌機上用軟體繪製量測，幀率和停頓只代表那台電腦，這裡只列跟裝置無關的發現。</p>`;
 }
 // the art-preflight reel: its full report for two slot games, one long picture each (reels/art-case*.webp), behind CSS
 // tabs like the perf reel. The pictures are de-identified by Derpy: no game or company names, file names are random stand-ins
@@ -1863,7 +1863,7 @@ const REELS = {
   },
   perf: {
     t: 'slot-page-perf 實跑', cta: '▶ 看報告',
-    d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是兩款老虎機的實跑，已拿掉遊戲名稱，節點路徑與檔名換成示意名稱；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
+    d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是兩款老虎機的實跑；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
     html: perfReport(),
   },
