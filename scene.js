@@ -683,7 +683,7 @@ const profPaint = (P) => {
   txt(P, '2048²', 0.6 + 1.9 - 0.02, 4.42, 0.13, C.ink, { font: MONO, weight: 700, align: 'right' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([5, 5], H.popup(queuePts, profPaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'link', url: 'https://claude.ai/artifact/Rot6HqzQUdQpMq4ZtcGeBC', say: '分享簡報：FPS 與 CPU 效能排查 ↗', tip: { t: 'CPU / GPU 資源排查', d: '用 Chrome DevTools 讀火焰圖，追到主執行緒的 long task 來自 Cocos 原生下載、解碼、上傳同時併發；在 iPhone 上用 Safari 側錄 GPU 記憶體，發現 Spine 貼圖占最多，再逐一找出尺寸過大的圖資，例如一張小圖卻用了 2048 × 2048。' } });
+put([5, 5], H.popup(queuePts, profPaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'link', url: 'https://claude.ai/artifact/Rot6HqzQUdQpMq4ZtcGeBC', say: '分享簡報：FPS 與 CPU 效能排查 ↗', tip: { t: 'CPU / GPU 資源排查', cta: '簡報 ↗ 開新分頁', d: '用 Chrome DevTools 讀火焰圖，追到主執行緒的 long task 來自 Cocos 原生下載、解碼、上傳同時併發；在 iPhone 上用 Safari 側錄 GPU 記憶體，發現 Spine 貼圖占最多，再逐一找出尺寸過大的圖資，例如一張小圖卻用了 2048 × 2048。' } });
 
 // ================================================================================================================
 // CHAPTER 5: the investor pulls out: the machines fold, a box of notes stays on the desk
@@ -740,7 +740,7 @@ const coachPoster = posterPaint('#f4e3da', (P) => {
   txt(P, 'Android 先', 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
 }, 'coach-booking', '教練約課 App · 個人專案', '製作中');
 const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu', lighthouse: 'https://claude.ai/artifact/AMC1QzT9kZ6sS6dk3ojkBJ' };
-put([7, 7], H.popup(easelPts, stockPoster, { x: 7.6, z: -3.8, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗' });
+put([7, 7], H.popup(easelPts, stockPoster, { x: 7.6, z: -3.8, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗', tip: { t: 'stock-backtest', d: '為自己投資寫的台股選股策略回測，線上運行中：每晚自動更新，結果推播到 Telegram。', cta: 'GitHub ↗ 開新分頁' } });
 put([7, 7], H.popup(easelPts, coachPoster, { x: 9.6, z: -8.0, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach' });   // opens its reel; GitHub is linked inside
 
 // the hero of this chapter: slot-page-perf, printed like one of its own reports
@@ -825,7 +825,7 @@ const cardPaint = (P) => {
   txt(P, 'github.com/derpyhsu', -2.3, 1.1, 0.22, C.blueD, { font: MONO, weight: 700, align: 'left' });
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
 };
-put(9, H.popup(cardPts, cardPaint, { x: 5.2, z: 4.2, yaw: -0.12 }), 0.3, { kind: 'contact' });
+put(9, H.popup(cardPts, cardPaint, { x: 5.2, z: 4.2, yaw: -0.12 }), 0.3, { kind: 'contact', tip: { t: '聯絡方式', d: 'Email、電話與 GitHub；正在找全職機會，歡迎來信或來電。', cta: '✉ 打開' } });
 
 // ================================================================================================================
 // the live screen
@@ -1029,7 +1029,7 @@ const projPaint = (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.slate); seg(g, 0, 1.9, -1.0, 0, 0.12); seg(g, 0, 1.9, 1.0, 0, 0.12); D.rect(g, -0.08, 1.7, 0.16, 3.2); D.rect(g, -2.75, 4.85, 5.5, 0.22, 0.08); g.fillStyle = ink('#f7f3ea'); D.rect(g, -2.55, 1.85, 5.1, 3.05); });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 6 });
 };
-const proj = put([2, 2], H.popup(projPts, projPaint, { x: -13.5, z: -2.6, yaw: 0.42, scale: 1.1 }), 0.65, { kind: 'link', url: LINKS.lighthouse, say: '分享簡報：Lighthouse 體驗指標 ↗' });
+const proj = put([2, 2], H.popup(projPts, projPaint, { x: -13.5, z: -2.6, yaw: 0.42, scale: 1.1 }), 0.65, { kind: 'link', url: LINKS.lighthouse, say: '分享簡報：Lighthouse 體驗指標 ↗', tip: { t: 'Lighthouse 體驗指標分享', d: '跨部門分享的簡報：用白話講網頁為什麼會卡、Lighthouse 怎麼看，以及用 GTM、GA4 埋點看使用者在哪一步離開。', cta: '簡報 ↗ 開新分頁' } });
 const SLIDES = [
   ['跨部門分享 · 第 5 場', '網頁為什麼會「卡」？', ['給客服、營運、設計的白話版'], 'title'],
   ['Lighthouse 是什麼', '幫網頁做健康檢查', ['效能', '無障礙', '最佳做法', 'SEO'], 'rings'],
@@ -1677,7 +1677,8 @@ function showReelTip(info) {   // a recording's title and blurb, or a card's own
   if (!tip) { reelTip.classList.remove('on'); reelH = null; return; }
   if (reelH === info.h) return;
   reelH = info.h; reelTip.querySelector('b').textContent = tip.t; reelTip.querySelector('span').textContent = tip.h || tip.d;   // h: a shorter hover line, when the sheet's blurb is long
-  reelTip.querySelector('em').style.display = k ? '' : 'none'; reelTip.querySelector('br').style.display = k ? '' : 'none';
+  const cta = tip.cta || (k ? '▶ 看實錄' : info.kind === 'link' ? '開新分頁 ↗' : '');   // everything clickable says what a click does
+  reelTip.querySelector('em').textContent = cta; reelTip.querySelector('em').style.display = cta ? '' : 'none'; reelTip.querySelector('br').style.display = cta ? '' : 'none';
   reelTip.classList.remove('on'); void reelTip.offsetWidth; reelTip.classList.add('on');
 }
 addEventListener('pointermove', (e) => {
@@ -1855,13 +1856,13 @@ const REELS = {
     link: LINKS.coach, linkText: 'GitHub ↗',
   },
   perf: {
-    t: 'slot-page-perf 實跑',
+    t: 'slot-page-perf 實跑', cta: '▶ 看報告',
     d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是兩款老虎機的實跑，已拿掉遊戲名稱，節點路徑與檔名換成示意名稱；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
     html: perfReport(),
   },
   art: {
-    t: 'art-preflight：美術交件前的健檢',
+    t: 'art-preflight：美術交件前的健檢', cta: '▶ 看報告',
     h: '交件前跑一次，不開遊戲就找出吃記憶體、拖慢載入、壓低幀率的美術資源，附可省多少；無損的直接修好，問題留在美術端解決。',
     d: '讀 Spine、圖集、圖片、音效就算，不用開遊戲：列出問題在哪、算式和改法，能自動改的改完逐格比對畫面不變才寫出。下面是兩款老虎機的完整報告，往下滑看；遊戲名稱已拿掉，檔名是隨機的替代名稱。',
     wide: true, link: 'https://github.com/derpyhsu/art-preflight', linkText: 'GitHub · clone 下來試試 ↗',
@@ -1906,28 +1907,28 @@ document.getElementById('talk').addEventListener('click', () => openSheet(CONTAC
 // clickable at a glance; it breathes, stays on, and is skipped while its chapter is hidden
 const BEACON_TEX = (() => {   // a warm glint: a soft yellow glow with a four-point sparkle
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, 'rgba(255,252,236,1)'); r.addColorStop(0.12, 'rgba(255,226,120,0.95)'); r.addColorStop(0.36, 'rgba(244,184,64,0.38)'); r.addColorStop(1, 'rgba(244,184,64,0)');
+  r.addColorStop(0, 'rgba(255,120,100,1)'); r.addColorStop(0.22, 'rgba(226,52,40,1)'); r.addColorStop(0.3, 'rgba(214,48,36,0.55)'); r.addColorStop(1, 'rgba(214,48,36,0)');   // red with a solid core: yellow vanished on the warm paper
   g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   g.globalCompositeOperation = 'lighter';
   for (const [w, len, a] of [[3.2, 58, 0.9], [2.0, 34, 0.55]]) for (let k = 0; k < (a > 0.6 ? 2 : 4); k++) {   // two long rays, then four short ones
     g.save(); g.translate(64, 64); g.rotate(k * Math.PI / (a > 0.6 ? 2 : 4) + (a > 0.6 ? 0 : Math.PI / 4));
-    const l = g.createLinearGradient(-len, 0, len, 0); l.addColorStop(0, 'rgba(255,214,110,0)'); l.addColorStop(0.5, `rgba(255,246,214,${a})`); l.addColorStop(1, 'rgba(255,214,110,0)');
+    const l = g.createLinearGradient(-len, 0, len, 0); l.addColorStop(0, 'rgba(236,72,52,0)'); l.addColorStop(0.5, `rgba(255,226,216,${a})`); l.addColorStop(1, 'rgba(236,72,52,0)');
     g.fillStyle = l; g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -w, len, 0); g.quadraticCurveTo(0, w, -len, 0); g.fill(); g.restore();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 const beacons = [];
 for (const info of new Set(picks.map((o) => o.userData.pick))) {
-  if (!(reelOf(info) || info.kind === 'link')) continue;
+  if (!(reelOf(info) || info.kind === 'link' || info.kind === 'contact')) continue;
   const card = info.h.pivot.children[0]; card.updateMatrixWorld(true);
   const inv = card.matrixWorld.clone().invert(), box = new THREE.Box3(), m4 = new THREE.Matrix4();
   card.traverse((m) => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld))); });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: BEACON_TEX, transparent: true, depthWrite: false, toneMapped: false }));
-  s.userData.k = 0.9 / card.scale.x; s.scale.setScalar(s.userData.k);   // ~0.9 world units across, glow included
+  s.userData.k = 1.5 / card.scale.x; s.scale.setScalar(s.userData.k);   // ~0.9 world units across, glow included
   s.position.set(box.max.x - 0.62 / card.scale.x, box.max.y - 0.62 / card.scale.x, box.max.z + 0.35 / card.scale.x);   // in front of the print so the card never clips it, and inside its edge: over the far background the lens would blur the glow away
   card.add(s); beacons.push([info.h, s, beacons.length * 1.7]);
 }
-H.onStep((t) => { for (const [h, s, o] of beacons) { if (!h.group.visible) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + o), 2); s.scale.setScalar(s.userData.k * (0.75 + 0.4 * k)); s.material.opacity = 0.55 + 0.45 * k; s.material.rotation = 0.25 * Math.sin(t * 0.7 + o); } });   // twinkles: mostly soft, a brief bright flash
+H.onStep((t) => { for (const [h, s, o] of beacons) { if (!h.group.visible) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + o), 2); s.scale.setScalar(s.userData.k * (0.75 + 0.4 * k)); s.material.opacity = 0.75 + 0.25 * k; s.material.rotation = 0.25 * Math.sin(t * 0.7 + o); } });   // twinkles: mostly soft, a brief bright flash
 
 // warm up behind the loading screen: upload every print and compile every shader now, so no page turn stalls on a
 // first-time texture upload or shader compile later

@@ -19,7 +19,8 @@
   - `REELS.art`（`artReport()`）：AI 章 slot-page-perf 左邊的 art-preflight 白板。點開是兩款老虎機的完整報告長圖（`reels/art-case1.webp` 輕量、`art-case2.webp` 重量級），CSS 分頁切換、往下滑看，彈窗用 `wide: true` 加寬到 1080px 讓字接近原尺寸。長圖是 Derpy 去識別化過的版本（無遊戲名、檔名隨機），白板上的數字取自案例 1。hover 顯示的是 `h`（工具的價值，一句話），彈窗副標是 `d`；其他 reel 沒有 `h` 就顯示 `d`。
   - AI 章鏡頭（`POSES[5]`）為了讓兩塊白板都入鏡拉遠過（dist 45）。手機直式畫面太窄，art-preflight 白板會在左側畫面外。
   - `CONTACT`：聯絡彈窗。
-  - 黃色閃光（`beacons`）：點了會開 reel 或連結的物件，右上角自動加一個一直閃的黃色光點，不加文字（Derpy 選的）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
+  - 紅色閃光（`beacons`）：點了會開 reel、連結或聯絡彈窗的物件，右上角自動加一個一直閃的紅色光點，不加文字（原本是黃色，Derpy 反映在紙上幾乎看不到，改紅色）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
+  - 能點開東西的物件 hover 一定要有說明：reel 用 `t` / `d`（或 `h`），連結和聯絡卡用 `info.tip = { t, d, cta }`。`cta` 是說明框底下的行動標籤（reel 預設「▶ 看實錄」、連結預設「開新分頁 ↗」）。
   - 螢幕右上角的紙變色龍是 Derpy 真的養的「小島輝」，每章換色，是彩蛋，**不要在文案裡另外介紹牠**。
 - `index.html`：字卡、右側目錄、聯絡按鈕、彈窗、loading（DERPY 字卡）。
 - `harness.js`、`lib/`：Papercraft 工具組，有少量標註過的修改（`H.setPixelCap`、PCSS 取樣數、MSAA samples）。
