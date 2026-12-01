@@ -1836,8 +1836,8 @@ const REELS = {
     t: 'AI + Tripo + Blender：3D 角色流程',
     d: 'Tripo 生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、調整 shader 風格 → 套進 3D 魚機遊戲，配上出場動畫與特效。',
     clips: [   // captions all read "stage: what was done", so the same stage reads the same way
-      { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo：生成 3D 模型', lift: 1.28 },
-      { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫', lift: 1.22 },
+      { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo：生成 3D 模型' },
+      { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-blender-bride.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-blender-football.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-blender-fighter.mp4', cap: 'Blender：綁骨架、調整動畫' },
