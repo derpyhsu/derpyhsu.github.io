@@ -43,12 +43,14 @@ const MOOD_SET = {
     post: { exposure: 0.86, tint: [1.02, 0.995, 0.975], saturation: 0.97, haze: '#ecdcc0' } },
 };
 
+// phones are fill-bound: a smaller shadow map, fewer soft-shadow and blur taps (MSAA stays: on phone tile GPUs it is cheap)
+const PHONE = matchMedia('(pointer: coarse)').matches;
 const H = createHarness({
   ground: C.ground, stock: '#f3ece0', bounds: { x0: -42, x1: 42, z0: -36, z1: 18 },
   view: { pitch: 40, dist: 25, target: [0, 3.4, -0.6], fov: 28, yaw: 12 },
   autoOpen: false, roam: true, mood: 'night', moods: MOOD_SET,
-  light: { ground: '#a8957a', leak: '#9a6440', shadowExtent: 38, distance: 90, mapSize: 2048, target: new THREE.Vector3(0, 0, -6) },
-  lens: { taps: 16, samples: 2, haze: '#d9ccb2', hazeStart: 40, hazeEnd: 110, hazeAmount: 0.22, focusBand: 0.36, ramp: 0.34, maxBlur: 12, vignette: 0.05, greenDesat: 0.1 },
+  light: { ground: '#a8957a', leak: '#9a6440', shadowExtent: 38, distance: 90, mapSize: PHONE ? 1024 : 2048, target: new THREE.Vector3(0, 0, -6), ...(PHONE ? { blockerSamples: 4, filterSamples: 8 } : {}) },
+  lens: { taps: PHONE ? 10 : 16, samples: 2, haze: '#d9ccb2', hazeStart: 40, hazeEnd: 110, hazeAmount: 0.22, focusBand: 0.36, ramp: 0.34, maxBlur: 12, vignette: 0.05, greenDesat: 0.1 },
 });
 
 // ---- helpers ----------------------------------------------------------------------------------------------------
@@ -1589,12 +1591,12 @@ function burst(origin) {
   }
 }
 function clearConfetti() { for (const c of confetti) H.scene.remove(c.m); confetti.length = 0; }
-let lastScreen = -1, lastTick = 0, lastFishDraw = -1, lastLive = -1;
+let lastScreen = -1, lastScreenKey = null, lastTick = 0, lastFishDraw = -1, lastLive = -1;
 const allPieces = pieces.map(({ h }) => h);
 // ---- performance: shadows re-render only while something moves; the pixel ratio follows the frame rate ---------------
 H.renderer.shadowMap.autoUpdate = false;
 let lastShadow = -1, perfT0 = -1, perfN = 0, steadyUp = 0;
-const PR0 = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.25 : 2);   // phones fill-bound at 1.25; desktops keep the sharp 2x they always had
+const PR0 = Math.min(devicePixelRatio || 1, PHONE ? 1.25 : 2);   // phones fill-bound at 1.25; desktops keep the sharp 2x they always had
 let prCap = PR0;
 H.setPixelCap?.(prCap);
 function governor(t) {
@@ -1611,13 +1613,16 @@ H.onStep((t, dt) => {
   governor(t);
   let busy = !!glide || wobbles.size > 0 || confetti.some((c) => !c.rest);
   for (const h of allPieces) { h.group.visible = h.p > 0.002 || (h.open === 1 && !h.pending); if (!busy && h.group.visible && h.p > 0.002 && h.p < 0.999) busy = true; }
-  if (busy || t - lastShadow > 1 / 4) { H.renderer.shadowMap.needsUpdate = true; lastShadow = t; }   // idle: the bots' sway and the turning fish need only a few shadow updates a second   // a piece folded away is out of the book until its page turns
+  if ((busy && (!PHONE || t - lastShadow > 1 / 30)) || t - lastShadow > 1 / 4) { H.renderer.shadowMap.needsUpdate = true; lastShadow = t; }   // phones: moving shadows at 30 Hz   // idle: the bots' sway and the turning fish need only a few shadow updates a second   // a piece folded away is out of the book until its page turns
   for (const [h, w] of wobbles) { const e = t - w.t0; if (e > 1.6) { wobbles.delete(h); continue; } h.pivot.rotation.x += w.amp * Math.sin(e * 17) * Math.exp(-e * 3.6); }
   if (t - lastTick > 0.55 && (screenMode === 'odds')) {
     lastTick = t; const i = Math.floor(Math.random() * odds.length), j = Math.floor(Math.random() * 3), d = (Math.random() - 0.5) * 0.3;
     odds[i][j] = Math.max(1.05, odds[i][j] + d); flash[i][j] = d > 0 ? t : -t;
   }
-  if (t - lastScreen > 1 / 20) { lastScreen = t; drawScreen(t); }
+  if (t - lastScreen > 1 / 20) {   // the terminal modes only change when the cursor blinks: skip the redraw and the 720 x 428 upload otherwise
+    const key = screenMode === 'night' ? 'n' + (Math.floor(t * 2) % 2) : (screenMode === 'off' || screenMode === 'bye') ? screenMode : null;
+    if (key === null || key !== lastScreenKey) { lastScreen = t; lastScreenKey = key; drawScreen(t); }
+  }
   if (t - lastFishDraw > 1 / 24) { lastFishDraw = t; if (slot.group.visible) drawSlot(t); if (fish.group.visible) drawFish(t); }
   if (slot.group.visible) { stepSlot(dt); stepLever(t); }
   if (t - lastLive > 1 / 15) { lastLive = t; for (const l of lives) if (l.h.group.visible) { l.fn(l.L.g, l.L.c.width, l.L.c.height, t); l.L.tex.needsUpdate = true; } }
