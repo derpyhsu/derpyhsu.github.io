@@ -99,7 +99,8 @@
                   transform-origin: 50% 100%; transform: perspective(1000px) rotateX(-70deg); transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
   #sheet.wide .paper { width: min(1080px, calc(100vw - 28px)); }
   #sheet.wide .screen.clips { aspect-ratio: auto; height: min(62vh, 640px); }
-  #sheet .screen.clips video, #sheet .screen.clips img { object-fit: scale-down; }   /* clips come in many sizes: show each whole, never enlarged past its own size */   /* the bigger sheet: the clip area grows with it but always leaves room for the caption */
+  #sheet .screen.clips { background: transparent; place-items: center; }   /* no black frame: the paper shows around a clip smaller than the viewer */
+  #sheet .screen.clips video, #sheet .screen.clips img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; background: transparent; border-radius: 4px; }   /* clips come in many sizes: each shows whole, centred, never enlarged past its own size */   /* the bigger sheet: the clip area grows with it but always leaves room for the caption */
   #sheet.on .paper { transform: perspective(1000px) rotateX(0) rotate(-.4deg); }
   #sheet .x { position: absolute; right: 12px; top: 10px; all: unset; cursor: pointer; font: 400 26px/1 sans-serif; color: #7a6450; position: absolute; right: 16px; top: 12px; }
   #sheet h2 { font: 900 26px/1.25 "Noto Serif TC", serif; margin: 0 0 6px; }
