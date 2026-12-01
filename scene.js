@@ -1834,12 +1834,13 @@ function artReport() {
 const REELS = {
   model3d: {
     t: 'AI + Tripo + Blender：3D 角色流程',
-    d: '從 Tripo 生成、Blender 綁骨走路，到放進 Cocos 3.3。',
+    d: '從 Tripo 生成、Blender 綁骨走路、放進 Cocos 3.3，到套進 3D 魚機遊戲的出場動畫與特效。',
     clips: [
       { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo 生成 3D 模型', lift: 1.28 },
       { src: 'reels/model3d-blender-rig.gif', cap: '在 Blender 中拉骨架及調整動畫細節', lift: 1.22 },
       { src: 'reels/model3d-cocos-ogre.gif', cap: 'Cocos 3.3：調整角色並加上對應的 particle' },
       { src: 'reels/model3d-cocos-particles.gif', cap: 'Cocos 3.3：調整角色並加上對應的 particle' },
+      { src: 'reels/model3d-fish-game.mp4', cap: '套進 3D 魚機遊戲：配上出場動畫，編排對應的特效' },
     ],
   },
   coach: {
