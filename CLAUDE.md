@@ -14,6 +14,7 @@
   - `put(range, hinge, delay, info)`：把物件註冊到章節範圍。物件的範圍是用舊的 10 章編號寫的，`put` 內的 `FROM8` / `TO8` 會轉成 8 章，新物件照同樣慣例或直接寫好範圍即可。
   - `REELS`：點開的影片 / GIF 彈窗，素材放 `reels/`。沒有素材也沒有連結的 reel，`reelOf` 會讓它點不開（刻意的，避免半成品）。
   - `CONTACT`：聯絡彈窗。
+  - 黃色閃光（`beacons`）：點了會開 reel 或連結的物件，右上角自動加一個一直閃的黃色光點，不加文字（Derpy 選的）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
   - 螢幕右上角的紙變色龍是 Derpy 真的養的「小島輝」，每章換色，是彩蛋，**不要在文案裡另外介紹牠**。
 - `index.html`：字卡、右側目錄、聯絡按鈕、彈窗、loading（DERPY 字卡）。
 - `harness.js`、`lib/`：Papercraft 工具組，有少量標註過的修改（`H.setPixelCap`、PCSS 取樣數、MSAA samples）。
