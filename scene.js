@@ -1,4 +1,4 @@
-// Derpy's portfolio: a pop-up-book paper office that grows with a career (8 scenes, plus my chameleon on the monitor).
+// Derpy's portfolio: a pop-up-book paper office that grows with a career (9 scenes, plus my chameleon on the monitor).
 // Built on the Papercraft skill (MIT, xikhar/papercraft): harness.js and lib/ are the skill's files, with small marked edits (portfolio edit: ...).
 //
 // PAPER SPEC
@@ -80,12 +80,20 @@ const pieces = [];
 const picks = [];
 const pickOf = (h) => { let r = null; h.group.traverse((o) => { if (!r && o.userData.pick) r = o.userData.pick; }); return r; };
 // pieces were authored for 10 chapters; the two bridge chapters (3: org change, 6: closure) were folded into their
-// neighbours, so authored chapter numbers map onto the 8 that remain (a range inside a removed chapter never shows)
-const FROM8 = [0, 1, 2, 3, 3, 4, 5, 5, 6, 7], TO8 = [0, 1, 2, 2, 3, 4, 4, 5, 6, 7];
+// neighbours, and the side-projects chapter (PERSONAL) was added after the third job, so authored chapter numbers map onto
+// the 9 there are now (a range inside a removed chapter never shows). An authored piece whose range runs across PERSONAL
+// skips it, unless it is part of my desk at home (HOME, set where that chapter is built)
+const PERSONAL = 6;
+const FROM8 = [0, 1, 2, 3, 3, 4, 5, 5, 7, 8], TO8 = [0, 1, 2, 2, 3, 4, 4, 5, 7, 8];
 const put = (range, h, delay, info = null) => {
   let [from, to] = Array.isArray(range) ? range : [range, 99];
   if (from <= 9) from = FROM8[from]; if (to <= 9) to = TO8[to];
-  pieces.push({ h, delay, from, to, on: false });
+  return putAt(from, to, h, delay, info, from < PERSONAL && to > PERSONAL ? PERSONAL : -1);
+};
+// a piece placed by the chapter numbers in use now (no mapping); skip: one chapter inside the range it sits out
+const shows = (q, n) => n >= q.from && n <= q.to && n !== q.skip;
+const putAt = (from, to, h, delay, info = null, skip = -1) => {
+  pieces.push({ h, delay, from, to, skip, on: false });
   if (info) { info.h = h; h.group.traverse((o) => { if (o.isMesh) { o.userData.pick = info; picks.push(o); } }); }
   return h;
 };
@@ -211,7 +219,7 @@ scrMesh.userData.pick = { kind: 'monitor', h: monitor }; picks.push(scrMesh);
 const cham = { c: document.createElement('canvas'), col: new THREE.Color('#5aa36b'), to: new THREE.Color(), tongue: -9, look: 0, blink: 3, last: -1, msg: 0 };
 cham.c.width = 384; cham.c.height = 224;
 cham.tex = new THREE.CanvasTexture(cham.c); cham.tex.colorSpace = THREE.SRGBColorSpace;
-const CHAM_COL = ['#4f9a62', '#7cbf5a', '#3f9a8c', '#c9a23a', '#d0703f', '#4f86b8', '#8a6fb8', '#5aa36b'];
+const CHAM_COL = ['#4f9a62', '#7cbf5a', '#3f9a8c', '#c9a23a', '#d0703f', '#4f86b8', '#c9604f', '#8a6fb8', '#5aa36b'];
 const CHAM_SAYS = ['我是小島輝，Derpy 養的變色龍', '換章節，我也換個顏色', '（盯著你的游標）', '今天有蟋蟀嗎？'];
 const chamMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.12), new THREE.MeshStandardMaterial({ map: cham.tex, transparent: true, alphaTest: 0.4, roughness: 0.9 }));
 chamMesh.position.set(1.5, 4.34, 0.07); chamMesh.scale.setScalar(1.3);
@@ -291,7 +299,7 @@ const plantPaint = (P) => {
   });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
 };
-onDesk(0, plantPts(1.6), plantPaint, -3.3, -3.4, 1.2, { kind: 'plant' }, { cross: true, yaw: 0.5 });
+const deskPlant = onDesk(0, plantPts(1.6), plantPaint, -3.3, -3.4, 1.2, { kind: 'plant' }, { cross: true, yaw: 0.5 });
 const bigPlant = put(0, H.popup(plantPts(4.2), plantPaint, { x: -6.8, z: -1.2, cross: true, scale: 1.0 }), 0.3, { kind: 'plant' });
 
 // ================================================================================================================
@@ -740,8 +748,9 @@ const coachPoster = posterPaint('#f4e3da', (P) => {
   txt(P, 'Android 先', 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
 }, 'coach-booking', '教練約課 App · 個人專案', '製作中');
 const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu', lighthouse: 'https://claude.ai/artifact/AMC1QzT9kZ6sS6dk3ojkBJ' };
-put([7, 7], H.popup(easelPts, stockPoster, { x: 7.6, z: -3.8, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗', tip: { t: 'stock-backtest', d: '為自己投資寫的台股選股策略回測，線上運行中：每晚自動更新，結果推播到 Telegram。', cta: 'GitHub ↗ 開新分頁' } });
-put([7, 7], H.popup(easelPts, coachPoster, { x: 9.6, z: -8.0, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach' });   // opens its reel; GitHub is linked inside
+const stockEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, stockPoster, { x: 6.9, z: -3.6, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗', tip: { t: 'stock-backtest', d: '為自己投資寫的台股選股策略回測，線上運行中：每晚自動更新，結果推播到 Telegram。', cta: 'GitHub ↗ 開新分頁' } });
+const coachEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, coachPoster, { x: 8.6, z: -7.6, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach' });   // opens its reel; GitHub is linked inside
+// (both posters stand in the side-projects chapter, built further down)   // opens its reel; GitHub is linked inside
 
 // the hero of this chapter: slot-page-perf, printed like one of its own reports
 const boardPts = draw((g) => { D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); }, 7.9, 7.1, 'perfBoard');
@@ -811,6 +820,41 @@ const artPaint = (P) => {
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
 put([7, 7], H.popup(boardPts, artPaint, { x: -16.6, z: -8.8, yaw: 0.3, scale: 1.1 }), 0.5, { kind: 'artboard', reel: 'art' });
+
+// a metronome: the Cocos 2.4 frame limiter I rewrote so every frame lands on a screen refresh. Its pendulum swings evenly
+// (a group on the card's front, like the slot's lever); the scale on its face reads in Hz instead of beats
+const metroPts = draw((g) => { D.rect(g, -1.65, 0, 3.3, 0.38, 0.06); D.poly(g, [[-1.45, 0.3], [1.45, 0.3], [0.78, 4.45], [-0.78, 4.45]]); D.rect(g, -0.95, 4.35, 1.9, 0.32, 0.1); }, 3.5, 4.8, 'metronome');
+const metroPaint = (P) => {
+  woodPrint(C.wood)(P);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.woodD); D.rect(g, -1.65, 0, 3.3, 0.38, 0.06); D.rect(g, -0.95, 4.35, 1.9, 0.32, 0.1);
+    g.fillStyle = ink(C.wood); D.poly(g, [[-1.45, 0.3], [1.45, 0.3], [0.78, 4.45], [-0.78, 4.45]]);
+    g.fillStyle = ink(C.cream); D.poly(g, [[-0.92, 1.25], [0.92, 1.25], [0.52, 4.0], [-0.52, 4.0]]);
+  });
+  P.draw((g) => {   // the tempo scale, in refresh rates, and the slot the pendulum swings in front of
+    g.fillStyle = P2.rgba(C.ink, 0.12); g.fillRect(-0.07, 1.35, 0.14, 2.55);
+    g.strokeStyle = P2.rgba(C.ink, 0.7); g.lineWidth = 0.025;
+    for (let k = 0; k <= 12; k++) { const y = 1.45 + k * 0.2, w = k % 3 ? 0.1 : 0.2; g.beginPath(); g.moveTo(-0.16 - w, y); g.lineTo(-0.16, y); g.stroke(); }
+    g.fillStyle = C.coral; g.beginPath(); g.arc(0, 0.82, 0.2, 0, 7); g.fill();
+  });
+  [['240', 3.85], ['144', 3.25], ['120', 2.65], ['75', 2.05], ['60', 1.45]].forEach(([s, y]) => txt(P, s, -0.42, y, 0.13, C.ink, { font: MONO, weight: 700, align: 'right' }));
+  txt(P, 'Hz', 0.42, 3.85, 0.12, '#5c4a3c', { font: MONO, weight: 700 });
+  txt(P, 'vsync', 0, 0.19, 0.16, C.cream, { font: MONO, weight: 700 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 7 });
+};
+const metro = put([7, 7], H.popup(metroPts, metroPaint, PHONE ? { x: -5.0, z: -4.2, yaw: 0.25, scale: 0.85 } : { x: 7.0, z: -5.6, yaw: -0.36, scale: 1.05 }), 0.85, { kind: 'metro', reel: 'vsync' });   // a phone's narrow frame cuts the right side off: there it stands left of the desk
+const metroArm = new THREE.Group();
+metroArm.position.set(0, 0.82, 0.1);
+{
+  const mat = (c) => paperMaterial({ color: c, map: H.paper.map });
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.45, 10), mat(C.slate)); rod.position.y = 1.72;
+  const weight = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.14), mat(C.mustard)); weight.position.y = 2.35;
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 18), mat(C.ink)); hub.rotation.x = Math.PI / 2;
+  metroArm.add(rod, weight, hub);
+  const info = pickOf(metro);   // the same pick as the card: one hover tip, one beacon
+  metroArm.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.pick = info; picks.push(o); } });
+}
+metro.pivot.children[0].add(metroArm);
 
 // ================================================================================================================
 // CHAPTER 7: a calling card
@@ -938,6 +982,22 @@ function drawScreen(t) {
     g.font = `700 15px ${MONO}`; g.fillStyle = '#9fb3bf'; g.fillText('JS Allocations · 占比', gx, gy + gh + 58);
     const rows = fixed ? [['Spine 動畫實例', 0.34], ['Label 文字貼圖', 0.22], ['轉輪符號節點', 0.18]] : [['轉輪符號節點', 0.82], ['Label 文字貼圖', 0.55], ['Spine 動畫實例', 0.4]];
     rows.forEach(([n, v], i) => { const y = gy + gh + 84 + i * 26; g.font = `500 15px ${SANS}`; g.fillStyle = '#d8cdb8'; g.fillText(n, gx, y); g.fillStyle = i === 0 && !fixed ? '#d9654a' : '#3e9a72'; g.fillRect(gx + 150, y - 8, (gw - 160) * v, 16); });
+  } else if (screenMode === 'photo') {
+    // a photo being edited at home: the picture, its histogram, a few sliders easing toward where I want them
+    g.fillStyle = '#1d2024'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
+    const px = 18, py = 18, pw = 470, ph = Hh - 36, k = 0.5 + 0.5 * Math.sin(t * 0.6);
+    const sky = g.createLinearGradient(0, py, 0, py + ph); sky.addColorStop(0, `rgb(${240 - k * 30},${190 - k * 40},${140 - k * 50})`); sky.addColorStop(1, `rgb(${230 + k * 10},${130 - k * 20},${95 - k * 25})`);
+    g.fillStyle = sky; g.fillRect(px, py, pw, ph);
+    g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(px + pw * 0.68, py + ph * 0.48, 34, 0, 7); g.fill();
+    g.fillStyle = `rgb(${110 - k * 20},${92 - k * 15},${96 - k * 10})`; g.beginPath(); g.moveTo(px, py + ph * 0.7); g.lineTo(px + pw * 0.3, py + ph * 0.42); g.lineTo(px + pw * 0.52, py + ph * 0.6); g.lineTo(px + pw * 0.78, py + ph * 0.38); g.lineTo(px + pw, py + ph * 0.55); g.lineTo(px + pw, py + ph); g.lineTo(px, py + ph); g.fill();
+    g.fillStyle = `rgb(${62 - k * 10},${58 - k * 8},${66})`; g.beginPath(); g.moveTo(px, py + ph * 0.86); g.lineTo(px + pw * 0.45, py + ph * 0.74); g.lineTo(px + pw, py + ph * 0.84); g.lineTo(px + pw, py + ph); g.lineTo(px, py + ph); g.fill();
+    const sx = px + pw + 18, sw = W - sx - 18;
+    g.fillStyle = '#2a2e34'; g.fillRect(sx, py, sw, 92);
+    for (let i = 0; i < 46; i++) { const v = Math.exp(-Math.pow((i - 26 - k * 6) / 9, 2)) * 0.8 + Math.exp(-Math.pow((i - 8) / 5, 2)) * 0.35; g.fillStyle = 'rgba(233,223,203,.55)'; g.fillRect(sx + 6 + i * (sw - 12) / 46, py + 86 - v * 74, (sw - 12) / 46 - 1, v * 74); }
+    [['曝光', 0.55 + k * 0.12], ['對比', 0.4 + k * 0.08], ['色溫', 0.62 - k * 0.1], ['陰影', 0.3 + k * 0.15], ['飽和度', 0.5]].forEach(([n, v], i) => {
+      const y = py + 128 + i * 52; g.font = `500 17px ${SANS}`; g.fillStyle = '#c9c2b2'; g.fillText(n, sx, y);
+      g.fillStyle = '#3a3f46'; g.fillRect(sx, y + 20, sw, 4); g.fillStyle = '#e9dfcb'; g.beginPath(); g.arc(sx + v * sw, y + 22, 8, 0, 7); g.fill();
+    });
   } else if (screenMode === 'next') {
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
     const lines = ['$ 找出團隊最花時間的事', '  ▸ 手動回歸測試 ········ 改一行就重測', '  ▸ 規格來回確認 ········ 各說各話', '  ▸ 效能問題回報 ········ 上線後才知道', '  ▸ 新人交接 ············ 靠口耳相傳', '$ 一個一個，交給 AI ▍'];
@@ -960,7 +1020,7 @@ const kbPaint = (P) => {
   P.draw((g) => { g.fillStyle = P2.rgba(C.cream, 0.85); for (let r = 0; r < 3; r++) for (let k = 0; k < 14; k++) g.fillRect(-1.05 + k * 0.152 + (r % 2) * 0.05, 0.06 + r * 0.115, 0.12, 0.08); g.fillStyle = C.coral; g.fillRect(0.93, 0.29, 0.12, 0.08); });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
 };
-onDesk(0, kbPts, kbPaint, 0.5, -1.55, 1.0, { kind: 'keyboard' });
+const keyboard = onDesk(0, kbPts, kbPaint, 0.5, -1.55, 1.0, { kind: 'keyboard' });
 const BOOKS = [[-0.62, 0.0, 1.24, 0.3, C.navy, 'JavaScript'], [-0.5, 0.3, 1.06, 0.26, C.coral, 'CSS'], [-0.56, 0.56, 1.14, 0.28, C.mustard, '演算法'], [-0.44, 0.84, 0.92, 0.24, C.green, 'UX 設計']];
 const bookPts = draw((g) => { for (const [x, y, w, h] of BOOKS) D.rect(g, x, y, w, h, 0.03); }, 1.4, 1.2, 'books');
 const bookPaint = (P) => {
@@ -1233,6 +1293,130 @@ const signPaint = (P) => {
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 });
 };
 put([8, 8], H.popup(signPts, signPaint, { x: -4.4, z: 1.9, yaw: 0.2 }), 0.3, { kind: 'sign' });
+
+// ================================================================================================================
+// CHAPTER 6 (PERSONAL): side projects, at my desk at home: two screens, a camera, books, figures on a shelf
+// ================================================================================================================
+// my desk stays; the work things on it sit this chapter out (put() gave every piece across it skip = PERSONAL)
+for (const q of pieces) if ([desk, me, chair, monitor, lamp, mug, bigPlant, keyboard].includes(q.h)) q.skip = -1;
+const onDeskAt = (ch, pts, paint, x, z, delay, info, o = {}) => putAt(ch, ch, H.popup(pts, paint, { parent: deck, x, z, yaw: o.yaw ?? 0, order: 0, ...o }), delay, info);
+
+// the second screen, angled in on the left, like at home: stock-backtest's nightly run
+const monitor2 = onDeskAt(PERSONAL, monPts, monPaint, -2.75, -2.55, 0.8, { kind: 'monitor2' }, { yaw: 0.42, scale: 0.84 });
+const EQUITY = Array.from({ length: 60 }, (_, i) => 0.28 + i * 0.0085 + Math.sin(i * 0.7) * 0.05 + Math.sin(i * 0.23) * 0.07);
+live(monitor2, MON, 720, 428, (g, W, Hh, t) => {
+  g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
+  g.fillStyle = '#1b2631'; g.fillRect(0, 0, W, 50); g.font = `700 22px ${MONO}`; g.fillStyle = '#e9dfcb'; g.fillText('stock-backtest', 22, 26);
+  g.font = `500 17px ${SANS}`; g.fillStyle = '#87d3a8'; g.textAlign = 'right'; g.fillText('● 每晚 22:00 自動更新', W - 22, 26); g.textAlign = 'left';
+  const gx = 30, gy = 80, gw = W - 60, gh = 200, k = Math.min(1, (t % 9) / 5), m = Math.max(2, Math.floor(EQUITY.length * k));
+  g.strokeStyle = '#26323c'; g.lineWidth = 1; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(gx, gy + i * gh / 4); g.lineTo(gx + gw, gy + i * gh / 4); g.stroke(); }
+  g.strokeStyle = '#4c5d6b'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(gx, gy + gh * 0.72); g.lineTo(gx + gw, gy + gh * 0.5); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#f0c46a'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < m; i++) { const x = gx + i / (EQUITY.length - 1) * gw, y = gy + gh - EQUITY[i] * gh; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.lineWidth = 1;
+  g.font = `500 15px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText('■ 選股策略', gx, gy + gh + 26); g.fillStyle = '#7f9aa8'; g.fillText('┄ 大盤', gx + 120, gy + gh + 26);
+  if (k >= 1) {   // the nightly push, sliding in once the curve is drawn
+    const e = Math.min(1, ((t % 9) - 5) * 2), y = Hh - 70 + (1 - e) * 80;
+    g.fillStyle = '#22313d'; g.beginPath(); g.roundRect(W - 360, y, 330, 54, 10); g.fill();
+    g.font = `700 16px ${SANS}`; g.fillStyle = '#87c7e8'; g.fillText('Telegram · 今晚的回測', W - 344, y + 18);
+    g.font = `500 15px ${SANS}`; g.fillStyle = '#e9dfcb'; g.fillText('3 檔符合條件，明早開盤前看', W - 344, y + 38);
+  }
+});
+
+// a camera on the desk: weekends out with it
+const camPts = draw((g) => { D.rect(g, -0.75, 0, 1.5, 0.95, 0.12); D.rect(g, -0.3, 0.85, 0.6, 0.28, 0.06); D.rect(g, 0.38, 0.9, 0.26, 0.12, 0.03); }, 1.6, 1.2, 'camera');
+const camPaint = (P) => {
+  P.fill(C.slate);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.slate); D.rect(g, -0.75, 0, 1.5, 0.95, 0.12); D.rect(g, -0.3, 0.85, 0.6, 0.28, 0.06);
+    g.fillStyle = ink(C.coral); D.rect(g, 0.38, 0.9, 0.26, 0.12, 0.03);
+    g.fillStyle = ink('#2a2e38'); D.rect(g, -0.75, 0.12, 0.32, 0.7, 0.08);
+  });
+  P.parts((g, ink) => { g.fillStyle = ink('#22262e'); D.ell(g, 0.05, 0.46, 0.38, 0.38); g.fillStyle = ink('#3b5f86'); D.ell(g, 0.05, 0.46, 0.24, 0.24); }, { depth: 0.6 });
+  P.draw((g) => { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(-0.03, 0.55, 0.06, 0, 7); g.fill(); g.fillStyle = C.mustard; g.fillRect(0.5, 0.72, 0.14, 0.08); });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
+};
+onDeskAt(PERSONAL, camPts, camPaint, 3.15, -0.95, 1.1, { kind: 'camera' }, { yaw: -0.3 });
+
+// a bookshelf beside the desk: three shelves of spines, a couple leaning
+const shelfPts = draw((g) => { D.rect(g, -1.7, 0, 3.4, 5.3, 0.06); }, 3.5, 5.4, 'shelf');
+const SPINE = [C.navy, C.coral, C.mustard, C.green, C.blue, '#8a6fb8', C.sage, C.coralD, '#f1d6cf', C.slateL];
+const shelfPaint = (P) => {
+  woodPrint(C.woodD)(P);
+  P.parts((g, ink) => { g.fillStyle = ink('#5e3c24'); for (const y of [0.35, 2.0, 3.65]) D.rect(g, -1.45, y, 2.9, 1.5, 0.02); }, { depth: 0.5 });
+  P.parts((g, ink) => {
+    const r = P2.rng(21);
+    [0.35, 2.0, 3.65].forEach((y0, row) => {
+      let x = -1.4, k = row * 3;
+      while (x < 1.3) {
+        const w = 0.16 + r() * 0.14, h = 0.95 + r() * 0.42; if (x + w > 1.4) break;
+        const lean = row === 1 && x > 0.6 && x < 0.95;
+        g.fillStyle = ink(SPINE[k++ % SPINE.length]);
+        if (lean) { g.save(); g.translate(x, y0); g.rotate(-0.28); D.rect(g, 0, 0, w, h, 0.02); g.restore(); x += w + 0.3; }
+        else { D.rect(g, x, y0, w, h, 0.02); x += w + 0.015; }
+        if (row === 2 && x > 0.3 && x < 0.6) x += 0.55;   // room for a small plant on the top shelf
+      }
+    });
+  }, { depth: 0.75 });
+  P.draw((g) => { const r = P2.rng(4); for (const y0 of [0.35, 2.0, 3.65]) for (let x = -1.36; x < 1.3; x += 0.21) { g.fillStyle = 'rgba(244,236,220,.5)'; g.fillRect(x, y0 + 0.3 + r() * 0.4, 0.09, 0.04); } });
+  P.parts((g, ink) => { g.fillStyle = ink(C.pot); D.rect(g, 0.38, 3.65, 0.4, 0.38, 0.05); g.fillStyle = ink(C.sage); D.ell(g, 0.58, 4.22, 0.3, 0.26); }, { depth: 0.9 });
+  P.innerShade(C.ink, { alpha: 0.32, blurPx: 8 });
+};
+putAt(PERSONAL, PERSONAL, H.popup(shelfPts, shelfPaint, { x: -7.8, z: -5.4, yaw: 0.42 }), 0.5, { kind: 'shelf' });
+
+// prints from photo walks, pinned on a cork board behind the desk
+const PRINTS = [[-2.25, 2.4, 1.45, 1.1, 'hill', -0.05], [-0.6, 2.6, 1.3, 1.25, 'sea', 0.04], [0.85, 2.35, 1.4, 1.05, 'city', -0.03], [-1.6, 1.25, 1.15, 0.95, 'flower', 0.06], [0.15, 1.25, 1.35, 0.95, 'street', -0.04]];
+const photoPaint = (P) => {
+  P.fill(C.cork);
+  P.parts((g, ink) => {
+    g.fillStyle = ink(C.woodD); D.rect(g, -2.35, 0, 0.22, 1.2); D.rect(g, 2.13, 0, 0.22, 1.2); D.rect(g, -2.6, 0, 0.9, 0.12); D.rect(g, 1.7, 0, 0.9, 0.12); D.rect(g, -2.7, 1.0, 5.4, 3.5, 0.1);
+    g.fillStyle = ink(C.cork); D.rect(g, -2.5, 1.2, 5.0, 3.1, 0.05);
+  });
+  P.marks('dot', { color: P2.shade(C.cork, -0.35), alpha: 0.5, size: 0.06, region: { x0: -2.5, x1: 2.5, y0: 1.2, y1: 4.3 } });
+  P.parts((g, ink) => { for (const [x, y, w, h, , r] of PRINTS) { g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(r); g.fillStyle = ink('#fbf8f1'); D.rect(g, -w / 2, -h / 2, w, h, 0.02); g.restore(); } }, { depth: 0.6 });
+  P.draw((g) => {
+    for (const [x, y, w, h, kind, r] of PRINTS) {
+      g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(r); const iw = w - 0.16, ih = h - 0.26, ix = -iw / 2, iy = -h / 2 + 0.2;
+      g.beginPath(); g.rect(ix, iy, iw, ih); g.clip();
+      const sky = { hill: ['#f3c98b', '#e88a5a'], sea: ['#bfe0ec', '#7fb6d6'], city: ['#2b3350', '#4d4a78'], flower: ['#dfe9c9', '#b9d39a'], street: ['#e9dcc6', '#cdbb9c'] }[kind];
+      const gr = g.createLinearGradient(0, iy + ih, 0, iy); gr.addColorStop(0, sky[1]); gr.addColorStop(1, sky[0]); g.fillStyle = gr; g.fillRect(ix, iy, iw, ih);
+      if (kind === 'hill') { g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(ix + iw * 0.7, iy + ih * 0.62, 0.13, 0, 7); g.fill(); g.fillStyle = '#6f7d5a'; g.beginPath(); g.moveTo(ix, iy); g.lineTo(ix + iw * 0.35, iy + ih * 0.6); g.lineTo(ix + iw * 0.6, iy + ih * 0.25); g.lineTo(ix + iw, iy + ih * 0.5); g.lineTo(ix + iw, iy); g.fill(); }
+      if (kind === 'sea') { g.fillStyle = '#3f7fa8'; g.fillRect(ix, iy, iw, ih * 0.42); g.fillStyle = '#e9d9b0'; g.fillRect(ix, iy, iw, ih * 0.14); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.02; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(ix + 0.1 + k * 0.3, iy + ih * 0.3); g.lineTo(ix + 0.25 + k * 0.3, iy + ih * 0.3); g.stroke(); } }
+      if (kind === 'city') { for (let k = 0; k < 7; k++) { const bw = iw / 7, bh = ih * (0.3 + ((k * 37) % 5) * 0.1); g.fillStyle = '#1b2033'; g.fillRect(ix + k * bw, iy, bw - 0.02, bh); g.fillStyle = '#f0c46a'; for (let j = 0; j < 3; j++) g.fillRect(ix + k * bw + 0.04, iy + 0.08 + j * 0.12, 0.04, 0.04); } }
+      if (kind === 'flower') { g.fillStyle = '#5f8a4c'; g.fillRect(ix + iw * 0.48, iy, 0.04, ih * 0.5); g.fillStyle = C.coral; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(ix + iw * 0.5 + Math.cos(k) * 0.12, iy + ih * 0.6 + Math.sin(k) * 0.12, 0.09, 0.06, k, 0, 7); g.fill(); } g.fillStyle = C.mustard; g.beginPath(); g.arc(ix + iw * 0.5, iy + ih * 0.6, 0.06, 0, 7); g.fill(); }
+      if (kind === 'street') { g.fillStyle = '#9a8f80'; g.beginPath(); g.moveTo(ix + iw * 0.3, iy); g.lineTo(ix + iw * 0.48, iy + ih * 0.55); g.lineTo(ix + iw * 0.52, iy + ih * 0.55); g.lineTo(ix + iw * 0.7, iy); g.fill(); g.fillStyle = '#b7643f'; g.fillRect(ix + 0.05, iy, iw * 0.25, ih * 0.75); g.fillStyle = '#5f7fa6'; g.fillRect(ix + iw * 0.75, iy, iw * 0.25, ih * 0.65); }
+      g.restore();
+    }
+    g.fillStyle = C.coral; for (const [x, y, w, h] of PRINTS) { g.beginPath(); g.arc(x + w / 2, y + h - 0.08, 0.06, 0, 7); g.fill(); }
+  });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 8 });
+};
+putAt(PERSONAL, PERSONAL, H.popup(pinPts, photoPaint, { x: -3.6, z: -8.6, yaw: 0.16, scale: 1.05 }), 0.6, { kind: 'photos' });
+
+// a display cabinet of figures and models (my own little cast, none of them anyone's character)
+const cabPts = draw((g) => { D.rect(g, -1.6, 0, 3.2, 5.0, 0.1); }, 3.3, 5.1, 'cabinet');
+const cabPaint = (P) => {
+  P.fill(C.slate);
+  P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -1.6, 0, 3.2, 5.0, 0.1); g.fillStyle = ink('#dfe7ea'); D.rect(g, -1.38, 0.3, 2.76, 4.45, 0.04); });
+  P.draw((g) => { g.fillStyle = '#b7c4ca'; for (const y of [0.3, 1.8, 3.3]) g.fillRect(-1.38, y, 2.76, 0.08); });
+  P.parts((g, ink) => {
+    const fig = (x, y, kind) => {
+      g.fillStyle = ink(C.ink); D.rect(g, x - 0.28, y, 0.56, 0.1, 0.03);   // stand
+      if (kind === 'robot') { g.fillStyle = ink(C.coral); D.rect(g, x - 0.18, y + 0.1, 0.36, 0.5, 0.06); g.fillStyle = ink(C.cream); D.rect(g, x - 0.2, y + 0.62, 0.4, 0.32, 0.08); g.fillStyle = ink(C.mustard); D.ell(g, x, y + 1.02, 0.04, 0.04); }
+      if (kind === 'knight') { g.fillStyle = ink(C.slateL); D.rect(g, x - 0.17, y + 0.1, 0.34, 0.55, 0.08); D.ell(g, x, y + 0.82, 0.18, 0.2); g.fillStyle = ink(C.coral); D.rect(g, x - 0.03, y + 0.98, 0.06, 0.18); g.fillStyle = ink('#c9ccd1'); D.rect(g, x + 0.22, y + 0.1, 0.05, 0.85, 0.02); }
+      if (kind === 'astro') { g.fillStyle = ink('#f4f1ea'); D.rect(g, x - 0.2, y + 0.1, 0.4, 0.5, 0.1); D.ell(g, x, y + 0.82, 0.24, 0.24); g.fillStyle = ink('#34475c'); D.ell(g, x + 0.03, y + 0.84, 0.15, 0.12); }
+      if (kind === 'dino') { g.fillStyle = ink(C.green); D.ell(g, x - 0.05, y + 0.42, 0.3, 0.24); D.ell(g, x + 0.22, y + 0.78, 0.16, 0.14); D.rect(g, x + 0.12, y + 0.48, 0.12, 0.3); g.fillStyle = ink(C.greenD); D.poly(g, [[x - 0.32, y + 0.38], [x - 0.6, y + 0.2], [x - 0.3, y + 0.28]]); }
+      if (kind === 'mecha') { g.fillStyle = ink(C.blue); D.rect(g, x - 0.22, y + 0.1, 0.44, 0.62, 0.05); g.fillStyle = ink(C.cream); D.rect(g, x - 0.15, y + 0.74, 0.3, 0.26, 0.05); g.fillStyle = ink(C.mustard); D.rect(g, x - 0.3, y + 0.5, 0.1, 0.24, 0.02); D.rect(g, x + 0.2, y + 0.5, 0.1, 0.24, 0.02); }
+      if (kind === 'cat') { g.fillStyle = ink(C.mustard); D.ell(g, x, y + 0.38, 0.26, 0.26); D.ell(g, x, y + 0.78, 0.2, 0.18); D.poly(g, [[x - 0.18, y + 0.86], [x - 0.14, y + 1.04], [x - 0.04, y + 0.92]]); D.poly(g, [[x + 0.18, y + 0.86], [x + 0.14, y + 1.04], [x + 0.04, y + 0.92]]); }
+    };
+    fig(-0.85, 3.38, 'robot'); fig(0.0, 3.38, 'astro'); fig(0.85, 3.38, 'knight');
+    fig(-0.8, 1.88, 'dino'); fig(0.1, 1.88, 'mecha'); fig(0.85, 1.88, 'cat');
+    g.fillStyle = ink(C.mustardD); D.rect(g, -1.0, 0.38, 2.0, 0.9, 0.04);   // a model kit, still boxed
+  }, { depth: 0.7 });
+  P.draw((g) => { g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(-1.3, 4.7); g.lineTo(-0.9, 4.7); g.lineTo(-1.3, 3.9); g.fill(); g.beginPath(); g.moveTo(0.6, 0.35); g.lineTo(1.0, 0.35); g.lineTo(1.35, 1.0); g.lineTo(1.35, 1.6); g.fill(); });
+  txt(P, 'MODEL KIT', 0, 0.9, 0.17, C.cream, { font: MONO, weight: 700 });
+  txt(P, '1/144', 0, 0.6, 0.12, C.cream, { font: MONO, weight: 500 });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 7 });
+};
+putAt(PERSONAL, PERSONAL, H.popup(cabPts, cabPaint, { x: 3.4, z: -8.4, yaw: -0.12 }), 0.7, { kind: 'figures' });
 
 // ---- the slot machine: a 5×4 ways game. Wins pop, tiles cascade down, and each cascade bumps the multiplier --------
 const SW_ = 300, SH_ = 450;
@@ -1525,18 +1709,20 @@ const POSES = [
   { t: [-1.5, 3.0, -8.0], yaw: -4, pitch: 42, dist: 52 },
   { t: [0.4, 3.4, -3.2], yaw: -6, pitch: 40, dist: 34 },
   { t: [-4.4, 3.6, -3.6], yaw: -2, pitch: 40, dist: 45 },   // wider than before: two boards on the left (slot-page-perf, art-preflight)
+  { t: [1.2, 3.4, -3.6], yaw: 4, pitch: 38, dist: 40 },     // side projects: my desk at home, two screens, the shelves around it
   { t: [-0.6, 3.0, -4.2], yaw: 0, pitch: 40, dist: 46 },
   { t: [2.6, 2.6, 2.2], yaw: -8, pitch: 30, dist: 30 },
 ];
-const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'day', 'golden'];
-const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'next', 'next'];
+const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'dusk', 'day', 'golden'];
+const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'photo', 'next', 'next'];
 const COPY = [
   { idx: '徐子桓 Derpy', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '', tip: '' },
   { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
   { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊，負責技術決策與新專案的架構設計。', body: '團隊有技術方向要決定時由我拍板；協助需求規劃與拆解，帶新人訓練，並和團隊一起訂定開發規範。另外用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['80+', '款老虎機與捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
-  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/art-preflight" target="_blank" rel="noopener">art-preflight ↗</a> · <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
+  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。另外改寫 Cocos 2.4 的幀率限速，讓每一幀都對齊螢幕刷新：高更新率螢幕不再多跑一倍，幀與幀的間隔也不再忽長忽短。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/art-preflight" target="_blank" rel="noopener">art-preflight ↗</a>' },
+  { idx: 'Side Projects · 個人專案', title: '工作之外的個人專案', stat: ['', ''], short: '下班後寫的個人專案：為自己投資寫的台股回測，和為教練約課需求做的 App。', body: 'stock-backtest：為自己投資寫的台股選股策略回測，每晚自動更新、用 Telegram 推播，線上運行中。課到 Kado（coach-booking）：為教練約課需求做的 App，Go 後端加 Expo，學員依教練空檔直接預約，製作中。', tip: '<a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
   { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
   { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信或來電。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="tel:+886922859088">0922-859-088</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
@@ -1546,10 +1732,10 @@ const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (
 
 // turn to chapter n: what should stand rises (its own stagger), what should not folds away (a quick ripple first)
 function setChapter(n, base = 0.35) {
-  const downs = pieces.filter((q) => q.on && !(n >= q.from && n <= q.to));
+  const downs = pieces.filter((q) => q.on && !shows(q, n));
   const anyDown = downs.length > 0;
   downs.forEach((q, i) => { q.on = false; H.fold(q.h, false, q.down ?? (downs.length - 1 - i) * 0.03); });
-  for (const q of pieces) if (!q.on && n >= q.from && n <= q.to) { q.on = true; H.fold(q.h, true, base + (anyDown ? 0.5 : 0) + q.delay); }
+  for (const q of pieces) if (!q.on && shows(q, n)) { q.on = true; H.fold(q.h, true, base + (anyDown ? 0.5 : 0) + q.delay); }
 }
 function go(n) {
   if (n < 0 || n >= POSES.length || n === cur || (glide && time - glide.t0 < 0.9)) return;
@@ -1629,6 +1815,7 @@ H.onStep((t, dt) => {
   }
   if (t - lastFishDraw > 1 / 24) { lastFishDraw = t; if (slot.group.visible) drawSlot(t); if (fish.group.visible) drawFish(t); }
   if (slot.group.visible) { stepSlot(dt); stepLever(t); }
+  if (metro.group.visible) metroArm.rotation.z = 0.27 * Math.sin(t * Math.PI);   // one even swing a second, like the frames it stands for
   if (t - lastLive > 1 / 15) { lastLive = t; for (const l of lives) if (l.h.group.visible) { l.fn(l.L.g, l.L.c.width, l.L.c.height, t); l.L.tex.needsUpdate = true; } }
   if (monitor.group.visible && t - cham.last > 1 / 15) {
     cham.last = t; cham.to.set(CHAM_COL[cur] || CHAM_COL[0]); cham.col.lerp(cham.to, 0.06);
@@ -1672,7 +1859,7 @@ function pickAt(cx, cy) {
   return hit ? hit.object.userData.pick : null;
 }
 let hoverInfo = null, hoverT = 0, down = null;
-const reelOf = (info) => { const k = info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null)); const r = k && REELS[k]; return r && (r.src || r.link || r.clips?.length) ? k : null; };   // a reel with no recording yet stays closed
+const reelOf = (info) => { const k = info && (info.reel || (info.kind === 'monitor' && cur === 5 ? 'harness' : null)); const r = k && REELS[k]; return r && (r.src || r.link || r.html || r.clips?.length) ? k : null; };   // a reel with no recording yet stays closed
 const reelTip = document.getElementById('reelTip'); let reelH = null;
 function showReelTip(info) {   // a recording's title and blurb, or a card's own tip (no recording to open)
   const k = reelOf(info), tip = k ? REELS[k] : info?.tip;
@@ -1694,7 +1881,7 @@ addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 let cups = 1, lampOn = true;
-const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '平台今晚上版', '這段記憶體一直往上爬，有東西沒放掉', '規格寫好，Agent 產出第一版 slot', '下一個痛點是哪個？', '來聊聊吧 👋'];
+const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '平台今晚上版', '這段記憶體一直往上爬，有東西沒放掉', '規格寫好，Agent 產出第一版 slot', '下班了，換寫自己的專案', '下一個痛點是哪個？', '來聊聊吧 👋'];
 addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) { down = null; return; }
   down = null;
@@ -1738,6 +1925,7 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'books') say(info.h, '最近在讀 UX 那本', 1.4);
   else if (info.kind === 'keyboard') say(info.h, '喀噠喀噠', 0.8);
   else if (info.kind === 'sign') say(info.h, '往這走 →', 3.4);
+  else if (info.kind === 'monitor2') say(info.h, '回測每晚自己跑，結果推到 Telegram', 4.4);
   else if (info.kind === 'pain') { const pr = painPairs[info.i], qa = pieces.find((q) => q.h === pr.prob), qb = pieces.find((q) => q.h === pr.sol); qa.on = false; H.fold(pr.prob, false, 0); qb.on = true; H.fold(pr.sol, true, 0.35); }
   else if (info.kind === 'cure') say(info.h, '✓ ' + info.say, 3.6);
   else if (info.kind === 'link') { say(info.h, info.say, info.url === LINKS.gh ? 4.2 : 5.6); window.open(info.url, '_blank', 'noopener'); }
@@ -1798,6 +1986,82 @@ function artReport() {
     <div class="runtabs">${CASES.map(([t], i) => `<label for="artrun${i + 1}">${t}</label>`).join('')}</div>
     ${CASES.map(([t, src, w, h], i) => `<div class="run r${i + 1}"><img class="longshot" src="${src}" width="${w}" height="${h}" loading="lazy" alt="art-preflight 報告：${t}"></div>`).join('')}</div>`;
 }
+// the metronome's sheet: why "60 fps" can still stutter, and the limiter that lines every frame up with a refresh.
+// No measured fps or ms here (they depend on the device): the demo is a slow-motion drawing of refresh ticks
+const VSYNC_HTML = `
+  <h3 class="vs-h">一般人以為的</h3>
+  <p class="vs-p">在 Cocos 把幀率設成 60，遊戲就會穩穩跑 60 幀。</p>
+  <h3 class="vs-h">實際上</h3>
+  <ul class="vs-ul">
+    <li><b>設 60：</b>引擎直接交給瀏覽器的 requestAnimationFrame，螢幕刷新幾次就跑幾次。在 120Hz 的手機上會跑到 120 幀，多算一倍，耗電和發熱也跟著上去。</li>
+    <li><b>設 60 以外的值：</b>引擎改用計時器，時間到了才排下一次刷新。計時器只要晚一點點，就錯過這一格、只能等下一格，幀與幀的間隔變成一格、兩格交錯。平均幀率看起來沒問題，畫面卻會頓。</li>
+  </ul>
+  <div class="vs-demo">
+    <div class="vs-top"><span>螢幕更新率</span><div class="vs-hz"><button data-hz="60">60Hz</button><button data-hz="120" class="on">120Hz</button><button data-hz="144">144Hz</button></div><small>慢動作示意 · 直線是螢幕刷新，方塊是遊戲跑的那一幀</small></div>
+    <canvas class="vs-cv" aria-label="三種限速方式在每次螢幕刷新上跑幀的示意"></canvas>
+  </div>
+  <h3 class="vs-h">我的做法</h3>
+  <p class="vs-p">不再靠計時器。每一次螢幕刷新都醒來，自己決定這一格要不要跑：</p>
+  <pre class="vs-code">每次螢幕刷新：
+  用最近幾次刷新的間隔，推估螢幕是幾 Hz
+  step = 每幾格跑一幀（讓幀率不超過 75）
+  離上一幀還不到 step 格 → 這格跳過
+  否則                    → 跑遊戲這一幀</pre>
+  <table class="vs-tb"><thead><tr><th>螢幕</th><th>跑幾幀</th><th>間隔</th></tr></thead><tbody>
+    <tr><td>60 / 72 / 75Hz</td><td>每格都跑</td><td>平均</td></tr>
+    <tr><td>120Hz</td><td>60</td><td>每 2 格一幀，平均</td></tr>
+    <tr><td>144Hz</td><td>72</td><td>每 2 格一幀，平均</td></tr>
+    <tr><td>165Hz</td><td>55</td><td>每 3 格一幀，平均</td></tr>
+    <tr><td>240Hz</td><td>60</td><td>每 4 格一幀，平均</td></tr>
+  </tbody></table>
+  <h3 class="vs-h">細節</h3>
+  <ul class="vs-ul vs-small">
+    <li>用經過的時間判斷，不是數格子：上一幀做太久、錯過刷新時，下一格就補跑，不會再多等一輪。</li>
+    <li>推估更新率時只取最短那一群間隔的中位數，遊戲忙的時候那些兩倍、三倍的間隔不會帶偏；換螢幕、省電降頻時大約半秒內跟上。</li>
+    <li>90Hz、100Hz 整除後幀率太低，這種螢幕改用時間累加：幀率保住，但間隔沒辦法完全平均。</li>
+    <li>引擎在 setFrameRate 時會換掉這層，所以裝上之後不再呼叫它。</li>
+  </ul>`;
+function vsyncDemo(root) {
+  const cv = root.querySelector('.vs-cv'), g = cv.getContext('2d'), btns = [...root.querySelectorAll('.vs-hz button')];
+  const ROWS = [['設 60', '原生 rAF：刷新幾次跑幾次', '#e0ad45'], ['設其他值', '計時器：晚一點就等下一格', '#d9654a'], ['對齊刷新', '我的做法：每 step 格跑一幀', '#3e9a72']];
+  const WIN = 0.2, SLOW = 15, LW = 196;   // 0.2 s of refreshes, drawn 15x slower than real time
+  let hz = 120, frames = [], seed = 7, raf = 0, cycle = 0, t0 = performance.now();
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  function build() {   // which refresh ticks each row runs a frame on, over one window
+    const n = Math.round(WIN * hz), P = 1 / hz, step = Math.max(1, Math.ceil(hz / 75 - 0.05));
+    const all = Array.from({ length: n }, (_, i) => i);
+    const timer = new Set(); for (let k = 0; k * (1 / 61) < WIN; k++) { const due = k / 61 + (rnd() - 0.5) * 0.004; timer.add(Math.max(0, Math.ceil(due / P - 1e-9))); }
+    frames = [all, [...timer].filter((i) => i < n).sort((a, b) => a - b), all.filter((i) => i % step === 0)];
+    return n;
+  }
+  let n = build();
+  function size() { const w = cv.clientWidth, h = 3 * 64 + 16, d = Math.min(devicePixelRatio || 1, 2); cv.width = w * d; cv.height = h * d; cv.style.height = h + 'px'; g.setTransform(d, 0, 0, d, 0, 0); }
+  size();
+  btns.forEach((b) => b.addEventListener('click', () => { btns.forEach((x) => x.classList.toggle('on', x === b)); hz = +b.dataset.hz; n = build(); t0 = performance.now(); }));
+  function draw(now) {
+    const w = cv.clientWidth, narrow = w < 520, lw = narrow ? 0 : LW, x0 = lw + 10, x1 = w - 14, dx = (x1 - x0) / n;
+    const sim = (now - t0) / 1000 / SLOW, k = Math.floor(sim / WIN), head = (sim % WIN) * hz;   // the playhead, in ticks
+    if (k !== cycle) { cycle = k; n = build(); }   // each pass draws a fresh run of timer jitter
+    g.clearRect(0, 0, w, cv.height);
+    ROWS.forEach(([a, b, col], r) => {
+      const y = 12 + r * 64, ty = y + (narrow ? 40 : 30);
+      g.textBaseline = 'middle';
+      if (narrow) { g.font = '700 13px "Noto Sans TC", sans-serif'; g.fillStyle = '#2e2520'; g.fillText(a + ' · ' + b, 10, y + 6); }
+      else { g.font = '900 14px "Noto Sans TC", sans-serif'; g.fillStyle = '#2e2520'; g.fillText(a, 10, y + 16); g.font = '500 12px "Noto Sans TC", sans-serif'; g.fillStyle = '#7a6450'; g.fillText(b, 10, y + 36); }
+      g.fillStyle = '#e4d9c4'; g.fillRect(x0, ty + 14, x1 - x0, 2);
+      for (let i = 0; i < n; i++) { g.fillStyle = 'rgba(46,37,32,.28)'; g.fillRect(x0 + i * dx + dx / 2 - 0.5, ty - 4, 1, 22); }
+      const fr = frames[r]; let last = fr[0];
+      for (const i of fr) { const on = i <= head; if (on) last = i; g.fillStyle = on ? col : 'rgba(46,37,32,.1)'; const s = Math.min(10, dx * 0.7); g.fillRect(x0 + i * dx + dx / 2 - s / 2, ty + 15 - s / 2, s, s); }
+      // the thing on screen: it moves only when a frame runs, so uneven gaps read as a stutter
+      const bx = x0 + last * dx + dx / 2; g.fillStyle = col; g.beginPath(); g.arc(bx, ty - 10, 6, 0, 7); g.fill();
+    });
+    g.fillStyle = 'rgba(217,101,74,.55)'; g.fillRect(x0 + head * dx + dx / 2 - 1, 6, 2, cv.clientHeight - 12);
+    raf = requestAnimationFrame(draw);
+  }
+  raf = requestAnimationFrame(draw);
+  addEventListener('resize', size);
+  return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+}
 // recordings go in ./reels/: src for one video, clips for a sequence (record with mock data: no game names, no internal hosts)
 const REELS = {
   model3d: {
@@ -1833,6 +2097,12 @@ const REELS = {
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
     html: perfReport(),
   },
+  vsync: {
+    t: '讓每一幀都對齊螢幕刷新', cta: '▶ 看原理',
+    h: 'FPS 顯示 60 不代表順，還要看每一幀的間隔是不是一樣長。',
+    d: 'Cocos 2.4 的幀率限速，在高更新率螢幕上會多跑一倍，改了設定又會忽快忽慢。我把它改成每次螢幕刷新都自己決定這一格要不要跑，讓每一幀的間隔一樣長。',
+    html: VSYNC_HTML, mount: vsyncDemo,
+  },
   art: {
     t: 'art-preflight：美術交件前的健檢', cta: '▶ 看報告',
     h: '交件前跑一次，不開遊戲就找出吃記憶體、拖慢載入、壓低幀率的美術資源，附可省多少；無損的直接修好，問題留在美術端解決。',
@@ -1844,7 +2114,8 @@ const REELS = {
 const sheet = document.getElementById('sheet'), sheetBody = sheet.querySelector('.body');
 const derpyMini = '<div class="derpy"><i>D</i><i>E</i><i>R</i><i>P</i><i>Y</i></div>';
 function openSheet(html, wide = false) { sheetBody.innerHTML = html; sheet.classList.toggle('wide', wide); sheet.classList.add('on'); }   // wide: long report pictures, read near 1:1
-function closeSheet() { sheet.classList.remove('on'); setTimeout(() => { if (!sheet.classList.contains('on')) sheetBody.innerHTML = ''; }, 350); }
+let sheetStop = null;   // a live demo inside the sheet stops when the sheet closes
+function closeSheet() { sheetStop?.(); sheetStop = null; sheet.classList.remove('on'); setTimeout(() => { if (!sheet.classList.contains('on')) sheetBody.innerHTML = ''; }, 350); }
 sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.x')) closeSheet(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 const clipMedia = (c) => {
@@ -1858,7 +2129,7 @@ function openReel(key) {
   const clips = r.clips?.length ? r.clips : (r.src ? [{ src: r.src, cap: '' }] : null);
   const soon = `<div class="soon">${derpyMini}<div>實錄準備中</div><small>會用示意資料錄製，不含遊戲名稱與內部網址。</small></div>`;
   const link = r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : '';
-  if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`, !!r.wide); return; }
+  if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`, !!r.wide); sheetStop?.(); sheetStop = r.mount?.(sheetBody) || null; return; }
   if (!clips) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${soon}</div>${link}`); return; }
   const steps = clips.map((c, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="${c.cap || i + 1}">${i + 1}</button>`).join('');
   openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen clips${r.tall ? ' tall' : ''}">${clipMedia(clips[0])}</div><div class="clipbar"><div class="steps">${steps}</div><p class="cap">${clips[0].cap || ''}</p></div>${link}`, !r.tall);
@@ -1924,5 +2195,5 @@ if (new URLSearchParams(location.search).has('fps')) {
 }
 H.cue(0.25, () => { setChapter(0, 0); caption(0); });
 window.__portfolio = { go, get cur() { return cur; } };
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window.__portfolio, { H, pieces });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window.__portfolio, { H, pieces, openReel });
 

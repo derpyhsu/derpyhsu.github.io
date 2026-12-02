@@ -10,15 +10,18 @@
 
 ## 結構
 - `scene.js`：全部場景、互動、文案。重要常數：
-  - `COPY`：8 章字卡（idx / title / stat / short / body / tip）。
-  - `POSES`、`MOODOF`、`SCREEN`、`ME_SAYS`：每章鏡頭、光線、螢幕內容、桌上人物台詞，都是 8 筆，順序一致。
-  - `put(range, hinge, delay, info)`：把物件註冊到章節範圍。物件的範圍是用舊的 10 章編號寫的，`put` 內的 `FROM8` / `TO8` 會轉成 8 章，新物件照同樣慣例或直接寫好範圍即可。
+  - `COPY`：9 章字卡（idx / title / stat / short / body / tip）。
+  - `POSES`、`MOODOF`、`SCREEN`、`ME_SAYS`、`CHAM_COL`：每章鏡頭、光線、螢幕內容、桌上人物台詞、變色龍顏色，都是 9 筆，順序一致；`index.html` 的 `#dots` 也是 9 個。
+  - `put(range, hinge, delay, info)`：把物件註冊到章節範圍。物件的範圍是用舊的 10 章編號寫的，`put` 內的 `FROM8` / `TO8` 會轉成現在的 9 章。舊編號的物件如果範圍跨過個人專案章（`PERSONAL` = 6），會自動跳過那一章（`skip`），只有家裡書桌那幾樣（桌子、我、椅子、主螢幕、檯燈、馬克杯、大盆栽、鍵盤）留下。
+  - `putAt(from, to, ...)`：直接用現在的章節編號，不轉換。個人專案章和之後的新物件用這個；桌上的用 `onDeskAt`。
   - `REELS`：點開的影片 / GIF 彈窗，素材放 `reels/`。沒有素材也沒有連結的 reel，`reelOf` 會讓它點不開（刻意的，避免半成品）。
   - `REELS.perf`（`perfReport()`）：slot-page-perf 在一款範例 slot 上的實跑報告截圖（`reels/perf-sample.webp`，Derpy 給的，已是示意資料），跟 art-preflight 一樣用 `longshot` 長圖、彈窗捲動。舊的兩次實跑 CSS 分頁版已拿掉。
   - 第 2 章投影機：點了在新分頁開 Lighthouse 分享簡報（`LINKS.lighthouse`，本帳號的 Claude artifact，需設為公開）。claude.ai artifact 不能被 iframe 嵌入，所以用新分頁。
   - 第 5 章「CPU / GPU 資源排查」白板：點了在新分頁開 Cocos Spin 效能分析簡報（本帳號 artifact，需設為公開；原檔已由 Derpy 去識別化，函式名稱保留）。hover 仍顯示原本的 tip。
   - `REELS.art`（`artReport()`）：AI 章 slot-page-perf 左邊的 art-preflight 白板。點開是兩款老虎機的完整報告長圖（`reels/art-case1.webp` 輕量、`art-case2.webp` 重量級），CSS 分頁切換、往下滑看，彈窗用 `wide: true` 加寬到 1080px 讓字接近原尺寸。長圖是 Derpy 去識別化過的版本（無遊戲名、檔名隨機），白板上的數字取自案例 1。hover 顯示的是 `h`（工具的價值，一句話），彈窗副標是 `d`；其他 reel 沒有 `h` 就顯示 `d`。
   - AI 章鏡頭（`POSES[5]`）為了讓兩塊白板都入鏡拉遠過（dist 45）。手機直式畫面太窄，art-preflight 白板會在左側畫面外。
+  - AI 章的節拍器（`metro`，`REELS.vsync`）：Derpy 在第三份工作改寫的 Cocos 2.4 幀率限速（每次 vsync 醒來、推估更新率、整除決定跑哪幾格）。擺錘是卡片上的 group，`H.onStep` 裡只在看得見時擺動。點開是 `VSYNC_HTML` 加 `vsyncDemo`：三排刷新刻度的慢動作示意，可切 60／120／144Hz。彈窗只講概念和虛擬碼，**不貼原始 patch**。手機上節拍器改放書桌左邊（桌機那個位置在手機畫面外）。
+  - `REELS` 可以只有 `html`（不一定要影片或連結）；有 `mount(el)` 的會在彈窗打開時執行，回傳的函式在關閉時呼叫（停動畫）。
   - `REELS.model3d`：8 段，順序 Tripo → Blender ×2 → Cocos 3.3 ×4（particle ×3、地圖場景與 shader ×1）→ 3D 魚機遊戲。說明一律寫「階段：做了什麼」，同一階段用同一句（Derpy 要求統一命名）。素材都轉成 mp4（GIF 太大）。第 1 段 Tripo 原片 1080×1080、角色偏下，已裁成 800×720 只留角色（上方的「Created With Tripo Studio」字樣和 QR code 一起裁掉）。最後一段 `model3d-fish-game.mp4` 原片 3–6 秒有「永生寶可夢 · 水箭龜」橫幅，Derpy 選擇剪掉；片中其他怪物照原樣保留。
   - 影片類彈窗（非直式）用加寬的 1080px 彈窗，畫面高度 min(62vh, 640px)；直式（`tall`）維持 720px。影片以原尺寸置中、超過才等比縮小，播放區背景透明（不要黑框）：完整顯示、不裁切、不放大超過原尺寸（Derpy 不要被縮放的感覺）；`lift` 裁切放大不要再用。
   - `CONTACT`：聯絡彈窗。
@@ -28,9 +31,10 @@
 - `index.html`：字卡、右側目錄、聯絡按鈕、彈窗、loading（DERPY 字卡）。
 - `harness.js`、`lib/`：Papercraft 工具組，有少量標註過的修改（`H.setPixelCap`、PCSS 取樣數、MSAA samples）。
 
-## 章節（8 章）
-簡介 → 第一份工作 全端 → 第一份工作 Tech Lead → 第二份工作 Cocos 遊戲 → 第二份工作 效能 · 3D → 第三份工作 AI → 接下來 → 聯絡。
-idx 格式固定為「年份 · 第 N 份工作 · 職位」。公司之間**不要**加轉折章節。
+## 章節（9 章）
+簡介 → 第一份工作 全端 → 第一份工作 Tech Lead → 第二份工作 Cocos 遊戲 → 第二份工作 效能 · 3D → 第三份工作 AI → 個人專案 → 接下來 → 聯絡。
+idx 格式固定為「年份 · 第 N 份工作 · 職位」；個人專案章例外，idx 是「Side Projects · 個人專案」。公司之間**不要**加轉折章節。
+- 個人專案章：家裡的書桌（雙螢幕：主螢幕是修照片的畫面、左邊副螢幕是 stock-backtest），stock-backtest、coach-booking 兩張海報從 AI 章搬來這裡。桌上的相機、書架、照片板、模型公仔櫃**只是場景道具**，Derpy 明確說文案不要寫興趣（不寫喜歡拍照、讀書、收模型），點了也不跳對話泡泡。之後的新個人專案都放這章，Derpy 會再補。
 
 ## 文案原則（Derpy 明確要求過的）
 - 依履歷與 Derpy 補充的實際工作寫，**不要戲劇化**、不要編情節；標題就是那段時期的主要職責。
@@ -48,14 +52,15 @@ idx 格式固定為「年份 · 第 N 份工作 · 職位」。公司之間**不
 - 記憶體檢查流程：Agent + Chrome DevTools MCP，固定跑 50 轉、Free Game、開關下注紀錄後查殘留 / 堆積，再用 Safari 看圖像占幾 MB；最後收進 slot-page-perf。只寫「有這套做法」，不寫成團隊 SOP。
 - AI 產生 slot：實際是下規格，例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」。
 - MCP Server：把既有 workflow 中固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 給 Agent 用。
-- Side projects：stock-backtest（為自己投資而寫）、coach-booking（為教練約課需求做的），照實寫，不用多解釋。
+- Side projects：stock-backtest（為自己投資而寫）、coach-booking（為教練約課需求做的），照實寫，不用多解釋；放在個人專案章，第三份工作的字卡不再列它們的連結。
+- 幀率限速（vsync 對齊）是第三份工作做的，Cocos 2.4。彈窗表格裡的「跑幾幀」是由螢幕 Hz 除出來的，不是實測數字，所以不違反「不放裝置數字」。
 
 ## 隱私
 - 可公開：姓名、Email、電話 0922-859-088、GitHub、地點台中。
 - **絕不公開住址。**
 
 ## 待辦
-- ~~coach-booking 的截圖 / 錄影~~：已完成。素材取自 coach-booking repo 的 `docs/showcase`（假資料），放在 `reels/coach-*`；AI 章 coach-booking 海報的 hover 與點開標題是「個人開發 APP：課到 Kado」（`REELS.coach`，直式畫面用 `tall: true`），GitHub 連結在彈窗裡。海報右上的「製作中」是對的：App 還沒上架，上架前不要拿掉。
+- ~~coach-booking 的截圖 / 錄影~~：已完成。素材取自 coach-booking repo 的 `docs/showcase`（假資料），放在 `reels/coach-*`；個人專案章 coach-booking 海報的 hover 與點開標題是「個人開發 APP：課到 Kado」（`REELS.coach`，直式畫面用 `tall: true`），GitHub 連結在彈窗裡。海報右上的「製作中」是對的：App 還沒上架，上架前不要拿掉。
 - 舊的讀者回饋紀錄在舊帳號的專案資料夾，結論已反映在上面的文案原則裡。
 
 ## 效能注意
