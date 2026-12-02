@@ -748,8 +748,8 @@ const coachPoster = posterPaint('#f4e3da', (P) => {
   txt(P, 'Android 先', 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
 }, 'coach-booking', '教練約課 App · 個人專案', '製作中');
 const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu', lighthouse: 'https://claude.ai/artifact/AMC1QzT9kZ6sS6dk3ojkBJ' };
-const stockEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, stockPoster, { x: 6.9, z: -3.6, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', url: LINKS.stock, say: '個人專案 · GitHub ↗', tip: { t: 'stock-backtest', d: '為自己投資寫的台股選股策略回測，線上運行中：每晚自動更新，結果推播到 Telegram。', cta: 'GitHub ↗ 開新分頁' } });
-const coachEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, coachPoster, { x: 8.6, z: -7.6, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach' });   // opens its reel; GitHub is linked inside
+const stockEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, stockPoster, { x: 6.9, z: -3.6, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', tag: 'stock-backtest', url: LINKS.stock, say: '個人專案 · GitHub ↗', tip: { t: 'stock-backtest', d: '為自己投資寫的台股選股策略回測，線上運行中：每晚自動更新，結果推播到 Telegram。', cta: 'GitHub ↗ 開新分頁' } });
+const coachEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, coachPoster, { x: 8.6, z: -7.6, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach', tag: '課到 Kado' });   // opens its reel; GitHub is linked inside
 // (both posters stand in the side-projects chapter, built further down)   // opens its reel; GitHub is linked inside
 
 // the hero of this chapter: slot-page-perf, printed like one of its own reports
@@ -778,7 +778,7 @@ const boardPaint = (P) => {
   txt(P, 'GitHub ↗', 3.35, 6.45, 0.17, C.blueD, { font: MONO, weight: 700, align: 'right' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([7, 7], H.popup(boardPts, boardPaint, { x: -7.6, z: -8.2, yaw: 0.22, scale: 1.12 }), 0.35, { kind: 'perfboard', reel: 'perf' });
+put([7, 7], H.popup(boardPts, boardPaint, { x: -7.6, z: -8.2, yaw: 0.22, scale: 1.12 }), 0.35, { kind: 'perfboard', reel: 'perf', tag: 'slot-page-perf' });
 
 // its neighbour: art-preflight, printed like the top of its own report (case 1 of the reel: the light slot game)
 const artPaint = (P) => {
@@ -819,7 +819,7 @@ const artPaint = (P) => {
   });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([7, 7], H.popup(boardPts, artPaint, { x: -16.6, z: -8.8, yaw: 0.3, scale: 1.1 }), 0.5, { kind: 'artboard', reel: 'art' });
+put([7, 7], H.popup(boardPts, artPaint, { x: -16.6, z: -8.8, yaw: 0.3, scale: 1.1 }), 0.5, { kind: 'artboard', reel: 'art', tag: 'art-preflight' });
 
 // a metronome: the Cocos 2.4 frame limiter I rewrote so every frame lands on a screen refresh. Its pendulum swings evenly
 // (a group on the card's front, like the slot's lever); the scale on its face reads in Hz instead of beats
@@ -1456,7 +1456,7 @@ const trafficPaint = (P) => {
   txt(P, 'Google Geocoding · Places API', -0.9, 1.8, 0.13, C.blueD, { font: MONO, weight: 700, align: 'left' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-putAt(PERSONAL, PERSONAL, H.popup(boardPts, trafficPaint, PHONE ? { x: -3.4, z: -9.4, yaw: 0.12, scale: 0.85 } : { x: -12.4, z: -8.4, yaw: 0.34, scale: 1.0 }), 0.45, { kind: 'trafficboard', reel: 'traffic' });   // a phone's narrow frame: it takes the photo board's place behind the desk
+putAt(PERSONAL, PERSONAL, H.popup(boardPts, trafficPaint, PHONE ? { x: -3.4, z: -9.4, yaw: 0.12, scale: 0.85 } : { x: -12.4, z: -8.4, yaw: 0.34, scale: 1.0 }), 0.45, { kind: 'trafficboard', reel: 'traffic', tag: 'traffic-report' });   // a phone's narrow frame: it takes the photo board's place behind the desk
 
 // ---- the slot machine: a 5×4 ways game. Wins pop, tiles cascade down, and each cascade bumps the multiplier --------
 const SW_ = 300, SH_ = 450;
@@ -2234,6 +2234,28 @@ for (const info of new Set(picks.map((o) => o.userData.pick))) {
   s.position.set(box.max.x - 0.62 / card.scale.x, box.max.y - 0.62 / card.scale.x, box.max.z + 0.35 / card.scale.x);   // in front of the print so the card never clips it, and inside its edge: over the far background the lens would blur the glow away
   card.add(s); beacons.push([info.h, s, beacons.length * 1.7]);
 }
+// project pieces carry their name on a small floating tag from the moment they stand up, no hover needed
+// (info.tag); the tag steps aside while the hover tip is showing for that same piece
+const tags = [];
+for (const info of new Set(picks.map((o) => o.userData.pick))) {
+  if (!info.tag) continue;
+  const card = info.h.pivot.children[0]; card.updateMatrixWorld(true);
+  const inv = card.matrixWorld.clone().invert(), box = new THREE.Box3(), m4 = new THREE.Matrix4();
+  card.traverse((m) => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld))); });
+  const el = document.createElement('div'); el.className = 'ptag'; el.textContent = info.tag; layer.appendChild(el);
+  tags.push({ h: info.h, card, el, top: new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2), on: false });
+}
+const _tp = new THREE.Vector3();
+H.onStep((t) => {
+  const r = H.renderer.domElement.getBoundingClientRect(), open = sheet.classList.contains('on');
+  for (const g of tags) {
+    const show = !open && g.h.group.visible && g.h.p > 0.85 && reelH !== g.h;
+    if (show !== g.on) { g.on = show; g.el.classList.toggle('on', show); }
+    if (!show) continue;
+    _tp.copy(g.top); g.card.localToWorld(_tp); _tp.project(H.camera);
+    g.el.style.transform = `translate(${r.left + (_tp.x * 0.5 + 0.5) * r.width}px, ${r.top + (-_tp.y * 0.5 + 0.5) * r.height}px) translate(-50%, calc(-100% - 10px - ${3 * Math.sin(t * 1.8 + g.top.x)}px))`;
+  }
+});
 H.onStep((t) => { for (const [h, s, o] of beacons) { if (!h.group.visible) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + o), 2); s.scale.setScalar(s.userData.k * (0.75 + 0.4 * k)); s.material.opacity = 0.75 + 0.25 * k; s.material.rotation = 0.25 * Math.sin(t * 0.7 + o); } });   // twinkles: mostly soft, a brief bright flash
 
 // warm up behind the loading screen: upload every print and compile every shader now, so no page turn stalls on a
