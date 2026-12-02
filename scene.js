@@ -2282,7 +2282,7 @@ const TRAFFIC_HTML = EN ? `
 const REELS = {
   model3d: {
     t: L('AI + Tripo + Blender：3D 角色流程', "AI + Tripo + Blender: 3D character pipeline"),
-    d: L('Tripo 用原圖生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader 並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。', "Tripo turns the original picture into a model → Blender for rigging and animation → Cocos 3.3 for the scene, particle effects, a custom shader and tuned materials → into a 3D fishing game with entrance animations and effects."),
+    d: L('Tripo 用原圖生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader、比較不同 shader 搭配並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。', "Tripo turns the original picture into a model → Blender for rigging and animation → Cocos 3.3 for the scene, particle effects, a custom shader, compared shader combinations and tuned materials → into a 3D fishing game with entrance animations and effects."),
     clips: [   // captions all read "stage: what was done", so the same stage reads the same way
       { src: 'reels/model3d-tripo-beanie.mp4', pair: 'reels/model3d-tripo-beanie-still.webp', cap: L('Tripo：用原圖生成 3D 模型', "Tripo: original picture to 3D model") },
       { src: 'reels/model3d-blender-rig.mp4', cap: L('Blender：綁骨架、調整動畫', "Blender: rigging and animation") },
@@ -2291,6 +2291,7 @@ const REELS = {
       { src: 'reels/model3d-cocos-particles.mp4', cap: L('Cocos 3.3：放進場景、加上 particle 特效', "Cocos 3.3: into the scene, add particle effects") },
       { src: 'reels/model3d-cocos-zombie.mp4', cap: L('Cocos 3.3：放進場景、加上 particle 特效', "Cocos 3.3: into the scene, add particle effects") },
       { src: 'reels/model3d-cocos-shader.mp4', cap: L('Cocos 3.3：製作地圖場景、自寫角色 shader 並調整 material', "Cocos 3.3: build the map scene, write a character shader and tune materials") },
+      { src: 'reels/model3d-cocos-shader-compare.mp4', cap: L('Cocos 3.3：調試不同 shader 搭配，選出角色風格', "Cocos 3.3: try different shader combinations and pick the character look") },
       { src: 'reels/model3d-fish-game.mp4', cap: L('3D 魚機遊戲：套上出場動畫、編排特效', "3D fishing game: entrance animations and effects") },
     ],
   },
