@@ -2369,6 +2369,25 @@ function openReel(key) {
     if (cap) cap.textContent = c.cap || '';
   }));
 }
+// popups with numbered pages (1 2 3 …): the wheel turns the page. Over the picture or the page bar it always does;
+// elsewhere only once the popup can't scroll any further that way. One gesture = one page (trackpads keep firing, so
+// wait for the wheel to go quiet before the next turn)
+{
+  let lockUntil = 0, quietAt = 0;
+  sheetBody.addEventListener('wheel', (e) => {
+    const btns = [...sheetBody.querySelectorAll('.steps button')];
+    if (btns.length < 2 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const down = e.deltaY > 0, onMedia = !!e.target.closest('.screen, .clipbar');
+    const atEdge = down ? sheetBody.scrollTop + sheetBody.clientHeight >= sheetBody.scrollHeight - 2 : sheetBody.scrollTop <= 0;
+    if (!onMedia && !atEdge) return;
+    const i = btns.findIndex((b) => b.classList.contains('on')), j = i + (down ? 1 : -1);
+    if (j < 0 || j >= btns.length) return;   // first / last page: leave the wheel alone
+    e.preventDefault();
+    const now = performance.now(), quiet = now - quietAt > 160; quietAt = now;
+    if (!quiet || now < lockUntil) return;   // still the same swipe, or just turned
+    lockUntil = now + 350; btns[j].click();
+  }, { passive: false });
+}
 const CONTACT = EN ? `<h2>Derpy Hsu</h2><p class="sub">Frontend · Full-stack · Cocos games · AI engineering. Currently focused on bringing AI agents into team development workflows; looking for a full-time role.</p>
   <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>Location</dt><dd>Taichung, Taiwan</dd></dl>
   <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">Email me</a><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a></div>` : `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；尋找全職機會。</p>
@@ -2423,6 +2442,6 @@ H.cue(0.25, () => { setChapter(0, 0); caption(0); });
 { const m = /^#ch(\d)$/.exec(location.hash), n = m ? +m[1] : 0;   // back from the language switch: return to the chapter it was on
   if (m) history.replaceState(null, '', location.pathname + location.search);
   if (n > 0 && n < POSES.length) H.cue(0.9, () => go(n)); }
-window.__portfolio = { go, get cur() { return cur; } };
+window.__portfolio = { go, openReel, get cur() { return cur; } };
 if (new URLSearchParams(location.search).has('debug')) Object.assign(window.__portfolio, { H, pieces, openReel });
 
