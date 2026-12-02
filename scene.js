@@ -868,7 +868,7 @@ const cardPaint = (P) => {
   txt(P, 'github.com/derpyhsu', -2.3, 1.1, 0.22, C.blueD, { font: MONO, weight: 700, align: 'left' });
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
 };
-put(9, H.popup(cardPts, cardPaint, { x: 5.2, z: 4.2, yaw: -0.12 }), 0.3, { kind: 'contact', tip: { t: '聯絡方式', d: 'Email、電話與 GitHub；正在找全職機會，歡迎來信或來電。', cta: '✉ 打開' } });
+put(9, H.popup(cardPts, cardPaint, { x: 5.2, z: 4.2, yaw: -0.12 }), 0.3, { kind: 'contact', tip: { t: '聯絡方式', d: 'Email 與 GitHub；正在找全職機會，歡迎來信。', cta: '✉ 打開' } });
 
 // ================================================================================================================
 // the live screen
@@ -1844,7 +1844,7 @@ const COPY = [
   { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。另外改寫 Cocos 2.4 的幀率限速，讓每一幀都對齊螢幕刷新：高更新率螢幕不再多跑一倍，幀與幀的間隔也不再忽長忽短。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/art-preflight" target="_blank" rel="noopener">art-preflight ↗</a>' },
   { idx: 'Side Projects · 個人專案', title: '工作之外的個人專案', stat: ['', ''], short: '下班後寫的個人專案：台股選股回測、教練約課 App，以及把行車影片自動整理成檢舉資料的工具。', body: 'stock-backtest：為自己投資寫的台股選股策略回測，每晚自動更新、用 Telegram 推播，線上運行中。課到 Kado（coach-booking）：為教練約課需求做的 App，Go 後端加 Expo，學員依教練空檔直接預約，製作中。traffic-report：輸入行車影片，自動挑出車牌最清楚的影格、讀出拍攝時間，再從路名牌、招牌加上 Google Maps 推出地址（私人 repo，點白板看成果）。', tip: '' },
   { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
-  { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信或來電。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="tel:+886922859088">0922-859-088</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
+  { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
 let cur = 0, glide = null, mx = 0, my = 0, pmx = 0, pmy = 0, time = 0;
 const pose = { t: new THREE.Vector3(...POSES[0].t), yaw: POSES[0].yaw, pitch: POSES[0].pitch, dist: POSES[0].dist };
@@ -2312,7 +2312,7 @@ function openReel(key) {
   }));
 }
 const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；尋找全職機會。</p>
-  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>電話</dt><dd><a href="tel:+886922859088">0922-859-088</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中</dd><dt>工作以外</dt><dd>喜歡用技術做工具解決身邊的痛點，例如為了自己投資寫的 <a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest</a>、為教練約課需求做的 <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking</a>。</dd></dl>
+  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中</dd></dl>
   <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a></div>`;
 document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
 
