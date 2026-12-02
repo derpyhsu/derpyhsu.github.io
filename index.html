@@ -84,7 +84,10 @@
   #card .stat:empty, #card .stat.none { display: none; }
   #card p.short { font-size: 16.5px; margin-bottom: 8px; color: #3d322a; }
   #card p.long { display: none; font-size: 15px; line-height: 1.7; color: #5c4a3c; margin: 0 0 12px; }
-  #card.open p.long { display: block; }
+  #card.open p.long { display: block; max-height: clamp(96px, calc(100vh - 500px), 320px); overflow-y: auto; overscroll-behavior: contain; padding-right: 8px;
+                       scrollbar-width: thin; scrollbar-color: rgba(217,101,74,.45) transparent; }   /* only the opened part scrolls; the rest of the card stays put */
+  #card.open p.long::-webkit-scrollbar { width: 5px; }
+  #card.open p.long::-webkit-scrollbar-thumb { background: rgba(217,101,74,.45); border-radius: 3px; }
   #card .more { all: unset; cursor: pointer; font: 700 13px/1 "Noto Sans TC", sans-serif; color: var(--coral); margin: 0 0 12px; display: inline-block; }
   #card .more:empty { display: none; }
   /* contact button, always there */
@@ -243,6 +246,7 @@
   @media (max-width: 640px) {
     #card { left: 12px; right: 12px; width: auto; bottom: 14px; padding: 18px 18px 14px; }
     #card p { font-size: 15px; line-height: 1.65; margin-bottom: 10px; }
+    #card.open p.long { max-height: clamp(84px, calc(100svh - 470px), 260px); }
     #dots { top: 96px; transform: none; gap: 6px; padding: 10px; background: rgba(46,37,32,.55); backdrop-filter: none; -webkit-backdrop-filter: none; }   /* no live blur over the moving canvas on phones */
     #dots button span { display: none; }
     #talk { top: 48px; }

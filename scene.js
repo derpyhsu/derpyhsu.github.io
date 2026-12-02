@@ -981,22 +981,64 @@ function drawScreen(t) {
     g.font = `700 15px ${MONO}`; g.fillStyle = '#9fb3bf'; g.fillText('JS Allocations · 占比', gx, gy + gh + 58);
     const rows = fixed ? [['Spine 動畫實例', 0.34], ['Label 文字貼圖', 0.22], ['轉輪符號節點', 0.18]] : [['轉輪符號節點', 0.82], ['Label 文字貼圖', 0.55], ['Spine 動畫實例', 0.4]];
     rows.forEach(([n, v], i) => { const y = gy + gh + 84 + i * 26; g.font = `500 15px ${SANS}`; g.fillStyle = '#d8cdb8'; g.fillText(n, gx, y); g.fillStyle = i === 0 && !fixed ? '#d9654a' : '#3e9a72'; g.fillRect(gx + 150, y - 8, (gw - 160) * v, 16); });
-  } else if (screenMode === 'photo') {
-    // a photo being edited at home: the picture, its histogram, a few sliders easing toward where I want them
-    g.fillStyle = '#1d2024'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
-    const px = 18, py = 18, pw = 470, ph = Hh - 36, k = 0.5 + 0.5 * Math.sin(t * 0.6);
-    const sky = g.createLinearGradient(0, py, 0, py + ph); sky.addColorStop(0, `rgb(${240 - k * 30},${190 - k * 40},${140 - k * 50})`); sky.addColorStop(1, `rgb(${230 + k * 10},${130 - k * 20},${95 - k * 25})`);
-    g.fillStyle = sky; g.fillRect(px, py, pw, ph);
-    g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(px + pw * 0.68, py + ph * 0.48, 34, 0, 7); g.fill();
-    g.fillStyle = `rgb(${110 - k * 20},${92 - k * 15},${96 - k * 10})`; g.beginPath(); g.moveTo(px, py + ph * 0.7); g.lineTo(px + pw * 0.3, py + ph * 0.42); g.lineTo(px + pw * 0.52, py + ph * 0.6); g.lineTo(px + pw * 0.78, py + ph * 0.38); g.lineTo(px + pw, py + ph * 0.55); g.lineTo(px + pw, py + ph); g.lineTo(px, py + ph); g.fill();
-    g.fillStyle = `rgb(${62 - k * 10},${58 - k * 8},${66})`; g.beginPath(); g.moveTo(px, py + ph * 0.86); g.lineTo(px + pw * 0.45, py + ph * 0.74); g.lineTo(px + pw, py + ph * 0.84); g.lineTo(px + pw, py + ph); g.lineTo(px, py + ph); g.fill();
-    const sx = px + pw + 18, sw = W - sx - 18;
-    g.fillStyle = '#2a2e34'; g.fillRect(sx, py, sw, 92);
-    for (let i = 0; i < 46; i++) { const v = Math.exp(-Math.pow((i - 26 - k * 6) / 9, 2)) * 0.8 + Math.exp(-Math.pow((i - 8) / 5, 2)) * 0.35; g.fillStyle = 'rgba(233,223,203,.55)'; g.fillRect(sx + 6 + i * (sw - 12) / 46, py + 86 - v * 74, (sw - 12) / 46 - 1, v * 74); }
-    [['曝光', 0.55 + k * 0.12], ['對比', 0.4 + k * 0.08], ['色溫', 0.62 - k * 0.1], ['陰影', 0.3 + k * 0.15], ['飽和度', 0.5]].forEach(([n, v], i) => {
-      const y = py + 128 + i * 52; g.font = `500 17px ${SANS}`; g.fillStyle = '#c9c2b2'; g.fillText(n, sx, y);
-      g.fillStyle = '#3a3f46'; g.fillRect(sx, y + 20, sw, 4); g.fillStyle = '#e9dfcb'; g.beginPath(); g.arc(sx + v * sw, y + 22, 8, 0, 7); g.fill();
-    });
+  } else if (screenMode === 'fps') {
+    // a little shooter I play after work: walk the corridor, a target slime pops out, aim, fire, next
+    const cx = W / 2, hz = Hh * 0.46, walk = t * 1.4, cyc = 1.9, ph = (t % cyc) / cyc, n = Math.floor(t / cyc);
+    const bob = Math.sin(walk * 4) * 3;
+    g.fillStyle = '#2b2630'; g.fillRect(0, 0, W, hz + bob);                       // ceiling
+    const fl = g.createLinearGradient(0, hz, 0, Hh); fl.addColorStop(0, '#4a3f38'); fl.addColorStop(1, '#7a6250'); g.fillStyle = fl; g.fillRect(0, hz + bob, W, Hh);
+    const vw = 70, vh = 46;                                                          // the far end of the corridor
+    const wall = (sgn) => {                                                          // side walls in perspective
+      g.fillStyle = sgn < 0 ? '#5d5262' : '#544959'; g.beginPath();
+      g.moveTo(cx + sgn * W, -40); g.lineTo(cx + sgn * vw, hz - vh + bob); g.lineTo(cx + sgn * vw, hz + vh + bob); g.lineTo(cx + sgn * W, Hh + 140); g.fill();
+    };
+    wall(-1); wall(1);
+    g.fillStyle = '#1c1820'; g.fillRect(cx - vw, hz - vh + bob, vw * 2, vh * 2);
+    g.strokeStyle = 'rgba(255,240,210,.14)'; g.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {                                                    // ribs sliding past as I walk
+      const z = 1 - ((i + walk) % 6) / 6, k = 1 / (0.12 + z * 1.9), hw = Math.min(W, vw * k), hh = Math.min(Hh * 2, vh * k);
+      g.strokeRect(cx - hw, hz - hh + bob, hw * 2, hh * 2);
+    }
+    for (let i = 0; i < 4; i++) {                                                    // ceiling lamps
+      const z = 1 - ((i * 1.5 + walk) % 6) / 6, k = 1 / (0.12 + z * 1.9);
+      g.fillStyle = `rgba(255,226,160,${Math.min(0.9, 0.2 + k * 0.12)})`; g.beginPath(); g.ellipse(cx, hz - vh * k * 0.92 + bob, 10 * k, 3 * k, 0, 0, 7); g.fill();
+    }
+    // the target: a round paper slime with a bullseye belly, somewhere down the hall
+    const side = [-1, 0.55, -0.35, 1, 0.1][n % 5], tz = 0.12 + 0.18 * ((n * 7) % 3) / 2, tk = 1 / (0.12 + tz * 1.9);
+    const tx = cx + side * vw * tk * 0.75, ty = hz + vh * tk * 0.55 + bob, r = 24 * tk;
+    const pop = Math.min(1, ph / 0.18), hit = ph > 0.62, fall = hit ? Math.min(1, (ph - 0.62) / 0.2) : 0;
+    if (fall < 1) {
+      g.save(); g.translate(tx, ty); g.scale(1, pop * (1 - fall)); g.translate(0, -r);
+      g.fillStyle = hit ? '#e9dfcb' : '#7fb069'; g.beginPath(); g.ellipse(0, 0, r, r * 1.05, 0, 0, 7); g.fill();
+      g.fillStyle = '#e9dfcb'; g.beginPath(); g.arc(0, r * 0.25, r * 0.5, 0, 7); g.fill();
+      g.fillStyle = '#d9654a'; g.beginPath(); g.arc(0, r * 0.25, r * 0.3, 0, 7); g.fill();
+      g.fillStyle = '#e9dfcb'; g.beginPath(); g.arc(0, r * 0.25, r * 0.12, 0, 7); g.fill();
+      g.fillStyle = '#1d1a1e'; g.beginPath(); g.arc(-r * 0.32, -r * 0.35, r * 0.11, 0, 7); g.arc(r * 0.32, -r * 0.35, r * 0.11, 0, 7); g.fill();
+      g.restore();
+    }
+    // the crosshair glides from where it was onto the target, then fires
+    const prev = [-1, 0.55, -0.35, 1, 0.1][(n + 4) % 5], aim = Math.min(1, Math.max(0, (ph - 0.15) / 0.4)), e = aim * aim * (3 - 2 * aim);
+    const ax = cx + (prev + (side - prev) * e) * vw * tk * 0.75, ay = ty - r * 0.75;
+    const fire = ph > 0.6 && ph < 0.66, kick = ph > 0.6 && ph < 0.75 ? (0.75 - ph) / 0.15 : 0;
+    g.strokeStyle = fire ? '#ffd27a' : '#f4ecd8'; g.lineWidth = 2.5;
+    [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { g.beginPath(); g.moveTo(ax + dx * 7, ay + dy * 7); g.lineTo(ax + dx * 17, ay + dy * 17); g.stroke(); });
+    g.fillStyle = '#f4ecd8'; g.fillRect(ax - 1.5, ay - 1.5, 3, 3);
+    if (hit && fall < 1) { g.fillStyle = '#ffd27a'; g.font = `800 ${Math.round(16 + 8 * (1 - fall))}px ${MONO}`; g.textAlign = 'center'; g.fillText('+100', tx, ty - r * 2.4 - fall * 20); }
+    // the gun, bottom right, bobbing as I walk and kicking when it fires
+    const gx = W * 0.62 + Math.cos(walk * 2) * 6, gy = Hh - 120 + Math.abs(bob) * 2 + kick * 16;
+    g.save(); g.translate(gx, gy); g.scale(1.7, 1.7); g.translate(-gx, -gy);
+    if (fire) { g.fillStyle = 'rgba(255,214,120,.9)'; g.beginPath(); g.arc(gx - 6, gy - 14, 26, 0, 7); g.fill(); g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(gx - 6, gy - 14, 12, 0, 7); g.fill(); }
+    g.fillStyle = '#3a3438'; g.beginPath(); g.moveTo(gx - 18, gy); g.lineTo(gx + 10, gy - 6); g.lineTo(gx + 96, gy + 70); g.lineTo(gx + 40, gy + 110); g.lineTo(gx - 26, gy + 26); g.fill();
+    g.fillStyle = '#5a5054'; g.beginPath(); g.moveTo(gx - 14, gy + 2); g.lineTo(gx + 8, gy - 2); g.lineTo(gx + 40, gy + 30); g.lineTo(gx + 14, gy + 40); g.fill();
+    g.fillStyle = '#d9654a'; g.fillRect(gx + 30, gy + 48, 26, 8);
+    g.restore();
+    // HUD
+    const score = n * 100 + (hit ? 100 : 0), ammo = 30 - ((n + (ph > 0.6 ? 1 : 0)) % 30);
+    g.textBaseline = 'middle'; g.font = `700 18px ${MONO}`; g.textAlign = 'left';
+    g.fillStyle = 'rgba(20,16,18,.55)'; g.fillRect(14, Hh - 46, 150, 32); g.fillRect(W - 164, 14, 150, 32);
+    g.fillStyle = '#7fb069'; g.fillText('♥ 100', 26, Hh - 30);
+    g.fillStyle = '#f0c46a'; g.textAlign = 'right'; g.fillText(String(score).padStart(5, '0'), W - 26, 30);
+    g.fillStyle = 'rgba(20,16,18,.55)'; g.fillRect(14, 14, 120, 32); g.fillStyle = '#e9dfcb'; g.textAlign = 'left'; g.fillText(`${String(ammo).padStart(2, '0')} / 90`, 26, 30);
   } else if (screenMode === 'next') {
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
     const lines = ['$ 找出團隊最花時間的事', '  ▸ 手動回歸測試 ········ 改一行就重測', '  ▸ 規格來回確認 ········ 各說各話', '  ▸ 效能問題回報 ········ 上線後才知道', '  ▸ 新人交接 ············ 靠口耳相傳', '$ 一個一個，交給 AI ▍'];
@@ -1334,6 +1376,45 @@ const camPaint = (P) => {
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
 };
 onDeskAt(PERSONAL, camPts, camPaint, 3.15, -0.95, 1.1, { kind: 'camera' }, { yaw: -0.3 });
+
+// a toy dinosaur on the desk: an original round green one on a little stand (just a prop, no story)
+const dinoShape = (g) => {
+  D.rect(g, -0.62, 0, 1.24, 0.14, 0.05);                                              // stand
+  D.ell(g, -0.05, 0.62, 0.42, 0.34);                                                  // body
+  D.poly(g, [[-0.36, 0.5], [-0.78, 0.22], [-0.86, 0.16], [-0.72, 0.3], [-0.3, 0.76]]);     // tail
+  D.ell(g, 0.3, 0.98, 0.17, 0.26);                                                    // neck
+  D.ell(g, 0.42, 1.2, 0.27, 0.19);                                                    // head
+  D.rect(g, -0.26, 0.1, 0.18, 0.32, 0.06); D.rect(g, 0.06, 0.1, 0.18, 0.32, 0.06);        // legs
+};
+const dinoPts = draw((g) => { dinoShape(g); for (const [x, y, r] of [[-0.42, 0.78, 0.09], [-0.22, 0.93, 0.11], [0.02, 0.98, 0.1], [0.2, 1.18, 0.08]]) D.ell(g, x, y, r, r); }, 1.8, 1.5, 'dino');
+const dinoPaint = (P) => {
+  P.fill('#6fa55e');
+  P.parts((g, ink) => {
+    g.fillStyle = ink('#c9a46a'); D.rect(g, -0.62, 0, 1.24, 0.14, 0.05);
+    g.fillStyle = ink('#f0c46a'); for (const [x, y, r] of [[-0.42, 0.78, 0.09], [-0.22, 0.93, 0.11], [0.02, 0.98, 0.1], [0.2, 1.18, 0.08]]) D.ell(g, x, y, r, r);   // round back bumps
+    g.fillStyle = ink('#6fa55e'); dinoShape(g);
+  });
+  P.parts((g, ink) => { g.fillStyle = ink('#e9dfa8'); D.ell(g, 0.02, 0.55, 0.24, 0.2); D.ell(g, 0.5, 1.12, 0.16, 0.07); }, { depth: 0.4 });   // belly, jaw
+  P.draw((g) => {
+    g.fillStyle = '#1d1a1e'; g.beginPath(); g.arc(0.5, 1.27, 0.045, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0.51, 1.285, 0.015, 0, 7); g.fill();
+    g.fillStyle = '#e88a7a'; g.beginPath(); g.arc(0.38, 1.14, 0.04, 0, 7); g.fill();    // a blush, it's a toy
+  });
+  P.innerShade(C.ink, { alpha: 0.28, blurPx: 4 });
+};
+onDeskAt(PERSONAL, dinoPts, dinoPaint, -3.3, -1.05, 1.2, { kind: 'dino' }, { yaw: 0.3, scale: 1.2 });
+
+// dumbbells on the floor beside the desk
+const BELLS = [[-0.55, 0.0], [0.45, 0.0]];   // two dumbbells lying side by side, seen end-on: plate, bar, plate
+const bellShape = (g, x, y) => { D.rect(g, x - 0.42, y, 0.22, 0.62, 0.07); D.rect(g, x + 0.2, y, 0.22, 0.62, 0.07); D.rect(g, x - 0.48, y + 0.08, 0.08, 0.46, 0.03); D.rect(g, x + 0.4, y + 0.08, 0.08, 0.46, 0.03); D.rect(g, x - 0.22, y + 0.25, 0.44, 0.12, 0.04); };
+const bellPts = draw((g) => { for (const [x, y] of BELLS) bellShape(g, x, y); }, 2.2, 0.8, 'dumbbells');
+const bellPaint = (P) => {
+  P.fill('#3a3438');
+  P.parts((g, ink) => { for (const [x, y] of BELLS) { g.fillStyle = ink('#3a3438'); bellShape(g, x, y); g.fillStyle = ink('#9a948e'); D.rect(g, x - 0.22, y + 0.25, 0.44, 0.12, 0.04); } });
+  P.draw((g) => { g.fillStyle = C.coral; for (const [x, y] of BELLS) { g.fillRect(x - 0.38, y + 0.27, 0.14, 0.08); g.fillRect(x + 0.24, y + 0.27, 0.14, 0.08); } });
+  P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
+};
+putAt(PERSONAL, PERSONAL, H.popup(bellPts, bellPaint, { x: 5.0, z: 1.3, yaw: -0.15, scale: 1.5 }), 0.85, { kind: 'dumbbells' });
 
 // a bookshelf beside the desk: three shelves of spines, a couple leaning
 const shelfPts = draw((g) => { D.rect(g, -1.7, 0, 3.4, 5.3, 0.06); }, 3.5, 5.4, 'shelf');
@@ -1753,7 +1834,7 @@ const POSES = [
   { t: [2.6, 2.6, 2.2], yaw: -8, pitch: 30, dist: 30 },
 ];
 const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'dusk', 'day', 'golden'];
-const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'photo', 'next', 'next'];
+const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'fps', 'next', 'next'];
 const COPY = [
   { idx: '徐子桓 Derpy', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '', tip: '' },
   { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
@@ -1871,16 +1952,18 @@ H.onStep((t, dt) => {
   placeBubbles();
 });
 
+const inCardScroll = (el) => { const l = el && el.closest && el.closest('#card p.long'); return !!l && l.scrollHeight > l.clientHeight + 1; };
 // ---- input: one gesture = one step ----------------------------------------------------------------------------------
 let wheelAcc = 0, wheelT = 0;
 addEventListener('wheel', (e) => {
   if (sheet.classList.contains('on')) return;   // a popup is open: let it scroll, leave the chapters alone
+  if (inCardScroll(e.target)) return;            // over the card's opened text when it scrolls: that text scrolls, the page stays
   e.preventDefault();
   const now = performance.now(); if (now - wheelT > 260) wheelAcc = 0; wheelT = now; wheelAcc += e.deltaY;
   if (Math.abs(wheelAcc) > 38) { go(cur + Math.sign(wheelAcc)); wheelAcc = 0; }
 }, { passive: false });
 let ty = null;
-addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchstart', (e) => { ty = inCardScroll(e.target) ? null : e.touches[0].clientY; }, { passive: true });
 addEventListener('touchend', (e) => { if (ty == null || sheet.classList.contains('on')) return; const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 44) go(cur + Math.sign(dy)); ty = null; }, { passive: true });
 addEventListener('keydown', (e) => {
   if (sheet.classList.contains('on')) return;
@@ -2004,7 +2087,7 @@ function caption(n) {
   card.classList.remove('up'); void card.offsetWidth;
   card.querySelector('.idx').textContent = c.idx; card.querySelector('h1').textContent = c.title;
   const st = card.querySelector('.stat'); st.classList.toggle('none', !c.stat || !c.stat[0]); st.querySelector('b').textContent = c.stat?.[0] || ''; st.querySelector('span').textContent = c.stat?.[1] || '';
-  card.querySelector('.short').textContent = c.short; card.querySelector('.long').textContent = c.body || '';
+  card.querySelector('.short').textContent = c.short; { const l = card.querySelector('.long'); l.textContent = c.body || ''; l.scrollTop = 0; }
   card.classList.remove('open'); card.querySelector('.more').textContent = c.body ? '看更多 ▾' : '';
   card.querySelector('.tip').innerHTML = c.tip;
   card.classList.add('up');
