@@ -2143,7 +2143,7 @@ const REELS = {
     t: 'AI + Tripo + Blender：3D 角色流程',
     d: 'Tripo 生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader 並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。',
     clips: [   // captions all read "stage: what was done", so the same stage reads the same way
-      { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo：生成 3D 模型' },
+      { src: 'reels/model3d-tripo-beanie.mp4', pair: 'reels/model3d-tripo-beanie-still.webp', cap: 'Tripo：生成 3D 模型' },
       { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-blender-knight.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-cocos-ogre.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
@@ -2205,6 +2205,7 @@ function closeSheet() { sheetStop?.(); sheetStop = null; sheet.classList.remove(
 sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.x')) closeSheet(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 const clipMedia = (c) => {
+  if (c.pair) return `<div class="pair">${clipMedia(c.pair)}${clipMedia({ ...c, pair: null })}</div>`;   // a still beside the clip, same step
   const src = c.src || c, lift = c.lift ? ` class="lift" style="--lift:${c.lift}"` : '';
   return /\.mp4($|\?)/i.test(src)
     ? `<video${lift} src="${src}" autoplay muted loop playsinline></video>`
