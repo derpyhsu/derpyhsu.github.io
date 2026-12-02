@@ -35,7 +35,7 @@
 簡介 → 第一份工作 全端 → 第一份工作 Tech Lead → 第二份工作 Cocos 遊戲 → 第二份工作 效能 · 3D → 第三份工作 AI → 個人專案 → 接下來 → 聯絡。
 idx 格式固定為「年份 · 第 N 份工作 · 職位」；個人專案章例外，idx 是「Side Projects · 個人專案」。公司之間**不要**加轉折章節。
 - 個人專案章：家裡的書桌（雙螢幕：主螢幕是修照片的畫面、左邊副螢幕是 stock-backtest），stock-backtest、coach-booking 兩張海報從 AI 章搬來這裡。桌上的相機、書架、照片板、模型公仔櫃**只是場景道具**，Derpy 明確說文案不要寫興趣（不寫喜歡拍照、讀書、收模型），點了也不跳對話泡泡。之後的新個人專案都放這章，Derpy 會再補。
-- 個人專案章的 traffic-report 白板（`REELS.traffic`，`TRAFFIC_HTML`）：私人 repo（derpyhsu/traffic-report），**不放 GitHub 連結**。彈窗內容：三張實際跑出來的證據圖（`reels/traffic-1~3.webp`，取自 Derpy 電腦上 traffic-report/output 的 plate_01.jpg），流程說明（RapidOCR、台灣車牌格式修正、多幀逐字投票、主角車輛評分、關鍵影格挑選），地址推斷（OpenCC、內政部路名清單、Google Geocoding API／Places API (New) Text Search），以及 report.json 摘錄。**所有車牌都打馬賽克**：紅框裡的車牌、角落放大圖與標籤，還有旁邊車輛的車牌和車身倒影。Derpy 嫌太重，調輕到「每塊約半個字寬」，再輕就讀得出來。要換圖時記得連背景車牌一起打。文案不要寫出車牌號碼，也不要寫 OCR 從招牌讀到的人名。手機上白板改放照片板的位置（照片板在手機上不出現）。
+- 個人專案章的 traffic-report 白板（`REELS.traffic`，`TRAFFIC_HTML`）：私人 repo（derpyhsu/traffic-report），**不放 GitHub 連結**。彈窗內容刻意很短（Derpy 嫌細節太多）：一張簡單的 HTML 流程圖（影片 → 抽畫面 → OCR → 分兩支：投票定車牌 → 關鍵影格；路名比對 → Google Maps → 地址），三張實際跑出來的證據圖（`reels/traffic-1~3.webp`，取自 Derpy 電腦上 traffic-report/output 的 plate_01.jpg），加一行產出說明。不要再加回長篇流程說明或 report.json 摘錄。**所有車牌都打馬賽克**：紅框裡的車牌、角落放大圖與標籤，還有旁邊車輛的車牌和車身倒影。Derpy 嫌太重，調輕到「每塊約半個字寬」，再輕就讀得出來。要換圖時記得連背景車牌一起打。文案不要寫出車牌號碼，也不要寫 OCR 從招牌讀到的人名。手機上白板改放照片板的位置（照片板在手機上不出現）。
 
 ## 文案原則（Derpy 明確要求過的）
 - 依履歷與 Derpy 補充的實際工作寫，**不要戲劇化**、不要編情節；標題就是那段時期的主要職責。

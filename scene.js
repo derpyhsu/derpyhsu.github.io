@@ -2102,37 +2102,23 @@ function vsyncDemo(root) {
   addEventListener('resize', size);
   return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
 }
-// traffic-report (private repo): what it does, how the address is worked out, three real runs with every plate pixelated
+// traffic-report (private repo): a short flow, three real runs with every plate pixelated, what comes out
 const TRAFFIC_HTML = `
-  <div class="tr-shots">
-    <figure><img src="reels/traffic-1.webp" width="720" height="1280" loading="lazy" alt="案例 1：路邊停車的證據圖，車牌已打馬賽克"><figcaption><b>路邊停車</b>時間從畫面時間戳讀出；地址線索只有招牌「得安汽車」「電瓶更換」；只有店名時，改用 Places API 查店家位置。</figcaption></figure>
-    <figure><img src="reels/traffic-2.webp" width="720" height="1280" loading="lazy" alt="案例 2：近距離拍攝的證據圖，車牌已打馬賽克"><figcaption><b>近拍</b>6 秒影片裡讀到 5 次同一塊車牌，逐字投票得出結果；招牌線索如「先喝道」「TAO TAO TEA」。</figcaption></figure>
-    <figure><img src="reels/traffic-3.webp" width="720" height="1280" loading="lazy" alt="案例 3：路口遠處車輛的證據圖，車牌已打馬賽克"><figcaption><b>路口、遠處小車牌</b>畫面中段放大再讀才抓到；讀到路名牌「河南路三段」「市政北二路」，推出「市政北二路與河南路三段口」。</figcaption></figure>
+  <div class="tr-flow" aria-label="流程">
+    <div class="tr-node">行車影片</div><i></i>
+    <div class="tr-node">抽出畫面</div><i></i>
+    <div class="tr-node tr-ocr">OCR 讀字<small>車牌・時間戳・路牌・招牌</small></div><i></i>
+    <div class="tr-split">
+      <div class="tr-row"><div class="tr-node">多格投票定車牌</div><i></i><div class="tr-out">關鍵影格<small>紅框＋放大</small></div></div>
+      <div class="tr-row"><div class="tr-node">路名比對</div><i></i><div class="tr-node tr-g">Google Maps<small>Geocoding / Places</small></div><i></i><div class="tr-out">地址</div></div>
+    </div>
   </div>
-  <p class="tr-note">三支都是實際跑出來的證據圖；所有車牌（包含旁邊車輛和倒影）都已打馬賽克。</p>
-  <h3 class="vs-h">它做了什麼</h3>
-  <ol class="vs-ul tr-ol">
-    <li><b>抽幀：</b>影片每秒取 6 格（可設定），用 ffprobe 讀檔案的拍攝時間當備案。</li>
-    <li><b>讀時間：</b>只讀畫面下方，用 OCR 抓燒錄的時間戳，換算回影片開頭的時間；讀不到才用檔案 metadata。</li>
-    <li><b>找車牌：</b>用 RapidOCR（PaddleOCR 模型的 ONNX 版）整張畫面讀字，再把畫面中段放大兩倍讀一次，救回遠處的小車牌。符合台灣車牌格式的文字框，裁切放大後重讀確認，排除電話號碼、招牌上的數字。0/O、1/I、8/B 這類容易讀錯的字，依該位置該是字母還是數字自動修正。</li>
-    <li><b>多幀投票：</b>用位置把相鄰幾格的同一塊車牌串成一條軌跡，逐字加權投票；票數不夠集中的位置會列出候選字，留給人確認。</li>
-    <li><b>挑主角車輛：</b>依出現時間、離畫面中心多近、大小、是否在畫面下半部打分，挑出要檢舉的那台。</li>
-    <li><b>關鍵影格：</b>同一台車的讀值依信心、清晰度（Laplacian 變異數）和車牌大小排序，挑最多 3 張、彼此至少隔 0.5 秒，畫上紅框並在角落放大。</li>
-  </ol>
-  <h3 class="vs-h">地址怎麼推出來</h3>
-  <ul class="vs-ul">
-    <li>同一批 OCR 文字先簡轉繁（OpenCC）、全形轉半形，再分成三類：<b>門牌</b>（某某路幾號）、<b>路名牌</b>、<b>店名招牌</b>。</li>
-    <li>路名拿去比對內政部的全國路名資料，容許錯一兩個字；不在清單裡的多半是招牌誤判，直接丟掉。只讀到半截的路名（「市政北二」）會自動補齊。</li>
-    <li>多格畫面一起投票：讀到門牌就用門牌；讀到兩條不同的路，就推成「A 路與 B 路口」。</li>
-    <li><b>Google Maps：</b>門牌和路口交給 Geocoding API 查座標與完整地址；只有店名時，每家店用 Places API（New）的 Text Search 查，已知路名就優先選地址含該路名的，有好幾家店就挑彼此距離最近的那一組。</li>
-  </ul>
-  <h3 class="vs-h">輸出</h3>
-  <p class="vs-p">每支影片產生一個資料夾：<code>report.json</code>（時間、車牌與候選字、地址、線索出現在第幾秒）、證據圖、未修改的原始檔。自動填檢舉網站是另一個工具，讀這份 JSON。</p>
-  <pre class="vs-code">"occurred_at": { "value": "2026-12-02T13:00:51+08:00", "source": "overlay_ocr" },
-"vehicle":     { "plate": "███-████", "reads": 2, "uncertain": [{ "pos": 1, "options": ["V", "Y"] }] },
-"location":    { "kind": "intersection", "address_full": "臺中市市政北二路與河南路三段口",
-                 "clues": [{ "sec": 0.0, "kind": "road_sign", "text": "河南路三段" }, …] }</pre>
-  <p class="tr-note">Python · OpenCV · RapidOCR · OpenCC · Pydantic · Google Geocoding / Places API；車輛與車牌偵測另留了 Ultralytics YOLO 的介面。原始碼是私人 repo。</p>`;
+  <div class="tr-shots">
+    <figure><img src="reels/traffic-1.webp" width="720" height="1280" loading="lazy" alt="路邊停車的證據圖，車牌已打馬賽克"><figcaption>路邊停車</figcaption></figure>
+    <figure><img src="reels/traffic-2.webp" width="720" height="1280" loading="lazy" alt="近拍的證據圖，車牌已打馬賽克"><figcaption>近拍</figcaption></figure>
+    <figure><img src="reels/traffic-3.webp" width="720" height="1280" loading="lazy" alt="路口遠處車輛的證據圖，車牌已打馬賽克"><figcaption>路口遠處 → 市政北二路與河南路三段口</figcaption></figure>
+  </div>
+  <p class="tr-note">產出：關鍵影格、拍攝時間、車牌、地址，整理成一份 report.json。車牌皆已打馬賽克；私人 repo。</p>`;
 // recordings go in ./reels/: src for one video, clips for a sequence (record with mock data: no game names, no internal hosts)
 const REELS = {
   model3d: {
@@ -2171,7 +2157,7 @@ const REELS = {
   traffic: {
     t: 'traffic-report：行車影片自動整理檢舉資料', cta: '▶ 看成果',
     h: '丟進一支行車影片，自動挑出車牌最清楚的幾格、讀出時間，再從路牌和招牌推出地址。',
-    d: '輸入行車記錄器或手機拍的影片，自動挑出拍到車牌最清楚的關鍵影格、標紅框放大，讀出拍攝時間，再從路名牌、門牌、店家招牌推出地址，整理成一份檢舉資料包。下面是三支實際影片跑出來的證據圖。',
+    d: '丟進一支行車影片，自動挑出車牌最清楚的關鍵影格、讀出時間，再從路牌和招牌推出地址。下面是三支實際影片跑出來的結果。',
     wide: true, html: TRAFFIC_HTML,
   },
   vsync: {
