@@ -1389,7 +1389,7 @@ const photoPaint = (P) => {
   });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 8 });
 };
-putAt(PERSONAL, PERSONAL, H.popup(pinPts, photoPaint, { x: -3.6, z: -8.6, yaw: 0.16, scale: 1.05 }), 0.6, { kind: 'photos' });
+if (!PHONE) putAt(PERSONAL, PERSONAL, H.popup(pinPts, photoPaint, { x: -3.6, z: -8.6, yaw: 0.16, scale: 1.05 }), 0.6, { kind: 'photos' });   // on a phone the traffic-report board stands here instead
 
 // a display cabinet of figures and models (my own little cast, none of them anyone's character)
 const cabPts = draw((g) => { D.rect(g, -1.6, 0, 3.2, 5.0, 0.1); }, 3.3, 5.1, 'cabinet');
@@ -1417,6 +1417,46 @@ const cabPaint = (P) => {
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 7 });
 };
 putAt(PERSONAL, PERSONAL, H.popup(cabPts, cabPaint, { x: 3.4, z: -8.4, yaw: -0.12 }), 0.7, { kind: 'figures' });
+
+// traffic-report: a private side project. Video in, a report pack out: the sharpest frames of the plate, the time, an address
+const trafficPaint = (P) => {
+  P.fill('#fbf8f1');
+  P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
+  txt(P, 'traffic-report', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
+  txt(P, 'private', 3.35, 6.45, 0.17, '#7a6450', { font: MONO, weight: 700, align: 'right' });
+  txt(P, '行車影片 → 關鍵影格、時間、地址 · 個人專案', -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
+  P.draw((g) => {
+    // the pipeline as a row of chips
+    const steps = [['影片', C.slate], ['抽幀', C.blue], ['OCR', C.blue], ['投票', C.blue], ['證據圖', C.coral], ['地址', C.green]];
+    steps.forEach(([, c], i) => { const x = -3.35 + i * 1.14; g.fillStyle = c; g.beginPath(); g.roundRect(x, 5.18, 0.96, 0.44, 0.08); g.fill(); if (i < steps.length - 1) { g.fillStyle = '#9a8f80'; g.beginPath(); g.moveTo(x + 1.0, 5.4); g.lineTo(x + 1.1, 5.47); g.lineTo(x + 1.1, 5.33); g.fill(); } });
+    // an evidence frame: a car from behind, its plate boxed in red, the zoomed inset in the corner
+    const fx = -3.35, fy = 1.6, fw = 1.95, fh = 3.35;
+    g.fillStyle = '#cfd8dc'; g.fillRect(fx, fy, fw, fh); g.fillStyle = '#e9e4d8'; g.fillRect(fx, fy + fh * 0.62, fw, fh * 0.38);
+    g.fillStyle = '#8e9aa3'; g.fillRect(fx, fy, fw, fh * 0.34);
+    g.fillStyle = '#26303a'; g.beginPath(); g.roundRect(fx + 0.25, fy + 0.35, 1.45, 1.1, 0.18); g.fill();
+    g.fillStyle = '#3d4a57'; g.beginPath(); g.roundRect(fx + 0.42, fy + 1.15, 1.1, 0.55, 0.12); g.fill();
+    g.fillStyle = '#c8423a'; g.fillRect(fx + 0.27, fy + 0.95, 0.22, 0.2); g.fillRect(fx + 1.46, fy + 0.95, 0.22, 0.2);
+    const px = fx + 0.72, py = fy + 0.72; g.fillStyle = '#eef2f4'; g.fillRect(px, py, 0.5, 0.2);
+    g.fillStyle = '#9aa6ae'; for (let k = 0; k < 6; k++) g.fillRect(px + 0.04 + k * 0.075, py + 0.05, 0.05, 0.1);   // pixelated plate
+    g.strokeStyle = '#e5484d'; g.lineWidth = 0.035; g.strokeRect(px - 0.04, py - 0.04, 0.58, 0.28);
+    const ix = fx + 0.95, iy = fy + 2.55; g.fillStyle = '#eef2f4'; g.fillRect(ix, iy, 0.9, 0.6);
+    g.fillStyle = '#9aa6ae'; for (let k = 0; k < 6; k++) g.fillRect(ix + 0.08 + k * 0.13, iy + 0.2, 0.1, 0.3);
+    g.strokeRect(ix, iy, 0.9, 0.6);
+    g.beginPath(); g.moveTo(px + 0.25, py + 0.24); g.lineTo(ix + 0.3, iy); g.stroke();
+    // the report card beside it
+    const rx = -1.1, ry = 1.6, rw = 4.45, rh = 3.35;
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#e3e1db'; g.lineWidth = 0.025; g.beginPath(); g.roundRect(rx, ry, rw, rh, 0.08); g.fill(); g.stroke();
+  });
+  ['影片', '抽幀', 'OCR', '投票', '證據圖', '地址'].forEach((s, i) => txt(P, s, -3.35 + i * 1.14 + 0.48, 5.4, 0.15, C.cream, { font: SANS, weight: 700 }));
+  txt(P, 'report.json', -0.9, 4.65, 0.2, C.ink, { font: MONO, weight: 700, align: 'left' });
+  [['時間', '畫面時間戳 OCR'], ['車牌', '多幀逐字投票'], ['證據', '最清楚的 3 格'], ['地點', '市政北二路與河南路三段口']].forEach(([k, v], i) => {
+    txt(P, k, -0.9, 4.15 - i * 0.6, 0.15, '#9a8b78', { font: SANS, weight: 700, align: 'left' });
+    txt(P, v, -0.25, 4.15 - i * 0.6, 0.17, '#22252b', { font: SANS, weight: 700, align: 'left' });
+  });
+  txt(P, 'Google Geocoding · Places API', -0.9, 1.8, 0.13, C.blueD, { font: MONO, weight: 700, align: 'left' });
+  P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
+};
+putAt(PERSONAL, PERSONAL, H.popup(boardPts, trafficPaint, PHONE ? { x: -3.4, z: -9.4, yaw: 0.12, scale: 0.85 } : { x: -12.4, z: -8.4, yaw: 0.34, scale: 1.0 }), 0.45, { kind: 'trafficboard', reel: 'traffic' });   // a phone's narrow frame: it takes the photo board's place behind the desk
 
 // ---- the slot machine: a 5×4 ways game. Wins pop, tiles cascade down, and each cascade bumps the multiplier --------
 const SW_ = 300, SH_ = 450;
@@ -1709,7 +1749,7 @@ const POSES = [
   { t: [-1.5, 3.0, -8.0], yaw: -4, pitch: 42, dist: 52 },
   { t: [0.4, 3.4, -3.2], yaw: -6, pitch: 40, dist: 34 },
   { t: [-4.4, 3.6, -3.6], yaw: -2, pitch: 40, dist: 45 },   // wider than before: two boards on the left (slot-page-perf, art-preflight)
-  { t: [1.2, 3.4, -3.6], yaw: 4, pitch: 38, dist: 40 },     // side projects: my desk at home, two screens, the shelves around it
+  { t: [-2.0, 3.4, -4.2], yaw: 4, pitch: 38, dist: 47 },     // side projects: my desk at home, two screens, the shelves around it
   { t: [-0.6, 3.0, -4.2], yaw: 0, pitch: 40, dist: 46 },
   { t: [2.6, 2.6, 2.2], yaw: -8, pitch: 30, dist: 30 },
 ];
@@ -1722,7 +1762,7 @@ const COPY = [
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['80+', '款老虎機與捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
   { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
   { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。另外改寫 Cocos 2.4 的幀率限速，讓每一幀都對齊螢幕刷新：高更新率螢幕不再多跑一倍，幀與幀的間隔也不再忽長忽短。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/art-preflight" target="_blank" rel="noopener">art-preflight ↗</a>' },
-  { idx: 'Side Projects · 個人專案', title: '工作之外的個人專案', stat: ['', ''], short: '下班後寫的個人專案：為自己投資寫的台股回測，和為教練約課需求做的 App。', body: 'stock-backtest：為自己投資寫的台股選股策略回測，每晚自動更新、用 Telegram 推播，線上運行中。課到 Kado（coach-booking）：為教練約課需求做的 App，Go 後端加 Expo，學員依教練空檔直接預約，製作中。', tip: '<a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
+  { idx: 'Side Projects · 個人專案', title: '工作之外的個人專案', stat: ['', ''], short: '下班後寫的個人專案：台股選股回測、教練約課 App，以及把行車影片自動整理成檢舉資料的工具。', body: 'stock-backtest：為自己投資寫的台股選股策略回測，每晚自動更新、用 Telegram 推播，線上運行中。課到 Kado（coach-booking）：為教練約課需求做的 App，Go 後端加 Expo，學員依教練空檔直接預約，製作中。traffic-report：輸入行車影片，自動挑出車牌最清楚的影格、讀出拍攝時間，再從路名牌、招牌加上 Google Maps 推出地址（私人 repo，點白板看成果）。', tip: '<a href="https://github.com/derpyhsu/stock-backtest" target="_blank" rel="noopener">stock-backtest ↗</a> · <a href="https://github.com/derpyhsu/coach-booking" target="_blank" rel="noopener">coach-booking ↗</a>' },
   { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
   { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信或來電。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="tel:+886922859088">0922-859-088</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
@@ -2062,6 +2102,37 @@ function vsyncDemo(root) {
   addEventListener('resize', size);
   return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
 }
+// traffic-report (private repo): what it does, how the address is worked out, three real runs with every plate pixelated
+const TRAFFIC_HTML = `
+  <div class="tr-shots">
+    <figure><img src="reels/traffic-1.webp" width="720" height="1280" loading="lazy" alt="案例 1：路邊停車的證據圖，車牌已打馬賽克"><figcaption><b>路邊停車</b>時間從畫面時間戳讀出；地址線索只有招牌「得安汽車」「電瓶更換」；只有店名時，改用 Places API 查店家位置。</figcaption></figure>
+    <figure><img src="reels/traffic-2.webp" width="720" height="1280" loading="lazy" alt="案例 2：近距離拍攝的證據圖，車牌已打馬賽克"><figcaption><b>近拍</b>6 秒影片裡讀到 5 次同一塊車牌，逐字投票得出結果；招牌線索如「先喝道」「TAO TAO TEA」。</figcaption></figure>
+    <figure><img src="reels/traffic-3.webp" width="720" height="1280" loading="lazy" alt="案例 3：路口遠處車輛的證據圖，車牌已打馬賽克"><figcaption><b>路口、遠處小車牌</b>畫面中段放大再讀才抓到；讀到路名牌「河南路三段」「市政北二路」，推出「市政北二路與河南路三段口」。</figcaption></figure>
+  </div>
+  <p class="tr-note">三支都是實際跑出來的證據圖；所有車牌（包含旁邊車輛和倒影）都已打馬賽克。</p>
+  <h3 class="vs-h">它做了什麼</h3>
+  <ol class="vs-ul tr-ol">
+    <li><b>抽幀：</b>影片每秒取 6 格（可設定），用 ffprobe 讀檔案的拍攝時間當備案。</li>
+    <li><b>讀時間：</b>只讀畫面下方，用 OCR 抓燒錄的時間戳，換算回影片開頭的時間；讀不到才用檔案 metadata。</li>
+    <li><b>找車牌：</b>用 RapidOCR（PaddleOCR 模型的 ONNX 版）整張畫面讀字，再把畫面中段放大兩倍讀一次，救回遠處的小車牌。符合台灣車牌格式的文字框，裁切放大後重讀確認，排除電話號碼、招牌上的數字。0/O、1/I、8/B 這類容易讀錯的字，依該位置該是字母還是數字自動修正。</li>
+    <li><b>多幀投票：</b>用位置把相鄰幾格的同一塊車牌串成一條軌跡，逐字加權投票；票數不夠集中的位置會列出候選字，留給人確認。</li>
+    <li><b>挑主角車輛：</b>依出現時間、離畫面中心多近、大小、是否在畫面下半部打分，挑出要檢舉的那台。</li>
+    <li><b>關鍵影格：</b>同一台車的讀值依信心、清晰度（Laplacian 變異數）和車牌大小排序，挑最多 3 張、彼此至少隔 0.5 秒，畫上紅框並在角落放大。</li>
+  </ol>
+  <h3 class="vs-h">地址怎麼推出來</h3>
+  <ul class="vs-ul">
+    <li>同一批 OCR 文字先簡轉繁（OpenCC）、全形轉半形，再分成三類：<b>門牌</b>（某某路幾號）、<b>路名牌</b>、<b>店名招牌</b>。</li>
+    <li>路名拿去比對內政部的全國路名資料，容許錯一兩個字；不在清單裡的多半是招牌誤判，直接丟掉。只讀到半截的路名（「市政北二」）會自動補齊。</li>
+    <li>多格畫面一起投票：讀到門牌就用門牌；讀到兩條不同的路，就推成「A 路與 B 路口」。</li>
+    <li><b>Google Maps：</b>門牌和路口交給 Geocoding API 查座標與完整地址；只有店名時，每家店用 Places API（New）的 Text Search 查，已知路名就優先選地址含該路名的，有好幾家店就挑彼此距離最近的那一組。</li>
+  </ul>
+  <h3 class="vs-h">輸出</h3>
+  <p class="vs-p">每支影片產生一個資料夾：<code>report.json</code>（時間、車牌與候選字、地址、線索出現在第幾秒）、證據圖、未修改的原始檔。自動填檢舉網站是另一個工具，讀這份 JSON。</p>
+  <pre class="vs-code">"occurred_at": { "value": "2026-12-02T13:00:51+08:00", "source": "overlay_ocr" },
+"vehicle":     { "plate": "███-████", "reads": 2, "uncertain": [{ "pos": 1, "options": ["V", "Y"] }] },
+"location":    { "kind": "intersection", "address_full": "臺中市市政北二路與河南路三段口",
+                 "clues": [{ "sec": 0.0, "kind": "road_sign", "text": "河南路三段" }, …] }</pre>
+  <p class="tr-note">Python · OpenCV · RapidOCR · OpenCC · Pydantic · Google Geocoding / Places API；車輛與車牌偵測另留了 Ultralytics YOLO 的介面。原始碼是私人 repo。</p>`;
 // recordings go in ./reels/: src for one video, clips for a sequence (record with mock data: no game names, no internal hosts)
 const REELS = {
   model3d: {
@@ -2096,6 +2167,12 @@ const REELS = {
     d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是一款範例 slot 的實跑報告；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
     html: perfReport(),
+  },
+  traffic: {
+    t: 'traffic-report：行車影片自動整理檢舉資料', cta: '▶ 看成果',
+    h: '丟進一支行車影片，自動挑出車牌最清楚的幾格、讀出時間，再從路牌和招牌推出地址。',
+    d: '輸入行車記錄器或手機拍的影片，自動挑出拍到車牌最清楚的關鍵影格、標紅框放大，讀出拍攝時間，再從路名牌、門牌、店家招牌推出地址，整理成一份檢舉資料包。下面是三支實際影片跑出來的證據圖。',
+    wide: true, html: TRAFFIC_HTML,
   },
   vsync: {
     t: '讓每一幀都對齊螢幕刷新', cta: '▶ 看原理',
