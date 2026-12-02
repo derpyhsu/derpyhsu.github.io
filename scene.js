@@ -2137,7 +2137,7 @@ const REELS = {
   },
   coach: {
     t: '個人開發 APP：課到 Kado',
-    d: '為教練約課的需求做的 App，Go 後端加 Expo。學員看教練空檔直接預約，教練處理取消申請；畫面都是假資料。',
+    d: '為教練約課的需求做的 App，Go 後端加 Expo。學員看教練空檔直接預約，教練處理取消申請。',
     tall: true,
     clips: [
       { src: 'reels/coach-booking.mp4', cap: '學員約一堂課' },
@@ -2146,7 +2146,6 @@ const REELS = {
       { src: 'reels/coach-3.png', cap: '預約完成，首頁立刻看到下一堂' },
       { src: 'reels/coach-4.png', cap: '教練處理學員的取消申請' },
     ],
-    link: LINKS.coach, linkText: 'GitHub ↗',
   },
   perf: {
     t: 'slot-page-perf 實跑', cta: '▶ 看報告',
