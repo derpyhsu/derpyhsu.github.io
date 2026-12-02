@@ -2141,9 +2141,9 @@ const TRAFFIC_HTML = `
 const REELS = {
   model3d: {
     t: 'AI + Tripo + Blender：3D 角色流程',
-    d: 'Tripo 生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader 並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。',
+    d: 'Tripo 用原圖生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader 並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。',
     clips: [   // captions all read "stage: what was done", so the same stage reads the same way
-      { src: 'reels/model3d-tripo-beanie.mp4', pair: 'reels/model3d-tripo-beanie-still.webp', cap: 'Tripo：生成 3D 模型' },
+      { src: 'reels/model3d-tripo-beanie.mp4', pair: 'reels/model3d-tripo-beanie-still.webp', cap: 'Tripo：用原圖生成 3D 模型' },
       { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-blender-knight.mp4', cap: 'Blender：綁骨架、調整動畫' },
       { src: 'reels/model3d-cocos-ogre.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
