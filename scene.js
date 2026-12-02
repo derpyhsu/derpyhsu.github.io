@@ -2141,7 +2141,7 @@ const TRAFFIC_HTML = `
 const REELS = {
   model3d: {
     t: 'AI + Tripo + Blender：3D 角色流程',
-    d: 'Tripo 生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、調整 shader 風格 → 套進 3D 魚機遊戲，配上出場動畫與特效。',
+    d: 'Tripo 生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader 並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。',
     clips: [   // captions all read "stage: what was done", so the same stage reads the same way
       { src: 'reels/model3d-tripo-beanie.mp4', cap: 'Tripo：生成 3D 模型' },
       { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫' },
@@ -2149,7 +2149,7 @@ const REELS = {
       { src: 'reels/model3d-cocos-ogre.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
       { src: 'reels/model3d-cocos-particles.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
       { src: 'reels/model3d-cocos-zombie.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
-      { src: 'reels/model3d-cocos-shader.mp4', cap: 'Cocos 3.3：製作地圖場景、調整角色 shader 風格' },
+      { src: 'reels/model3d-cocos-shader.mp4', cap: 'Cocos 3.3：製作地圖場景、自寫角色 shader 並調整 material' },
       { src: 'reels/model3d-fish-game.mp4', cap: '3D 魚機遊戲：套上出場動畫、編排特效' },
     ],
   },
