@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<script>(() => {   // language: ?lang= wins, then the saved switch, then the browser
+<script>(() => {   // language: ?lang= wins, then the saved switch, otherwise Chinese
   let l = new URLSearchParams(location.search).get('lang'); try { l = l || localStorage.getItem('lang'); } catch (e) {}
-  l = l || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'); l = l === 'en' ? 'en' : 'zh';
+  l = l === 'en' ? 'en' : 'zh';   // Chinese unless English was picked
   window.__LANG = l; document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hant';
 })();</script>
 <meta charset="utf-8">

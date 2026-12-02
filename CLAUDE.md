@@ -10,7 +10,7 @@
 - 本機預覽：`python3 -m http.server 8000`。測試時用 `?fps` 看幀率與解析度，`?debug` 會把 `H` 與 `pieces` 掛在 `window.__portfolio`。
 
 ## 雙語（中 / EN）
-- 右上角 `#lang` 切換。語言依序取 `?lang=`、localStorage `lang`、瀏覽器語言（zh 開頭用中文，其餘英文），在 `index.html` 開頭算好放在 `window.__LANG`。
+- 右上角 `#lang` 切換。語言依序取 `?lang=`、localStorage `lang`，都沒有就是中文（Derpy 要預設中文，不看瀏覽器語言），在 `index.html` 開頭算好放在 `window.__LANG`。
 - `scene.js` 開頭 `EN`、`L(zh, en)`：**所有顯示文字都要用 `L('中文', 'English')` 包**，包括畫在紙上的字、canvas 螢幕、COPY、REELS、台詞。長段 HTML（`VSYNC_HTML`、`STOCK_HTML` 的說明、`TRAFFIC_HTML`、`CONTACT`）是 `EN ? `英文` : `中文`` 兩份，改內容兩邊都要改。
 - 紙上的字只在載入時印一次，所以切換語言會重新載入頁面，網址帶 `#chN` 回到原本那章。
 - `index.html` 的靜態字用 `data-i18n="English"`（與 `data-i18n-aria`）。
