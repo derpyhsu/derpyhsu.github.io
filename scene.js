@@ -16,6 +16,9 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { platform, paperMaterial } from 'papercraft/lib/paperkit-3d.js';
 import { createHarness, MOODS } from './harness.js';
 
+// language: ?lang=, then the switch (saved), then the browser; everything printed on the paper reads it once at build, so switching reloads
+const LANG = window.__LANG || 'zh', EN = LANG === 'en', L = (zh, en) => (EN ? en : zh);
+
 // fonts for printed text (cards print once at build)
 await Promise.race([
   Promise.all(['700 40px "Noto Sans TC"', '500 40px "JetBrains Mono"', '700 40px "JetBrains Mono"', '900 40px "Noto Serif TC"'].map((f) => document.fonts.load(f))),
@@ -220,7 +223,7 @@ const cham = { c: document.createElement('canvas'), col: new THREE.Color('#5aa36
 cham.c.width = 384; cham.c.height = 224;
 cham.tex = new THREE.CanvasTexture(cham.c); cham.tex.colorSpace = THREE.SRGBColorSpace;
 const CHAM_COL = ['#4f9a62', '#7cbf5a', '#3f9a8c', '#c9a23a', '#d0703f', '#4f86b8', '#c9604f', '#8a6fb8', '#5aa36b'];
-const CHAM_SAYS = ['我是小島輝，Derpy 養的變色龍', '換章節，我也換個顏色', '（盯著你的游標）', '今天有蟋蟀嗎？'];
+const CHAM_SAYS = [L('我是小島輝，Derpy 養的變色龍', "I'm Kojima Hikaru, Derpy's chameleon"), L('換章節，我也換個顏色', "New chapter, new colour"), L('（盯著你的游標）', "(staring at your cursor)"), L('今天有蟋蟀嗎？', "Any crickets today?")];
 const chamMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.12), new THREE.MeshStandardMaterial({ map: cham.tex, transparent: true, alphaTest: 0.4, roughness: 0.9 }));
 chamMesh.position.set(1.5, 4.34, 0.07); chamMesh.scale.setScalar(1.3);
 monitor.pivot.children[0].add(chamMesh);
@@ -359,7 +362,7 @@ const pinPaint = (P) => {
   txt(P, 'LIVE', 1.1, 3.8, 0.2, C.coral, { font: MONO });
   txt(P, '1.85  3.40  4.20', 1.1, 3.4, 0.16, C.ink, { font: MONO, weight: 500 });
   txt(P, 'WebSocket', 1.15, 2.3, 0.17, C.ink, { font: MONO, weight: 500, rot: 0.05 });
-  txt(P, '即時賠率', 1.15, 1.9, 0.2, C.ink, { font: SANS, weight: 700, rot: 0.05 });
+  txt(P, L('即時賠率', "Live odds"), 1.15, 1.9, 0.2, C.ink, { font: SANS, weight: 700, rot: 0.05 });
   txt(P, 'Vuex → Pinia', -1.3, 1.85, 0.17, C.navy, { font: MONO, weight: 700, rot: -0.04 });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 8 });
 };
@@ -419,7 +422,7 @@ const people = [
   H.printed(personPts, personPaint(C.coral, C.hair, 'long', false)),
   H.printed(personPts, personPaint(C.slateL, C.hairB, 'short', false)),
 ];
-const REVIEWS = ['LGTM 👍', '這個 composable 可以抽出來', 'Go 的 error 記得 wrap', 'PR 有點大，拆兩個？', '測試補好了 ✅', '這支 API 要加 cache 嗎', '週五不上版 🙏', '明天 demo 前 merge？', 'N+1 query 修掉了', 'goroutine 記得收'];
+const REVIEWS = ['LGTM 👍', L('這個 composable 可以抽出來', "This composable could be pulled out"), L('Go 的 error 記得 wrap', "Remember to wrap Go errors"), L('PR 有點大，拆兩個？', "PR's a bit big, split in two?"), L('測試補好了 ✅', "Tests added ✅"), L('這支 API 要加 cache 嗎', "Should this API get a cache?"), L('週五不上版 🙏', "No deploys on Friday 🙏"), L('明天 demo 前 merge？', "Merge before tomorrow's demo?"), L('N+1 query 修掉了', "Fixed the N+1 query"), L('goroutine 記得收', "Don't leak that goroutine")];
 let ti = 0;
 const STAY = [1, 2, 3, 6, 8], team = [];   // the five who leave with me
 for (const [row, z] of [[0, -10.5], [1, -17]]) for (const x of [-16, -8, 0, 8, 16]) {
@@ -494,7 +497,7 @@ const boxPaint = (label) => (P) => {
   if (label) txt(P, label, 0, 0.55, 0.22, '#4a3424', { font: SANS, weight: 700 });
   P.innerShade('#5a3a20', { alpha: 0.35, blurPx: 6 });
 };
-const boxMat = H.printed(boxPts, boxPaint('私人物品'));
+const boxMat = H.printed(boxPts, boxPaint(L('私人物品', "Personal items")));
 const leavers = pieces.filter((q) => q.from === 2 && q.to === 2 && pickOf(q.h)?.kind === 'person' && !STAY.includes(pickOf(q.h).i));
 leavers.forEach((q, i) => { q.down = 0.15 + i * 0.12; });   // the five who are let go fold one by one
 team.forEach(({ x, z, yaw }, k) => put([3, 3], H.popup(boxPts, null, { x: x + 1.5, z: z - 0.4, yaw, materials: boxMat }), 0.9 + k * 0.12, { kind: 'box' }));
@@ -522,7 +525,7 @@ const backPaint = (shirt, hairC, style) => (P) => {
 };
 const backs = [H.printed(backPts, backPaint(C.blue, C.hair, 'short')), H.printed(bunPts, backPaint(C.green, C.hairB, 'bun')), H.printed(backPts, backPaint(C.coral, C.hair, 'long')), H.printed(backPts, backPaint(C.slateL, C.hairB, 'short')), H.printed(backPts, backPaint(C.sage, C.hair, 'short'))];
 const chairMat = H.printed(chairPts, chairPaint);
-const MATES_SAY = ['Spine 動畫我接了', '魚機的同步再測一輪', '後台報表好了', '這版 particle 有點吃效能', '明天出測試包'];
+const MATES_SAY = [L('Spine 動畫我接了', "I'll take the Spine animation"), L('魚機的同步再測一輪', "One more sync test on the fish game"), L('後台報表好了', "Back-office report's done"), L('這版 particle 有點吃效能', "This particle build is a bit heavy"), L('明天出測試包', "Test build out tomorrow")];
 team.forEach(({ x, z, yaw }, k) => {
   const d = 0.35 + k * 0.08, cx = x - 1.0;   // seated off-centre, so the monitor shows beside them, as mine does
   put([4, 4], H.popup(k === 1 ? bunPts : backPts, null, { x: cx, z: z + 1.2, yaw, scale: 0.8, materials: backs[k] }), d + 0.15, { kind: 'mate', say: MATES_SAY[k] });
@@ -546,7 +549,7 @@ const slotPaint = (P) => {
     g.fillStyle = ink(C.slate); D.rect(g, -1.6, 0.55, 3.2, 0.48, 0.08);
   });
   P.draw((g) => { for (const [x, c] of [[-0.9, C.green], [-0.3, C.mustard], [0.3, C.blue], [0.9, C.coral]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, 0.79, 0.2, 0.14, 0, 0, 7); g.fill(); } });
-  txt(P, '多路連消', 0, 6.05, 0.32, C.coralD, { font: SANS, weight: 900 });
+  txt(P, L('多路連消', "Cascading ways"), 0, 6.05, 0.32, C.coralD, { font: SANS, weight: 900 });
   txt(P, 'Cocos 2.2', 0, 0.2, 0.16, C.cream, { font: MONO, weight: 700 });
   P.innerShade(C.ink, { alpha: 0.35, blurPx: 8 });
 };
@@ -584,7 +587,7 @@ const fishPaint = (P) => {
     ['#f0c46a', '#86d4c0', '#f1a6b8', '#9fb6e8'].forEach((c, i) => { g.fillStyle = ink(c); D.ell(g, [-2.1, -0.7, 0.7, 2.1][i], 1.3, 0.38, 0.26); });
   });
   P.draw((g) => { g.fillStyle = C.ink; for (const x of [-2.1, -0.7, 0.7, 2.1]) { g.beginPath(); g.arc(x, 1.3, 0.1, 0, 7); g.fill(); } });
-  txt(P, '深海捕魚', 0, 5.78, 0.36, C.ink, { font: SANS, weight: 900 });
+  txt(P, L('深海捕魚', "Deep Sea Fishing"), 0, 5.78, 0.36, C.ink, { font: SANS, weight: 900 });
   txt(P, 'Cocos 3.3', 0, 0.45, 0.2, C.cream, { font: MONO, weight: 700 });
   P.innerShade(C.ink, { alpha: 0.35, blurPx: 8 });
 };
@@ -639,7 +642,7 @@ const queuePaint = (P) => {
   txt(P, 'OOM', 2.82, 2.74, 0.12, '#e5484d', { font: MONO, weight: 700, align: 'right' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([5, 5], H.popup(queuePts, queuePaint, { x: 3.2, z: -11.5, yaw: -0.05, scale: 0.9 }), 0.95, { kind: 'queue', tip: { t: 'Cocos 原生載入排隊', d: '攔截 Cocos 原生的下載、解碼、上傳，改成排隊處理，long task 不再塞住主執行緒；並檢查逐款遊戲的影像記憶體及 JS allocation，優化壓縮並調校至 OOM 標準之下。' } });
+put([5, 5], H.popup(queuePts, queuePaint, { x: 3.2, z: -11.5, yaw: -0.05, scale: 0.9 }), 0.95, { kind: 'queue', tag: L('Cocos 原生載入排隊', 'Cocos load queue'), tip: { t: L('Cocos 原生載入排隊', "Cocos native load queue"), d: L('攔截 Cocos 原生的下載、解碼、上傳，改成排隊處理，long task 不再塞住主執行緒；並檢查逐款遊戲的影像記憶體及 JS allocation，優化壓縮並調校至 OOM 標準之下。', "Intercepted Cocos' native download, decode and upload and queued them, so long tasks no longer block the main thread; then checked each game's image memory and JS allocation, tuning compression to stay under the OOM limit.") } });
 // the hunt itself: CPU (a long task in the flame chart, traced down to the native loads) and GPU (memory by kind,
 // Spine textures on top, and one 2048 x 2048 atlas that holds a small picture)
 const profPaint = (P) => {
@@ -691,12 +694,12 @@ const profPaint = (P) => {
   txt(P, '2048²', 0.6 + 1.9 - 0.02, 4.42, 0.13, C.ink, { font: MONO, weight: 700, align: 'right' });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
 };
-put([5, 5], H.popup(queuePts, profPaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'link', url: 'https://claude.ai/artifact/Rot6HqzQUdQpMq4ZtcGeBC', say: '分享簡報：FPS 與 CPU 效能排查 ↗', tip: { t: 'CPU / GPU 資源排查', cta: '簡報 ↗ 開新分頁', d: '用 Chrome DevTools 讀火焰圖，追到主執行緒的 long task 來自 Cocos 原生下載、解碼、上傳同時併發；在 iPhone 上用 Safari 側錄 GPU 記憶體，發現 Spine 貼圖占最多，再逐一找出尺寸過大的圖資，例如一張小圖卻用了 2048 × 2048。' } });
+put([5, 5], H.popup(queuePts, profPaint, { x: 7.6, z: -4.8, yaw: -0.25 }), 0.8, { kind: 'link', tag: L('CPU / GPU 資源排查', 'CPU / GPU profiling'), url: 'https://claude.ai/artifact/Rot6HqzQUdQpMq4ZtcGeBC', say: L('分享簡報：FPS 與 CPU 效能排查 ↗', "Shared deck: FPS & CPU profiling ↗"), tip: { t: L('CPU / GPU 資源排查', "CPU / GPU resource profiling"), cta: L('簡報 ↗ 開新分頁', "Deck ↗ new tab"), d: L('用 Chrome DevTools 讀火焰圖，追到主執行緒的 long task 來自 Cocos 原生下載、解碼、上傳同時併發；在 iPhone 上用 Safari 側錄 GPU 記憶體，發現 Spine 貼圖占最多，再逐一找出尺寸過大的圖資，例如一張小圖卻用了 2048 × 2048。', "Read flame charts in Chrome DevTools and traced main-thread long tasks to Cocos' native download, decode and upload running all at once; recorded GPU memory with Safari on iPhone, found Spine textures took the most, then tracked down oversized assets one by one — e.g. a small image shipped at 2048 × 2048.") } });
 
 // ================================================================================================================
 // CHAPTER 5: the investor pulls out: the machines fold, a box of notes stays on the desk
 // ================================================================================================================
-const notesBox = onDesk(6, boxPts, boxPaint('效能筆記'), -3.3, -1.9, 0.9, { kind: 'notes' }, { scale: 0.85, yaw: -0.15 });
+const notesBox = onDesk(6, boxPts, boxPaint(L('效能筆記', "Perf notes")), -3.3, -1.9, 0.9, { kind: 'notes' }, { scale: 0.85, yaw: -0.15 });
 
 // ================================================================================================================
 // CHAPTER 6: now: AI on the team: agents at work, the tools I built on easels
@@ -718,7 +721,7 @@ const botPaint = (col, badge) => (P) => {
   txt(P, badge, 0, 1.05, 0.2, C.ink, { font: MONO, weight: 700 });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
 };
-const BOTS = [[5.6, 2.2, C.green, 'e2e', '截圖看過了：5 過 1 錯'], [7.6, 0.4, C.mustard, 'perf', '40 轉跑完，報告出來了'], [3.8, 4.0, C.blue, 'slot', '4×4 Way Game，Free Game 3×3']];
+const BOTS = [[5.6, 2.2, C.green, 'e2e', L('截圖看過了：5 過 1 錯', "Checked the screenshots: 5 pass, 1 fail")], [7.6, 0.4, C.mustard, 'perf', L('40 轉跑完，報告出來了', "40 spins done, report's out")], [3.8, 4.0, C.blue, 'slot', L('4×4 Way Game，Free Game 3×3', "4×4 Way Game, Free Game 3×3")]];
 for (const [x, z, col, badge, line] of BOTS) { const h = put([7, 8], H.popup(botPts, botPaint(col, badge), { x, z, sway: 0.6 }), 0.9 + x * 0.04, { kind: 'bot', say: line }); H.glowing(h.group); }
 
 const easelPts = draw((g) => { D.rect(g, -2.4, 1.3, 4.8, 3.9, 0.08); seg(g, -1.6, 0, -1.2, 1.5, 0.16); seg(g, 1.6, 0, 1.2, 1.5, 0.16); D.rect(g, -2.5, 1.15, 5.0, 0.22, 0.05); }, 5.2, 5.4, 'easel');
@@ -738,17 +741,17 @@ const ring = (P, x, y, v, label, col) => P.draw((g) => {
 const stockPoster = posterPaint('#eef0e6', (P) => {
   P.draw((g) => { const r = P2.rng(5); let y = 2.7; for (let k = 0; k < 16; k++) { const x = -2.0 + k * 0.26, o = y, c = y + (r() - 0.42) * 0.35; const hi = Math.max(o, c) + r() * 0.12, lo = Math.min(o, c) - r() * 0.12; const up = c >= o; g.strokeStyle = up ? '#c8452d' : '#2b8a5e'; g.lineWidth = 0.03; g.beginPath(); g.moveTo(x, lo); g.lineTo(x, hi); g.stroke(); g.fillStyle = up ? '#c8452d' : '#2b8a5e'; g.fillRect(x - 0.08, Math.min(o, c), 0.16, Math.max(0.03, Math.abs(c - o))); y = c; }
     g.strokeStyle = P2.rgba(C.blueD, 0.8); g.lineWidth = 0.04; g.setLineDash([0.08, 0.06]); g.beginPath(); g.moveTo(-2.1, 2.45); g.lineTo(2.1, 3.7); g.stroke(); g.setLineDash([]); });
-  txt(P, '每晚 22:00 自動更新 · Telegram 推播', 0.05, 2.1, 0.16, '#5c4a3c', { font: SANS, weight: 700 });
-}, 'stock-backtest', '台股選股策略回測 · 線上運行中', '個人專案');
+  txt(P, L('每晚 22:00 自動更新 · Telegram 推播', "Updates nightly at 22:00 · Telegram alerts"), 0.05, 2.1, 0.16, '#5c4a3c', { font: SANS, weight: 700 });
+}, 'stock-backtest', L('台股選股策略回測 · 線上運行中', "TW stock strategy backtest · running live"), L('個人專案', "Side project"));
 const coachPoster = posterPaint('#f4e3da', (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -1.65, 2.05, 1.35, 2.15, 0.16); g.fillStyle = ink(C.cream, 'print'); D.rect(g, -1.55, 2.2, 1.15, 1.85, 0.08); }, { depth: 0.6 });
   P.draw((g) => { for (let k = 0; k < 5; k++) { g.fillStyle = k === 2 ? C.green : P2.rgba(C.blue, 0.35); g.fillRect(-1.45, 3.75 - k * 0.32, 0.95, 0.22); } });
   txt(P, 'Go + Expo', 0.6, 3.6, 0.22, C.ink, { font: MONO, weight: 700 });
-  txt(P, 'Android 先', 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
-}, 'coach-booking', '教練約課 App · 個人專案', '製作中');
+  txt(P, L('Android 先', "Android first"), 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
+}, 'coach-booking', L('教練約課 App · 個人專案', "Coach booking app · side project"), L('製作中', "In progress"));
 const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu', lighthouse: 'https://claude.ai/artifact/AMC1QzT9kZ6sS6dk3ojkBJ' };
 const stockEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, stockPoster, { x: 6.9, z: -3.6, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'app', reel: 'stock', tag: 'stock-backtest' });   // opens its reel: backtest vs the index, and what runs every night
-const coachEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, coachPoster, { x: 8.6, z: -7.6, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach', tag: '課到 Kado' });   // opens its reel
+const coachEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, coachPoster, { x: 8.6, z: -7.6, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach', tag: L('課到 Kado', "Kado") });   // opens its reel
 // (both posters stand in the side-projects chapter, built further down)   // opens its reel; GitHub is linked inside
 
 // the hero of this chapter: slot-page-perf, printed like one of its own reports
@@ -758,15 +761,15 @@ const boardPaint = (P) => {
   P.fill('#fbf8f1');
   P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
   txt(P, 'slot-page-perf', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
-  txt(P, '從網頁定錨 HTML5 slot 效能 · Codex / Claude Code / Cursor 都能跑', -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
-  [[-2.35, 54, '載入階段'], [-0.35, 12, '幀率穩定度'], [1.65, 57, '資源占用']].forEach(([x, v, l]) => { const AMBER = v < 60 ? '#d93025' : v >= 90 ? '#188038' : '#e2a336';   // red / green / amber, like the report
+  txt(P, L('從網頁定錨 HTML5 slot 效能 · Codex / Claude Code / Cursor 都能跑', "Pinpoint HTML5 slot perf from a URL · runs in Codex / Claude Code / Cursor"), -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
+  [[-2.35, 54, L('載入階段', "Loading")], [-0.35, 12, L('幀率穩定度', "Frame stability")], [1.65, 57, L('資源占用', "Resources")]].forEach(([x, v, l]) => { const AMBER = v < 60 ? '#d93025' : v >= 90 ? '#188038' : '#e2a336';   // red / green / amber, like the report
     P.draw((g) => { g.lineWidth = 0.1; g.strokeStyle = '#e6e8eb'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, 0, 7); g.stroke(); g.strokeStyle = AMBER; g.lineCap = 'round'; g.beginPath(); g.arc(x + 0.35, 4.85, 0.55, Math.PI / 2, Math.PI / 2 - v / 100 * Math.PI * 2, true); g.stroke(); });
     txt(P, String(v), x + 0.35, 4.85, 0.38, AMBER, { font: MONO, weight: 700 });
     txt(P, l, x + 0.35, 4.05, 0.17, AMBER, { font: SANS, weight: 700 });
   });
   P.draw((g) => { g.fillStyle = '#e3e6ea'; g.fillRect(-3.35, 3.75, 6.7, 0.025); });
-  txt(P, '可優化項目', -3.35, 3.48, 0.18, C.ink, { font: SANS, weight: 900, align: 'left' });
-  const todo = [['P0', '#d93025', '載入時頓了 7 次，最長 845 ms'], ['P1', '#e8710a', '記憶體推估 512 MB，佔預算 171%'], ['P1', '#e8710a', '354 個即時運算的 Spine，18107 根骨頭'], ['P2', '#c98a12', '遊戲規則每幀畫 160 次，是待機的 1.7 倍']];
+  txt(P, L('可優化項目', "What to fix"), -3.35, 3.48, 0.18, C.ink, { font: SANS, weight: 900, align: 'left' });
+  const todo = [['P0', '#d93025', L('載入時頓了 7 次，最長 845 ms', "Load stalled 7 times, longest 845 ms")], ['P1', '#e8710a', L('記憶體推估 512 MB，佔預算 171%', "Est. memory 512 MB, 171% of budget")], ['P1', '#e8710a', L('354 個即時運算的 Spine，18107 根骨頭', "354 runtime Spines, 18,107 bones")], ['P2', '#c98a12', L('遊戲規則每幀畫 160 次，是待機的 1.7 倍', "Rules redraw 160×/frame, 1.7× idle")]];
   todo.forEach(([b, c, t], i) => {
     const y = 3.08 - i * 0.37;
     P.draw((g) => { g.fillStyle = c; g.fillRect(-3.35, y - 0.12, 0.38, 0.24); g.fillStyle = '#e3e6ea'; g.fillRect(-3.35, y - 0.2, 6.7, 0.012); });
@@ -788,16 +791,16 @@ const artPaint = (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink(PAGE); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
   txt(P, 'art-preflight', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
   txt(P, 'GitHub ↗', 3.35, 6.45, 0.17, C.blueD, { font: MONO, weight: 700, align: 'right' });
-  txt(P, '案例 1 · 輕量老虎機 · 只讀檔案，不改原始檔', -3.35, 6.05, 0.17, MUTE, { font: SANS, weight: 500, align: 'left' });
+  txt(P, L('案例 1 · 輕量老虎機 · 只讀檔案，不改原始檔', "Case 1 · light slot · reads files, never edits sources"), -3.35, 6.05, 0.17, MUTE, { font: SANS, weight: 500, align: 'left' });
   // the three summary boxes
   P.draw((g) => { box(g, -3.35, 4.55, 2.15, 1.2); box(g, -1.07, 4.55, 2.15, 1.2); box(g, 1.2, 4.55, 2.15, 1.2); });
-  [[-3.2, '要處理的素材', '11 個'], [-0.92, '可以自動修正', '4 條'], [1.35, '最多同時疊', '14.8 層']].forEach(([x, l, v]) => {
+  [[-3.2, L('要處理的素材', "Assets to fix"), L('11 個', "11")], [-0.92, L('可以自動修正', "Auto-fixable"), L('4 條', "4 rules")], [1.35, L('最多同時疊', "Peak overdraw"), L('14.8 層', "14.8 layers")]].forEach(([x, l, v]) => {
     txt(P, l, x, 5.55, 0.13, MUTE, { font: SANS, weight: 500, align: 'left' });
     txt(P, v, x, 5.18, 0.3, INK, { font: SANS, weight: 900, align: 'left' });
   });
   chip(-3.2, 4.78, 'P0 6', RED); chip(-2.58, 4.78, 'P1 5', ORG);
-  txt(P, '改完逐格比對畫面', -0.92, 4.78, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
-  txt(P, '全螢幕 · 估算', 1.35, 4.78, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
+  txt(P, L('改完逐格比對畫面', "Frame-diffed after fixing"), -0.92, 4.78, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
+  txt(P, L('全螢幕 · 估算', "Full screen · est."), 1.35, 4.78, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
   // one finding card: the picture on the left (a soft sprite on transparency checks), the finding on the right
   P.draw((g) => {
     box(g, -3.35, 1.6, 6.7, 2.75);
@@ -806,11 +809,11 @@ const artPaint = (P) => {
     const r = P2.rng(13);
     for (let k = 0; k < 10; k++) { const x = cx + 0.2 + r() * 1.15, y = cy + 0.3 + r() * 1.15, rr = 0.2 + r() * 0.28, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(150,150,150,0.75)'); gr.addColorStop(1, 'rgba(150,150,150,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
   });
-  txt(P, 'img_01 ×16 片', -3.2, 2.05, 0.11, MUTE, { font: SANS, weight: 500, align: 'left' });
+  txt(P, L('img_01 ×16 片', "img_01 ×16 pcs"), -3.2, 2.05, 0.11, MUTE, { font: SANS, weight: 500, align: 'left' });
   chip(-1.45, 4.08, 'P0', RED, 0.38);
   txt(P, 'u7m3s.json', -0.98, 4.08, 0.19, INK, { font: SANS, weight: 900, align: 'left' });
   txt(P, 'Spine 3.7 JSON', 0.42, 4.08, 0.12, MUTE, { font: SANS, weight: 500, align: 'left' });
-  const rows = [['問題', '第 0.4 秒同時疊了約 14.8 層全螢幕'], ['', '占最多：img_01 ×16 片，放大 6–51 倍'], ['建議', 'Spine 編輯器：減少同時出現的片數'], ['', '不需要的時段用附件 key 關掉'], ['目標', '這一刻降到 1.5 層以下']];
+  const rows = [[L('問題', "Issue"), L('第 0.4 秒同時疊了約 14.8 層全螢幕', "At 0.4 s, ~14.8 full-screen layers stack")], ['', L('占最多：img_01 ×16 片，放大 6–51 倍', "Biggest: img_01 ×16, scaled 6–51×")], [L('建議', "Fix"), L('Spine 編輯器：減少同時出現的片數', "Spine editor: show fewer pieces at once")], ['', L('不需要的時段用附件 key 關掉', "Turn off attachment keys when unused")], [L('目標', "Goal"), L('這一刻降到 1.5 層以下', "Bring this moment under 1.5 layers")]];
   rows.forEach(([k, t], i) => {
     const y = 3.7 - i * 0.37;
     if (k) txt(P, k, -1.45, y, 0.13, MUTE, { font: SANS, weight: 700, align: 'left' });
@@ -841,7 +844,7 @@ const metroPaint = (P) => {
   txt(P, 'vsync', 0, 0.19, 0.16, C.cream, { font: MONO, weight: 700 });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 7 });
 };
-const metro = put([7, 7], H.popup(metroPts, metroPaint, PHONE ? { x: -5.0, z: -4.2, yaw: 0.25, scale: 0.85 } : { x: 7.0, z: -5.6, yaw: -0.36, scale: 1.05 }), 0.85, { kind: 'metro', reel: 'vsync' });   // a phone's narrow frame cuts the right side off: there it stands left of the desk
+const metro = put([7, 7], H.popup(metroPts, metroPaint, PHONE ? { x: -5.0, z: -4.2, yaw: 0.25, scale: 0.85 } : { x: 7.0, z: -5.6, yaw: -0.36, scale: 1.05 }), 0.85, { kind: 'metro', reel: 'vsync', tag: L('幀率對齊螢幕刷新', 'Frame pacing') });   // a phone's narrow frame cuts the right side off: there it stands left of the desk
 const metroArm = new THREE.Group();
 metroArm.position.set(0, 0.82, 0.1);
 {
@@ -850,7 +853,7 @@ metroArm.position.set(0, 0.82, 0.1);
   const weight = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.14), mat(C.mustard)); weight.position.y = 2.35;
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 18), mat(C.ink)); hub.rotation.x = Math.PI / 2;
   metroArm.add(rod, weight, hub);
-  const info = pickOf(metro);   // the same pick as the card: one hover tip, one beacon
+  const info = pickOf(metro);   // the same pick as the card: one hover tip, one name tag
   metroArm.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.pick = info; picks.push(o); } });
 }
 metro.pivot.children[0].add(metroArm);
@@ -863,18 +866,18 @@ const cardPaint = (P) => {
   P.fill(C.cream);
   P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -2.2, 0, 0.3, 0.6); D.rect(g, 1.9, 0, 0.3, 0.6); g.fillStyle = ink(C.cream); D.rect(g, -3.0, 0.4, 6.0, 3.4, 0.12); g.fillStyle = ink(C.coral); D.rect(g, -3.0, 0.4, 0.35, 3.4); });
   txt(P, 'Derpy', -2.3, 2.95, 0.62, C.ink, { font: SERIF, weight: 900, align: 'left' });
-  txt(P, '徐子桓 · 前端 · 全端 · Cocos · AI 工程化', -2.3, 2.2, 0.2, '#5c4a3c', { font: SANS, weight: 700, align: 'left' });
+  txt(P, L('徐子桓 · 前端 · 全端 · Cocos · AI 工程化', "Frontend · Full-stack · Cocos · AI"), -2.3, 2.2, 0.2, '#5c4a3c', { font: SANS, weight: 700, align: 'left' });
   txt(P, 'arowbeast@gmail.com', -2.3, 1.65, 0.22, C.coralD, { font: MONO, weight: 700, align: 'left' });
   txt(P, 'github.com/derpyhsu', -2.3, 1.1, 0.22, C.blueD, { font: MONO, weight: 700, align: 'left' });
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
 };
-put(9, H.popup(cardPts, cardPaint, { x: 5.2, z: 4.2, yaw: -0.12 }), 0.3, { kind: 'contact', tip: { t: '聯絡方式', d: 'Email 與 GitHub；正在找全職機會，歡迎來信。', cta: '✉ 打開' } });
+put(9, H.popup(cardPts, cardPaint, { x: 5.2, z: 4.2, yaw: -0.12 }), 0.3, { kind: 'contact', tag: L('聯絡方式', 'Contact'), tip: { t: L('聯絡方式', "Contact"), d: L('Email 與 GitHub；正在找全職機會，歡迎來信。', "Email and GitHub; looking for a full-time role — drop me a line."), cta: L('✉ 打開', "✉ Open") } });
 
 // ================================================================================================================
 // the live screen
 // ================================================================================================================
 let screenMode = 'night', goalT = -9, termLines = 0;
-const MATCHES = [['北港 FC', '河岸聯'], ['藍灣', '山城競技'], ['港都', '北辰 SC'], ['南洋', '鐵橋隊']];
+const MATCHES = [[L('北港 FC', "Northport FC"), L('河岸聯', "Riverside")], [L('藍灣', "Blue Bay"), L('山城競技', "Hill City")], [L('港都', "Harbor"), L('北辰 SC', "Polaris SC")], [L('南洋', "South Seas"), L('鐵橋隊', "Iron Bridge")]];
 const odds = MATCHES.map(() => [1.6 + Math.random() * 1.4, 3 + Math.random() * 0.8, 2.4 + Math.random() * 2.6]);
 const flash = MATCHES.map(() => [0, 0, 0]);
 function drawScreen(t) {
@@ -889,7 +892,7 @@ function drawScreen(t) {
   } else if (screenMode === 'odds' || screenMode === 'goal') {
     g.fillStyle = '#0f1c26'; g.fillRect(0, 0, W, Hh);
     g.fillStyle = '#2b7a55'; g.fillRect(0, 0, W, 58);
-    g.font = `700 26px ${SANS}`; g.fillStyle = '#f4ecdc'; g.textBaseline = 'middle'; g.fillText('● LIVE  足球 · 讓球盤', 24, 30);
+    g.font = `700 26px ${SANS}`; g.fillStyle = '#f4ecdc'; g.textBaseline = 'middle'; g.fillText(L('● LIVE  足球 · 讓球盤', "● LIVE  Football · Handicap"), 24, 30);
     g.font = `700 24px ${MONO}`; g.textAlign = 'right'; g.fillText(`${60 + Math.floor(t / 4) % 30}'`, W - 24, 30); g.textAlign = 'left';
     g.font = `500 22px ${MONO}`; g.fillStyle = '#7f9aa8'; ['1', 'X', '2'].forEach((s, j) => { g.textAlign = 'center'; g.fillText(s, 438 + j * 96, 84); }); g.textAlign = 'left';
     MATCHES.forEach(([a, b], i) => {
@@ -936,10 +939,10 @@ function drawScreen(t) {
   if (screenMode === 'bye' || screenMode === 'off' || screenMode === 'ai' || screenMode === 'cocos') g.textBaseline = 'middle';
   if (screenMode === 'bye') {
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.font = `500 24px ${MONO}`;
-    ['$ git commit -m "交接文件 v3"', '$ git push origin main', '✔ 最後一次 deploy 完成', '', '謝謝大家，這五年 🙏'].forEach((l, i) => { g.fillStyle = i === 4 ? '#f0c46a' : i === 2 ? '#87d3a8' : '#d8cdb8'; g.fillText(l, 30, 60 + i * 64); });
+    [L('$ git commit -m "交接文件 v3"', "$ git commit -m \"handover docs v3\""), '$ git push origin main', L('✔ 最後一次 deploy 完成', "✔ Last deploy done"), '', L('謝謝大家，這五年 🙏', "Thanks, everyone — five years 🙏")].forEach((l, i) => { g.fillStyle = i === 4 ? '#f0c46a' : i === 2 ? '#87d3a8' : '#d8cdb8'; g.fillText(l, 30, 60 + i * 64); });
   } else if (screenMode === 'off') {
     g.fillStyle = '#0d1217'; g.fillRect(0, 0, W, Hh); g.font = `700 30px ${SANS}`; g.fillStyle = '#6f8796'; g.textAlign = 'center';
-    g.fillText('與伺服器的連線已中斷', W / 2, Hh / 2 - 22); g.font = `500 20px ${MONO}`; g.fillStyle = '#4c5d6b'; g.fillText('ERR_CONNECTION_CLOSED', W / 2, Hh / 2 + 26); g.textAlign = 'left';
+    g.fillText(L('與伺服器的連線已中斷', "Connection to server lost"), W / 2, Hh / 2 - 22); g.font = `500 20px ${MONO}`; g.fillStyle = '#4c5d6b'; g.fillText('ERR_CONNECTION_CLOSED', W / 2, Hh / 2 + 26); g.textAlign = 'left';
   } else if (screenMode === 'cocos') {
     g.fillStyle = '#1d2328'; g.fillRect(0, 0, W, Hh);
     g.fillStyle = '#2a3238'; g.fillRect(0, 0, W, 40); g.font = `500 18px ${MONO}`; g.fillStyle = '#c9c2b2'; g.fillText('Cocos Creator 3.3 · SlotMain.scene', 14, 20);
@@ -950,25 +953,25 @@ function drawScreen(t) {
     for (let k = 0; k <= 60; k++) { const tt = t * 6 + k, v = 58 + Math.sin(tt * 0.7) * 1.5 - (Math.floor(tt / 23) % 3 === 0 && k % 23 < 4 ? 14 : 0); const y = gy + gh - (v / 66) * gh; k ? g.lineTo(gx + k / 60 * gw, y) : g.moveTo(gx, y); }
     g.stroke(); g.lineWidth = 1;
     g.font = `700 22px ${MONO}`; g.fillStyle = '#7ee0a8'; g.fillText('FPS 59.2', gx + 12, gy + 22);
-    g.font = `500 18px ${MONO}`; g.fillStyle = '#c9c2b2'; g.fillText('drawcall 38 → 21   Spine 快取 · 貼圖 ASTC', gx, gy + gh + 34); g.fillText('低階機 OOM ✕ → ✔', gx, gy + gh + 64);
+    g.font = `500 18px ${MONO}`; g.fillStyle = '#c9c2b2'; g.fillText(L('drawcall 38 → 21   Spine 快取 · 貼圖 ASTC', "drawcall 38 → 21   Spine cache · ASTC textures"), gx, gy + gh + 34); g.fillText(L('低階機 OOM ✕ → ✔', "Low-end OOM ✕ → ✔"), gx, gy + gh + 64);
   } else if (screenMode === 'ai') {
     // say it in words, get a slot: the harness turns a sentence into a playable spec
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
-    const k = t % 11, ask = '產生 4×4 的 Way Game Slot，Free Game 要 3×3';
+    const k = t % 11, ask = L('產生 4×4 的 Way Game Slot，Free Game 要 3×3', "Make a 4×4 Way Game Slot, Free Game 3×3");
     g.fillStyle = '#22313d'; g.beginPath(); g.roundRect(22, 20, W - 44, 54, 12); g.fill();
     g.font = `500 21px ${SANS}`; g.fillStyle = '#e9dfcb'; g.fillText('🗨 ' + ask.slice(0, Math.floor(Math.min(1, k / 2.2) * ask.length)), 40, 47);
-    const steps = ['讀規格', '產生設定', '組場景', '跑 E2E'];
+    const steps = [L('讀規格', "Read spec"), L('產生設定', "Gen config"), L('組場景', "Build scene"), L('跑 E2E', "Run E2E")];
     steps.forEach((st, i) => { const on = k > 2.6 + i * 0.7; g.font = `700 17px ${MONO}`; g.fillStyle = on ? '#87d3a8' : '#3d4c58'; g.fillText((on ? '✔ ' : '· ') + st, 30, 112 + i * 34); });
     const gx = 300, gy = 96, cw = 84, ch = 56, sy = ['🍒', '🍋', '🍇', '⭐', '🍉'];
     g.fillStyle = '#7a2a24'; g.fillRect(gx - 10, gy - 10, cw * 4 + 20, ch * 4 + 20);
     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { const on = k > 5.2 + c * 0.25; g.fillStyle = on ? '#f6efe0' : '#5a2420'; g.fillRect(gx + c * cw + 3, gy + r * ch + 3, cw - 6, ch - 6); if (on) { g.font = `28px ${SANS}`; g.textAlign = 'center'; g.fillText(sy[(c * 3 + r * 2) % 5], gx + c * cw + cw / 2, gy + r * ch + ch / 2 + 2); g.textAlign = 'left'; } }
-    if (k > 6.8) { g.font = `700 18px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText('✔ 第一版產出 · 交給 E2E 驗收', 30, Hh - 32); }
+    if (k > 6.8) { g.font = `700 18px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText(L('✔ 第一版產出 · 交給 E2E 驗收', "✔ First build out · handed to E2E"), 30, Hh - 32); }
   } else if (screenMode === 'perf') {
     // a Safari Web Inspector timeline taken on an iPhone: image memory and JS allocations by phase; before, it piles up; after, it is collected
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
     g.font = `700 18px ${MONO}`; g.fillStyle = '#ff9a80'; g.fillText('● Safari Web Inspector · Timeline', 22, 28);
-    const fixed = (t % 12) > 6; g.fillStyle = fixed ? '#87d3a8' : '#f0c46a'; g.textAlign = 'right'; g.fillText(fixed ? '調整後' : '調整前', W - 22, 28); g.textAlign = 'left';
-    const gx = 22, gy = 62, gw = W - 44, gh = 150, phases = ['載入', '進大廳', '轉輪', '停輪', '再轉'];
+    const fixed = (t % 12) > 6; g.fillStyle = fixed ? '#87d3a8' : '#f0c46a'; g.textAlign = 'right'; g.fillText(fixed ? L('調整後', "After") : L('調整前', "Before"), W - 22, 28); g.textAlign = 'left';
+    const gx = 22, gy = 62, gw = W - 44, gh = 150, phases = [L('載入', "Load"), L('進大廳', "Lobby"), L('轉輪', "Spin"), L('停輪', "Stop"), L('再轉', "Respin")];
     g.fillStyle = '#0d141b'; g.fillRect(gx, gy, gw, gh);
     phases.forEach((ph, i) => { const x = gx + i * gw / 5; g.strokeStyle = '#26323c'; g.beginPath(); g.moveTo(x, gy); g.lineTo(x, gy + gh); g.stroke(); g.font = `500 14px ${SANS}`; g.fillStyle = '#6f8290'; g.fillText(ph, x + 8, gy + gh - 12); });
     const prog = Math.min(1, ((t % 6) / 4.5));
@@ -976,10 +979,10 @@ function drawScreen(t) {
     const saw = (x) => (x * 5) % 1;
     line('#7fb6e8', fixed ? (x) => 0.25 + Math.min(x * 3, 1) * 0.2 + saw(x) * 0.08 * (x > 0.4) : (x) => 0.2 + x * 0.65 + saw(x) * 0.12 * (x > 0.4));     // image memory
     line('#e8a07f', fixed ? (x) => 0.15 + saw(x) * 0.15 : (x) => 0.1 + x * 0.4 + saw(x) * 0.18);                                                         // JS heap
-    g.font = `600 14px ${SANS}`; g.fillStyle = '#7fb6e8'; g.fillText('■ 影像記憶體', gx + 10, gy + 16); g.fillStyle = '#e8a07f'; g.fillText('■ JS 記憶體', gx + 130, gy + 16);
-    g.font = `700 19px ${SANS}`; g.fillStyle = fixed ? '#7ee0a8' : '#f0c46a'; g.fillText(fixed ? '每輪都有回收，沒有堆積' : '每轉一輪就往上疊，沒放掉', gx, gy + gh + 26);
-    g.font = `700 15px ${MONO}`; g.fillStyle = '#9fb3bf'; g.fillText('JS Allocations · 占比', gx, gy + gh + 58);
-    const rows = fixed ? [['Spine 動畫實例', 0.34], ['Label 文字貼圖', 0.22], ['轉輪符號節點', 0.18]] : [['轉輪符號節點', 0.82], ['Label 文字貼圖', 0.55], ['Spine 動畫實例', 0.4]];
+    g.font = `600 14px ${SANS}`; g.fillStyle = '#7fb6e8'; g.fillText(L('■ 影像記憶體', "■ Image memory"), gx + 10, gy + 16); g.fillStyle = '#e8a07f'; g.fillText(L('■ JS 記憶體', "■ JS memory"), gx + 130, gy + 16);
+    g.font = `700 19px ${SANS}`; g.fillStyle = fixed ? '#7ee0a8' : '#f0c46a'; g.fillText(fixed ? L('每輪都有回收，沒有堆積', "Freed every round, no pile-up") : L('每轉一輪就往上疊，沒放掉', "Piles up every spin, never released"), gx, gy + gh + 26);
+    g.font = `700 15px ${MONO}`; g.fillStyle = '#9fb3bf'; g.fillText(L('JS Allocations · 占比', "JS Allocations · share"), gx, gy + gh + 58);
+    const rows = fixed ? [[L('Spine 動畫實例', "Spine instances"), 0.34], [L('Label 文字貼圖', "Label textures"), 0.22], [L('轉輪符號節點', "Reel symbol nodes"), 0.18]] : [[L('轉輪符號節點', "Reel symbol nodes"), 0.82], [L('Label 文字貼圖', "Label textures"), 0.55], [L('Spine 動畫實例', "Spine instances"), 0.4]];
     rows.forEach(([n, v], i) => { const y = gy + gh + 84 + i * 26; g.font = `500 15px ${SANS}`; g.fillStyle = '#d8cdb8'; g.fillText(n, gx, y); g.fillStyle = i === 0 && !fixed ? '#d9654a' : '#3e9a72'; g.fillRect(gx + 150, y - 8, (gw - 160) * v, 16); });
   } else if (screenMode === 'fps') {
     // a little shooter I play after work: walk the corridor, a target slime pops out, aim, fire, next
@@ -1041,7 +1044,7 @@ function drawScreen(t) {
     g.fillStyle = 'rgba(20,16,18,.55)'; g.fillRect(14, 14, 120, 32); g.fillStyle = '#e9dfcb'; g.textAlign = 'left'; g.fillText(`${String(ammo).padStart(2, '0')} / 90`, 26, 30);
   } else if (screenMode === 'next') {
     g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
-    const lines = ['$ 找出團隊最花時間的事', '  ▸ 手動回歸測試 ········ 改一行就重測', '  ▸ 規格來回確認 ········ 各說各話', '  ▸ 效能問題回報 ········ 上線後才知道', '  ▸ 新人交接 ············ 靠口耳相傳', '$ 一個一個，交給 AI ▍'];
+    const lines = [L('$ 找出團隊最花時間的事', "$ find what eats the team's time"), L('  ▸ 手動回歸測試 ········ 改一行就重測', "  ▸ Manual regression ···· retest on every change"), L('  ▸ 規格來回確認 ········ 各說各話', "  ▸ Spec back-and-forth ·· everyone means something else"), L('  ▸ 效能問題回報 ········ 上線後才知道', "  ▸ Perf bug reports ····· found after release"), L('  ▸ 新人交接 ············ 靠口耳相傳', "  ▸ Onboarding ··········· word of mouth"), L('$ 一個一個，交給 AI ▍', "$ hand them to AI, one by one ▍")];
     const n = Math.min(lines.length, Math.floor((t % 10) * 1.1) + 1); g.font = `500 21px ${MONO}`;
     lines.slice(0, n).forEach((l, i) => { g.fillStyle = i === 0 || i === 5 ? '#f0c46a' : '#d8cdb8'; g.fillText(l, 26, 48 + i * 62); });
   }
@@ -1062,7 +1065,7 @@ const kbPaint = (P) => {
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
 };
 const keyboard = onDesk(0, kbPts, kbPaint, 0.5, -1.55, 1.0, { kind: 'keyboard' });
-const BOOKS = [[-0.62, 0.0, 1.24, 0.3, C.navy, 'JavaScript'], [-0.5, 0.3, 1.06, 0.26, C.coral, 'CSS'], [-0.56, 0.56, 1.14, 0.28, C.mustard, '演算法'], [-0.44, 0.84, 0.92, 0.24, C.green, 'UX 設計']];
+const BOOKS = [[-0.62, 0.0, 1.24, 0.3, C.navy, 'JavaScript'], [-0.5, 0.3, 1.06, 0.26, C.coral, 'CSS'], [-0.56, 0.56, 1.14, 0.28, C.mustard, L('演算法', "Algorithms")], [-0.44, 0.84, 0.92, 0.24, C.green, L('UX 設計', "UX Design")]];
 const bookPts = draw((g) => { for (const [x, y, w, h] of BOOKS) D.rect(g, x, y, w, h, 0.03); }, 1.4, 1.2, 'books');
 const bookPaint = (P) => {
   P.fill(C.navy);
@@ -1078,7 +1081,7 @@ const gaPaint = (P) => {
   P.fill(C.cream);
   P.draw((g) => { [[1.0, C.blue], [0.72, C.blue], [0.46, C.mustard], [0.24, C.coral]].forEach(([w, c], i) => { g.fillStyle = c; g.fillRect(-0.55, 0.62 - i * 0.14, w, 0.1); }); });
   txt(P, 'GA4 · GTM', 0, 0.84, 0.15, C.ink, { font: MONO, weight: 700 });
-  txt(P, '使用者行為漏斗', 0, 0.1, 0.1, '#5c4a3c', { font: SANS, weight: 700 });
+  txt(P, L('使用者行為漏斗', "User funnel"), 0, 0.1, 0.1, '#5c4a3c', { font: SANS, weight: 700 });
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 4 });
 };
 onDesk([1, 5], gaPts, gaPaint, 2.35, -1.95, 1.3, { kind: 'ga' }, { yaw: -0.18 });
@@ -1091,12 +1094,12 @@ const standPaint = (title) => (P) => {
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
 };
 const BO = { sx: -2.05, sy: 1.95, sw: 4.1, sh: 2.5 };
-const backOffice = put([1, 2], H.popup(standPts(4.4, 2.75), standPaint('操盤後台 · Vue'), { x: 6.4, z: -5.6, yaw: -0.32 }), 0.6, { kind: 'backoffice' });
+const backOffice = put([1, 2], H.popup(standPts(4.4, 2.75), standPaint(L('操盤後台 · Vue', "Trading back office · Vue")), { x: 6.4, z: -5.6, yaw: -0.32 }), 0.6, { kind: 'backoffice' });
 H.glowing(backOffice.group);
 const boRows = MATCHES.map(([a, b]) => ({ name: `${a} vs ${b}`, v: 0.2 + Math.random() * 0.4, lock: 0 }));
 live(backOffice, BO, 440, 268, (g, W, Hh, t) => {
   g.fillStyle = '#f3efe6'; g.fillRect(0, 0, W, Hh);
-  g.fillStyle = '#34475c'; g.fillRect(0, 0, W, 38); g.font = `700 17px ${SANS}`; g.fillStyle = '#f4ecdc'; g.textBaseline = 'middle'; g.fillText('操盤後台 · 即時注量', 14, 20);
+  g.fillStyle = '#34475c'; g.fillRect(0, 0, W, 38); g.font = `700 17px ${SANS}`; g.fillStyle = '#f4ecdc'; g.textBaseline = 'middle'; g.fillText(L('操盤後台 · 即時注量', "Back office · live bets"), 14, 20);
   g.font = `500 13px ${MONO}`; g.textAlign = 'right'; g.fillText(new Date(1700000000000 + t * 1000).toISOString().slice(11, 19), W - 12, 20); g.textAlign = 'left';
   boRows.forEach((r, i) => {
     const y = 64 + i * 52; r.v += (Math.random() - 0.35) * 0.012; if (r.v > 0.92 && !r.lock) r.lock = t; if (r.lock && t - r.lock > 2.4) { r.lock = 0; r.v = 0.3; }
@@ -1105,12 +1108,12 @@ live(backOffice, BO, 440, 268, (g, W, Hh, t) => {
     g.font = `700 14px ${SANS}`; g.fillStyle = '#2e2520'; g.fillText(r.name, 16, y - 6);
     g.fillStyle = '#ddd5c4'; g.fillRect(16, y + 8, 250, 8); g.fillStyle = r.v > 0.8 ? '#d9654a' : r.v > 0.6 ? '#e0ad45' : '#3e9a72'; g.fillRect(16, y + 8, 250 * r.v, 8);
     const on = !r.lock; g.fillStyle = on ? '#3e9a72' : '#d9654a'; g.beginPath(); g.roundRect(W - 112, y - 14, 96, 28, 14); g.fill();
-    g.fillStyle = '#fff'; g.font = `700 14px ${SANS}`; g.textAlign = 'center'; g.fillText(on ? '開盤中' : '封盤', W - 64, y + 1); g.textAlign = 'left';
+    g.fillStyle = '#fff'; g.font = `700 14px ${SANS}`; g.textAlign = 'center'; g.fillText(on ? L('開盤中', "Open") : L('封盤', "Suspended"), W - 64, y + 1); g.textAlign = 'left';
   });
 });
 
 // ---- ch2: the clippings I wrote, and the sharing sessions for other teams -----------------------------------------
-const CLIPS = [[-2.35, 2.55, 2.1, 1.55, '前端效能教學', '第 3 期 · 圖片與快取', -0.04], [0.05, 2.75, 2.25, 1.45, 'Lighthouse 是什麼', '使用者體驗健檢', 0.05], [-2.1, 1.25, 2.0, 1.1, '埋點規範', 'GTM / GA4 新手篇', 0.03], [0.3, 1.3, 1.9, 1.2, 'Vue 3 升級心得', '我們踩過的坑', -0.05]];
+const CLIPS = [[-2.35, 2.55, 2.1, 1.55, L('前端效能教學', "Frontend perf tips"), L('第 3 期 · 圖片與快取', "No. 3 · images & cache"), -0.04], [0.05, 2.75, 2.25, 1.45, L('Lighthouse 是什麼', "What is Lighthouse"), L('使用者體驗健檢', "A UX health check"), 0.05], [-2.1, 1.25, 2.0, 1.1, L('埋點規範', "Tracking guide"), L('GTM / GA4 新手篇', "GTM / GA4 basics"), 0.03], [0.3, 1.3, 1.9, 1.2, L('Vue 3 升級心得', "Vue 3 upgrade notes"), L('我們踩過的坑', "Pitfalls we hit"), -0.05]];
 const clipPaint = (P) => {
   P.fill(C.cork);
   P.parts((g, ink) => {
@@ -1130,12 +1133,12 @@ const projPaint = (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.slate); seg(g, 0, 1.9, -1.0, 0, 0.12); seg(g, 0, 1.9, 1.0, 0, 0.12); D.rect(g, -0.08, 1.7, 0.16, 3.2); D.rect(g, -2.75, 4.85, 5.5, 0.22, 0.08); g.fillStyle = ink('#f7f3ea'); D.rect(g, -2.55, 1.85, 5.1, 3.05); });
   P.innerShade(C.ink, { alpha: 0.22, blurPx: 6 });
 };
-const proj = put([2, 2], H.popup(projPts, projPaint, { x: -13.5, z: -2.6, yaw: 0.42, scale: 1.1 }), 0.65, { kind: 'link', url: LINKS.lighthouse, say: '分享簡報：Lighthouse 體驗指標 ↗', tip: { t: 'Lighthouse 體驗指標分享', d: '跨部門分享的簡報：用白話講網頁為什麼會卡、Lighthouse 怎麼看，以及用 GTM、GA4 埋點看使用者在哪一步離開。', cta: '簡報 ↗ 開新分頁' } });
+const proj = put([2, 2], H.popup(projPts, projPaint, { x: -13.5, z: -2.6, yaw: 0.42, scale: 1.1 }), 0.65, { kind: 'link', tag: L('Lighthouse 分享', 'Lighthouse talk'), url: LINKS.lighthouse, say: L('分享簡報：Lighthouse 體驗指標 ↗', "Shared deck: Lighthouse UX metrics ↗"), tip: { t: L('Lighthouse 體驗指標分享', "Lighthouse UX metrics talk"), d: L('跨部門分享的簡報：用白話講網頁為什麼會卡、Lighthouse 怎麼看，以及用 GTM、GA4 埋點看使用者在哪一步離開。', "A cross-team talk: why pages feel slow in plain words, how to read Lighthouse, and using GTM and GA4 tracking to see where users drop off."), cta: L('簡報 ↗ 開新分頁', "Deck ↗ new tab") } });
 const SLIDES = [
-  ['跨部門分享 · 第 5 場', '網頁為什麼會「卡」？', ['給客服、營運、設計的白話版'], 'title'],
-  ['Lighthouse 是什麼', '幫網頁做健康檢查', ['效能', '無障礙', '最佳做法', 'SEO'], 'rings'],
-  ['使用者願意等多久？', '每多 1 秒，就有人離開', ['1 秒', '3 秒', '5 秒'], 'bars'],
-  ['埋點：看懂使用者', 'GTM 放點、GA4 看漏斗', ['進站', '看賽事', '下單', '完成'], 'funnel'],
+  [L('跨部門分享 · 第 5 場', "Cross-team talk · No. 5"), L('網頁為什麼會「卡」？', "Why do pages feel slow?"), [L('給客服、營運、設計的白話版', "Plain words for support, ops & design")], 'title'],
+  [L('Lighthouse 是什麼', "What is Lighthouse"), L('幫網頁做健康檢查', "A health check for web pages"), [L('效能', "Performance"), L('無障礙', "Accessibility"), L('最佳做法', "Best practices"), 'SEO'], 'rings'],
+  [L('使用者願意等多久？', "How long will users wait?"), L('每多 1 秒，就有人離開', "Every extra second, someone leaves"), [L('1 秒', "1 s"), L('3 秒', "3 s"), L('5 秒', "5 s")], 'bars'],
+  [L('埋點：看懂使用者', "Tracking: understand users"), L('GTM 放點、GA4 看漏斗', "GTM to tag, GA4 for funnels"), [L('進站', "Visit"), L('看賽事', "Browse"), L('下單', "Bet"), L('完成', "Done")], 'funnel'],
 ];
 let slideI = 0, slideT = 0;
 live(proj, { sx: -2.45, sy: 1.95, sw: 4.9, sh: 2.85 }, 490, 285, (g, W, Hh, t) => {
@@ -1151,7 +1154,7 @@ live(proj, { sx: -2.45, sy: 1.95, sw: 4.9, sh: 2.85 }, 490, 285, (g, W, Hh, t) =
   g.font = `500 12px ${MONO}`; g.fillStyle = '#9a8f80'; g.textAlign = 'right'; g.fillText(`${slideI + 1} / ${SLIDES.length}`, W - 14, Hh - 14); g.textAlign = 'left';
 });
 // a few colleagues from other teams, listening
-[[-11.2, 0.4, 2], [-12.9, 1.4, 1], [-14.8, 1.9, 3]].forEach(([x, z, k], i) => put([2, 2], H.popup(personPts, null, { x, z, yaw: 0.25, materials: people[k], scale: 0.85 }), 0.8 + i * 0.08, { kind: 'person', say: ['原來圖片要壓縮！', '這個我們客服也看得懂', '埋點報表我來追'][i] }));
+[[-11.2, 0.4, 2], [-12.9, 1.4, 1], [-14.8, 1.9, 3]].forEach(([x, z, k], i) => put([2, 2], H.popup(personPts, null, { x, z, yaw: 0.25, materials: people[k], scale: 0.85 }), 0.8 + i * 0.08, { kind: 'person', say: [L('原來圖片要壓縮！', "So images should be compressed!"), L('這個我們客服也看得懂', "Even our support team gets this"), L('埋點報表我來追', "I'll follow the tracking report")][i] }));
 
 // ---- ch4: the brand site (front and back end) and the bot scheduler for the fish servers ------------------------
 const sitePts = draw((g) => { D.rect(g, -3.3, 1.3, 6.6, 4.3, 0.1); seg(g, -2.3, 0, -1.9, 1.5, 0.18); seg(g, 2.3, 0, 1.9, 1.5, 0.18); D.rect(g, -3.4, 1.15, 6.8, 0.22, 0.05); }, 7.0, 5.7, 'site');
@@ -1166,10 +1169,10 @@ const sitePaint = (P) => {
     tiles.forEach(([c], i) => { g.fillStyle = c; g.fillRect(-3.05 + (i % 3) * 2.05, 2.55 - Math.floor(i / 3) * 0.95 + 0.4, 1.9, 0.8); });
   });
   txt(P, 'https://www.·········.com', -2.2, 5.31, 0.12, '#7a7064', { font: MONO, weight: 500, align: 'left' });
-  txt(P, '週年慶 · 新遊戲上線', -2.9, 4.55, 0.32, '#fff3c4', { font: SANS, weight: 900, align: 'left' });
-  txt(P, '前台、會員、後台都自己寫', -2.9, 4.12, 0.15, '#f4ecdc', { font: SANS, weight: 700, align: 'left' });
-  ['拉霸', '捕魚', '棋牌', '新遊戲', '活動', '小遊戲'].forEach((s, i) => txt(P, s, -2.1 + (i % 3) * 2.05, 3.35 - Math.floor(i / 3) * 0.95, 0.2, '#fff', { font: SANS, weight: 900 }));
-  txt(P, '遊戲平台 · Vue 3 + Go', -3.1, 1.55, 0.16, C.ink, { font: SANS, weight: 700, align: 'left' });
+  txt(P, L('週年慶 · 新遊戲上線', "Anniversary · new games live"), -2.9, 4.55, 0.32, '#fff3c4', { font: SANS, weight: 900, align: 'left' });
+  txt(P, L('前台、會員、後台都自己寫', "Front site, members, back office — all mine"), -2.9, 4.12, 0.15, '#f4ecdc', { font: SANS, weight: 700, align: 'left' });
+  [L('拉霸', "Slots"), L('捕魚', "Fishing"), L('棋牌', "Cards"), L('新遊戲', "New"), L('活動', "Events"), L('小遊戲', "Minigames")].forEach((s, i) => txt(P, s, -2.1 + (i % 3) * 2.05, 3.35 - Math.floor(i / 3) * 0.95, 0.2, '#fff', { font: SANS, weight: 900 }));
+  txt(P, L('遊戲平台 · Vue 3 + Go', "Game platform · Vue 3 + Go"), -3.1, 1.55, 0.16, C.ink, { font: SANS, weight: 700, align: 'left' });
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
 };
 put([4, 4], H.popup(sitePts, sitePaint, { x: 0.5, z: -18.2, yaw: 0.0, scale: 1.25 }), 0.55, { kind: 'site' });
@@ -1189,18 +1192,18 @@ live(sched, { sx: -1.1, sy: 0.55, sw: 2.2, sh: 5.05 }, 220, 505, (g, W, Hh, t) =
     } else { const q = ROOMS[Math.floor(Math.random() * 6)], k = Math.floor(Math.random() * 4); q.seats[k] = q.seats[k] === 'P' ? '' : q.seats[k] === '' ? 'P' : q.seats[k]; }
   }
   g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh);
-  g.textBaseline = 'middle'; g.font = `700 15px ${MONO}`; g.fillStyle = '#f0c46a'; g.fillText('fish-server', 12, 22); g.font = `500 12px ${SANS}`; g.fillStyle = '#9fb3bf'; g.fillText('有玩家才派機器人', 12, 44);
+  g.textBaseline = 'middle'; g.font = `700 15px ${MONO}`; g.fillStyle = '#f0c46a'; g.fillText('fish-server', 12, 22); g.font = `500 12px ${SANS}`; g.fillStyle = '#9fb3bf'; g.fillText(L('有玩家才派機器人', "Bots only join when players do"), 12, 44);
   ROOMS.forEach((r, i) => {
     const y = 84 + i * 66, act = i === schedRow;
     g.fillStyle = act ? '#22384a' : '#18242f'; g.fillRect(8, y - 26, W - 16, 56);
-    g.font = `700 12px ${MONO}`; g.fillStyle = '#9fb3bf'; g.fillText(`房 0${i + 1}`, 14, y - 12);
+    g.font = `700 12px ${MONO}`; g.fillStyle = '#9fb3bf'; g.fillText(`${L('房', 'Room')} 0${i + 1}`, 14, y - 12);
     r.seats.forEach((s, k) => {
       const x = 30 + k * 46, yy = y + 10, f = Math.max(0, 1 - (t - r.flash) / 0.6);
       g.fillStyle = s === 'P' ? '#e0ad45' : s === 'B' ? '#86d4c0' : '#2a3a48'; g.beginPath(); g.arc(x, yy, 14 + (s === 'B' ? f * 4 : 0), 0, 7); g.fill();
-      g.fillStyle = '#121a22'; g.font = `900 12px ${MONO}`; g.textAlign = 'center'; g.fillText(s === 'P' ? '人' : s === 'B' ? 'AI' : '', x, yy + 1); g.textAlign = 'left';
+      g.fillStyle = '#121a22'; g.font = `900 12px ${MONO}`; g.textAlign = 'center'; g.fillText(s === 'P' ? L('人', "P") : s === 'B' ? 'AI' : '', x, yy + 1); g.textAlign = 'left';
     });
   });
-  g.font = `500 11px ${MONO}`; g.fillStyle = '#6f8796'; g.fillText('● 玩家  ● 機器人', 12, Hh - 16);
+  g.font = `500 11px ${MONO}`; g.fillStyle = '#6f8796'; g.fillText(L('● 玩家  ● 機器人', "● Player  ● Bot"), 12, Hh - 16);
 }, 1.25);
 
 // ---- ch5: tuning on real devices (PC + iPhone screen recordings), and 3D characters made with AI ----------------
@@ -1271,23 +1274,23 @@ const pipePaint = (P) => {
   });
   P.innerShade(C.ink, { alpha: 0.25, blurPx: 8 });
 };
-put([5, 5], H.popup(pipePts, pipePaint, { x: -4.8, z: -8.6, yaw: 0.15 }), 0.7, { kind: 'pipe', reel: 'model3d' });
+put([5, 5], H.popup(pipePts, pipePaint, { x: -4.8, z: -8.6, yaw: 0.15 }), 0.7, { kind: 'pipe', reel: 'model3d', tag: L('3D 角色流程', '3D character pipeline') });
 
 // ---- ch7: E2E where an agent looks at every screenshot, and a UX sketch on the desk -----------------------------
-const e2eBoard = put([7, 7], H.popup(standPts(4.6, 3.0), standPaint('E2E · 依規格自動生成案例'), { x: 1.6, z: -9.6, yaw: -0.05, scale: 1.05 }), 0.55, { kind: 'e2e' });
+const e2eBoard = put([7, 7], H.popup(standPts(4.6, 3.0), standPaint(L('E2E · 依規格自動生成案例', "E2E · cases generated from spec")), { x: 1.6, z: -9.6, yaw: -0.05, scale: 1.05 }), 0.55, { kind: 'e2e' });
 H.glowing(e2eBoard.group);
 const SPECS = [[5, 3], [6, 4], [3, 3], [5, 4], [5, 3], [6, 5]];
 live(e2eBoard, { sx: -2.18, sy: 1.95, sw: 4.36, sh: 2.75 }, 460, 290, (g, W, Hh, t) => {
   g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh);
   const cyc = t % 9, at = Math.floor(cyc / 1.3);
-  g.textBaseline = 'middle'; g.font = `700 13px ${MONO}`; g.fillStyle = '#87d3a8'; g.fillText(`▸ 規格 → 生成 ${SPECS.length} 個案例 → agent 截圖檢查`, 12, 18);
+  g.textBaseline = 'middle'; g.font = `700 13px ${MONO}`; g.fillStyle = '#87d3a8'; g.fillText(EN ? `▸ spec → ${SPECS.length} cases → agent checks screenshots` : `▸ 規格 → 生成 ${SPECS.length} 個案例 → agent 截圖檢查`, 12, 18);
   SPECS.forEach(([c, r], i) => {
     const x = 14 + (i % 3) * 148, y = 40 + Math.floor(i / 3) * 122, w = 136, h = 108;
     g.fillStyle = '#7a2a24'; g.fillRect(x, y, w, h);
     const bad = i === 4, cw = (w - 16) / c, ch = (h - 30) / r;
     for (let a = 0; a < c; a++) for (let b = 0; b < r; b++) { g.fillStyle = '#f6efe0'; g.fillRect(x + 8 + a * cw + (bad && b === 1 && a === 2 ? 7 : 1), y + 8 + b * ch + 1, cw - 2, ch - 2); }
     g.font = `500 10px ${MONO}`; g.fillStyle = '#f4ecdc'; g.fillText(`${c}×${r}`, x + 8, y + h - 10);
-    if (i < at) { g.fillStyle = bad ? 'rgba(217,101,74,.92)' : 'rgba(62,154,114,.92)'; g.beginPath(); g.arc(x + w - 18, y + h - 16, 13, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `900 15px ${SANS}`; g.textAlign = 'center'; g.fillText(bad ? '✕' : '✓', x + w - 18, y + h - 15); g.textAlign = 'left'; if (bad) { g.font = `700 11px ${SANS}`; g.fillStyle = '#ffd7cc'; g.fillText('符號錯位', x + 40, y + h - 10); } }
+    if (i < at) { g.fillStyle = bad ? 'rgba(217,101,74,.92)' : 'rgba(62,154,114,.92)'; g.beginPath(); g.arc(x + w - 18, y + h - 16, 13, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `900 15px ${SANS}`; g.textAlign = 'center'; g.fillText(bad ? '✕' : '✓', x + w - 18, y + h - 15); g.textAlign = 'left'; if (bad) { g.font = `700 11px ${SANS}`; g.fillStyle = '#ffd7cc'; g.fillText(L('符號錯位', "Misaligned symbol"), x + 40, y + h - 10); } }
     if (i === at) { const k = (cyc % 1.3) / 1.3; g.strokeStyle = '#f0c46a'; g.lineWidth = 3; g.strokeRect(x - 2, y - 2, w + 4, h + 4); if (k < 0.2) { g.fillStyle = `rgba(255,255,255,${0.7 - k * 3.5})`; g.fillRect(x, y, w, h); } }
   });
 });
@@ -1300,7 +1303,7 @@ const uxPaint = (P) => {
 };
 onDesk(7, uxPts, uxPaint, -0.75, -0.55, 1.0, { kind: 'ux' }, { yaw: 0.15 });
 // the agents I wire into the team's flow, on the desk while I consult
-const AI_TOOLS = [[-2.0, -2.5, 0.12, C.coral, 'Claude', 'Claude Code', '規格先寫好，再讓它動手'], [-1.3, -1.7, -0.1, C.slate, 'Codex', 'CLI · Agent', '平行開幾條任務'], [2.35, -1.95, -0.18, C.navy, 'Cursor', 'IDE', '邊寫邊改，最順手']];
+const AI_TOOLS = [[-2.0, -2.5, 0.12, C.coral, 'Claude', 'Claude Code', L('規格先寫好，再讓它動手', "Write the spec first, then let it act")], [-1.3, -1.7, -0.1, C.slate, 'Codex', 'CLI · Agent', L('平行開幾條任務', "Run tasks in parallel")], [2.35, -1.95, -0.18, C.navy, 'Cursor', 'IDE', L('邊寫邊改，最順手', "Edit as I write, smoothest")]];
 for (const [x, z, yaw, bg, label, sub, line] of AI_TOOLS) onDesk([7, 7], notePts, notePaint(bg, '#f4ecdc', label, sub, 0.34), x, z, 1.4 + x * 0.05, { kind: 'aitool', say: line }, { yaw });
 
 // ---- ch8: next: team pain points, each one flips over to what AI does about it ---------------------------------
@@ -1308,29 +1311,30 @@ const painPts = draw((g) => { D.rect(g, -1.7, 1.2, 3.4, 2.1, 0.1); D.rect(g, -0.
 const painPaint = (bg, fg, tag, line1, line2) => (P) => {
   P.fill(bg);
   P.parts((g, ink) => { g.fillStyle = ink(C.slate); D.rect(g, -0.1, 0, 0.2, 1.3); D.ell(g, 0, 0.05, 0.6, 0.1); g.fillStyle = ink(bg); D.rect(g, -1.7, 1.2, 3.4, 2.1, 0.1); });
-  P.parts((g, ink) => { g.fillStyle = ink(fg); D.rect(g, -1.5, 2.72, 1.0, 0.36, 0.05); }, { depth: 0.6 });
-  txt(P, tag, -1.0, 2.9, 0.17, bg, { font: SANS, weight: 900 });
-  txt(P, line1, -1.5, 2.25, 0.26, fg, { font: SANS, weight: 900, align: 'left' });
+  const tw = EN ? 1.5 : 1.0;   // English labels run longer
+  P.parts((g, ink) => { g.fillStyle = ink(fg); D.rect(g, -1.5, 2.72, tw, 0.36, 0.05); }, { depth: 0.6 });
+  txt(P, tag, -1.5 + tw / 2, 2.9, EN ? 0.15 : 0.17, bg, { font: SANS, weight: 900 });
+  txt(P, line1, -1.5, 2.25, EN ? 0.21 : 0.26, fg, { font: SANS, weight: 900, align: 'left' });
   txt(P, line2, -1.5, 1.72, 0.17, P2.rgba(fg, 0.8), { font: SANS, weight: 700, align: 'left' });
   P.innerShade(C.ink, { alpha: 0.28, blurPx: 6 });
 };
 const PAINS = [
-  [-10.6, -4.2, 0.55, '改一行，全部重測', '回歸測試都靠人手', 'Agent 依規格跑 E2E', '截圖判斷畫面對不對'],
-  [-6.4, -9.4, 0.3, '規格來回對不齊', '企劃、美術、RD 各說各話', '規格就是 context', '用自然語言直接生成'],
-  [6.6, -9.4, -0.3, '效能上線才發現', '玩家先卡，我們才知道', '每次提交自動測效能', 'slot-page-perf 給分數'],
-  [10.8, -4.2, -0.55, '經驗只在某人腦中', '人一走，知識就斷了', '封裝成團隊工作庫', 'agent 也讀得懂'],
+  [-10.6, -4.2, 0.55, L('改一行，全部重測', "One change, retest all"), L('回歸測試都靠人手', "Regression testing by hand"), L('Agent 依規格跑 E2E', "Agents run the E2E"), L('截圖判斷畫面對不對', "Screenshots judge the screen")],
+  [-6.4, -9.4, 0.3, L('規格來回對不齊', "Specs never line up"), L('企劃、美術、RD 各說各話', "Design, art, RD all differ"), L('規格就是 context', "The spec is the context"), L('用自然語言直接生成', "Generate from plain language")],
+  [6.6, -9.4, -0.3, L('效能上線才發現', "Perf found too late"), L('玩家先卡，我們才知道', "Players stall before we know"), L('每次提交自動測效能', "Perf on every commit"), L('slot-page-perf 給分數', "slot-page-perf scores it")],
+  [10.8, -4.2, -0.55, L('經驗只在某人腦中', "Know-how in one head"), L('人一走，知識就斷了', "They leave, knowledge goes"), L('封裝成團隊工作庫', "A team skill library"), L('agent 也讀得懂', "Agents can read it too")],
 ];
 const painPairs = PAINS.map(([x, z, yaw, a, b, c, d], i) => {
-  const prob = put([8, 8], H.popup(painPts, painPaint('#f4e3da', C.coralD, '痛點', a, b), { x, z, yaw, scale: 1.15 }), 0.4 + i * 0.12, { kind: 'pain', i });
-  const sol = put([99, 99], H.popup(painPts, painPaint('#e3efe6', C.greenD, 'AI 落地', c, d), { x, z, yaw, scale: 1.15 }), 0, { kind: 'cure', i, say: c });
+  const prob = put([8, 8], H.popup(painPts, painPaint('#f4e3da', C.coralD, L('痛點', "Pain point"), a, b), { x, z, yaw, scale: 1.15 }), 0.4 + i * 0.12, { kind: 'pain', i });
+  const sol = put([99, 99], H.popup(painPts, painPaint('#e3efe6', C.greenD, L('AI 落地', "AI in practice"), c, d), { x, z, yaw, scale: 1.15 }), 0, { kind: 'cure', i, say: c });
   return { prob, sol };
 });
 const signPts = draw((g) => { D.rect(g, -0.1, 0, 0.2, 3.2); D.poly(g, [[-0.2, 2.4], [1.9, 2.4], [2.35, 2.75], [1.9, 3.1], [-0.2, 3.1]]); D.poly(g, [[0.2, 1.5], [-1.9, 1.5], [-2.35, 1.85], [-1.9, 2.2], [0.2, 2.2]]); }, 4.8, 3.3, 'sign');
 const signPaint = (P) => {
   P.fill(C.wood);
   P.parts((g, ink) => { g.fillStyle = ink(C.woodD); D.rect(g, -0.1, 0, 0.2, 3.2); g.fillStyle = ink(C.mustard); D.poly(g, [[-0.2, 2.4], [1.9, 2.4], [2.35, 2.75], [1.9, 3.1], [-0.2, 3.1]]); g.fillStyle = ink(C.cream); D.poly(g, [[0.2, 1.5], [-1.9, 1.5], [-2.35, 1.85], [-1.9, 2.2], [0.2, 2.2]]); });
-  txt(P, '下一站 · AI 落地', 1.0, 2.75, 0.2, C.ink, { font: SANS, weight: 900 });
-  txt(P, '團隊開發流程', -1.0, 1.85, 0.18, C.ink, { font: SANS, weight: 700 });
+  txt(P, L('下一站 · AI 落地', "Next stop · AI in practice"), 1.0, 2.75, 0.2, C.ink, { font: SANS, weight: 900 });
+  txt(P, L('團隊開發流程', "Team dev workflow"), -1.0, 1.85, 0.18, C.ink, { font: SANS, weight: 700 });
   P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 });
 };
 put([8, 8], H.popup(signPts, signPaint, { x: -4.4, z: 1.9, yaw: 0.2 }), 0.3, { kind: 'sign' });
@@ -1348,17 +1352,17 @@ const EQUITY = Array.from({ length: 60 }, (_, i) => 0.28 + i * 0.0085 + Math.sin
 live(monitor2, MON, 720, 428, (g, W, Hh, t) => {
   g.fillStyle = '#121a22'; g.fillRect(0, 0, W, Hh); g.textBaseline = 'middle';
   g.fillStyle = '#1b2631'; g.fillRect(0, 0, W, 50); g.font = `700 22px ${MONO}`; g.fillStyle = '#e9dfcb'; g.fillText('stock-backtest', 22, 26);
-  g.font = `500 17px ${SANS}`; g.fillStyle = '#87d3a8'; g.textAlign = 'right'; g.fillText('● 每晚 22:00 自動更新', W - 22, 26); g.textAlign = 'left';
+  g.font = `500 17px ${SANS}`; g.fillStyle = '#87d3a8'; g.textAlign = 'right'; g.fillText(L('● 每晚 22:00 自動更新', "● Updates nightly at 22:00"), W - 22, 26); g.textAlign = 'left';
   const gx = 30, gy = 80, gw = W - 60, gh = 200, k = Math.min(1, (t % 9) / 5), m = Math.max(2, Math.floor(EQUITY.length * k));
   g.strokeStyle = '#26323c'; g.lineWidth = 1; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(gx, gy + i * gh / 4); g.lineTo(gx + gw, gy + i * gh / 4); g.stroke(); }
   g.strokeStyle = '#4c5d6b'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(gx, gy + gh * 0.72); g.lineTo(gx + gw, gy + gh * 0.5); g.stroke(); g.setLineDash([]);
   g.strokeStyle = '#f0c46a'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < m; i++) { const x = gx + i / (EQUITY.length - 1) * gw, y = gy + gh - EQUITY[i] * gh; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.lineWidth = 1;
-  g.font = `500 15px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText('■ 選股策略', gx, gy + gh + 26); g.fillStyle = '#7f9aa8'; g.fillText('┄ 大盤', gx + 120, gy + gh + 26);
+  g.font = `500 15px ${SANS}`; g.fillStyle = '#f0c46a'; g.fillText(L('■ 選股策略', "■ Strategy"), gx, gy + gh + 26); g.fillStyle = '#7f9aa8'; g.fillText(L('┄ 大盤', "┄ TAIEX"), gx + 120, gy + gh + 26);
   if (k >= 1) {   // the nightly push, sliding in once the curve is drawn
     const e = Math.min(1, ((t % 9) - 5) * 2), y = Hh - 70 + (1 - e) * 80;
     g.fillStyle = '#22313d'; g.beginPath(); g.roundRect(W - 360, y, 330, 54, 10); g.fill();
-    g.font = `700 16px ${SANS}`; g.fillStyle = '#87c7e8'; g.fillText('Telegram · 今晚的回測', W - 344, y + 18);
-    g.font = `500 15px ${SANS}`; g.fillStyle = '#e9dfcb'; g.fillText('3 檔符合條件，明早開盤前看', W - 344, y + 38);
+    g.font = `700 16px ${SANS}`; g.fillStyle = '#87c7e8'; g.fillText(L('Telegram · 今晚的回測', "Telegram · tonight's backtest"), W - 344, y + 18);
+    g.font = `500 15px ${SANS}`; g.fillStyle = '#e9dfcb'; g.fillText(L('3 檔符合條件，明早開盤前看', "3 stocks match; check before open"), W - 344, y + 38);
   }
 });
 
@@ -1504,10 +1508,10 @@ const trafficPaint = (P) => {
   P.parts((g, ink) => { g.fillStyle = ink(C.woodD); seg(g, -2.6, 0, -2.1, 1.5, 0.2); seg(g, 2.6, 0, 2.1, 1.5, 0.2); D.rect(g, -3.8, 1.15, 7.6, 0.24, 0.05); g.fillStyle = ink('#fbf8f1'); D.rect(g, -3.7, 1.3, 7.4, 5.6, 0.1); });
   txt(P, 'traffic-report', -3.35, 6.45, 0.4, C.ink, { font: MONO, weight: 700, align: 'left' });
   txt(P, 'private', 3.35, 6.45, 0.17, '#7a6450', { font: MONO, weight: 700, align: 'right' });
-  txt(P, '行車影片 → 關鍵影格、時間、地址 · 個人專案', -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
+  txt(P, L('行車影片 → 關鍵影格、時間、地址 · 個人專案', "Dashcam video → key frames, time, address · side project"), -3.35, 6.05, 0.17, '#5f6368', { font: SANS, weight: 500, align: 'left' });
   P.draw((g) => {
     // the pipeline as a row of chips
-    const steps = [['影片', C.slate], ['抽幀', C.blue], ['OCR', C.blue], ['投票', C.blue], ['證據圖', C.coral], ['地址', C.green]];
+    const steps = [[L('影片', "Video"), C.slate], [L('抽幀', "Frames"), C.blue], ['OCR', C.blue], [L('投票', "Vote"), C.blue], [L('證據圖', "Evidence"), C.coral], [L('地址', "Address"), C.green]];
     steps.forEach(([, c], i) => { const x = -3.35 + i * 1.14; g.fillStyle = c; g.beginPath(); g.roundRect(x, 5.18, 0.96, 0.44, 0.08); g.fill(); if (i < steps.length - 1) { g.fillStyle = '#9a8f80'; g.beginPath(); g.moveTo(x + 1.0, 5.4); g.lineTo(x + 1.1, 5.47); g.lineTo(x + 1.1, 5.33); g.fill(); } });
     // an evidence frame: a car from behind, its plate boxed in red, the zoomed inset in the corner
     const fx = -3.35, fy = 1.6, fw = 1.95, fh = 3.35;
@@ -1527,9 +1531,9 @@ const trafficPaint = (P) => {
     const rx = -1.1, ry = 1.6, rw = 4.45, rh = 3.35;
     g.fillStyle = '#ffffff'; g.strokeStyle = '#e3e1db'; g.lineWidth = 0.025; g.beginPath(); g.roundRect(rx, ry, rw, rh, 0.08); g.fill(); g.stroke();
   });
-  ['影片', '抽幀', 'OCR', '投票', '證據圖', '地址'].forEach((s, i) => txt(P, s, -3.35 + i * 1.14 + 0.48, 5.4, 0.15, C.cream, { font: SANS, weight: 700 }));
+  [L('影片', "Video"), L('抽幀', "Frames"), 'OCR', L('投票', "Vote"), L('證據圖', "Evidence"), L('地址', "Address")].forEach((s, i) => txt(P, s, -3.35 + i * 1.14 + 0.48, 5.4, 0.15, C.cream, { font: SANS, weight: 700 }));
   txt(P, 'report.json', -0.9, 4.65, 0.2, C.ink, { font: MONO, weight: 700, align: 'left' });
-  [['時間', '畫面時間戳 OCR'], ['車牌', '多幀逐字投票'], ['證據', '最清楚的 3 格'], ['地點', '市政北二路與河南路三段口']].forEach(([k, v], i) => {
+  [[L('時間', "Time"), L('畫面時間戳 OCR', "On-screen timestamp OCR")], [L('車牌', "Plate"), L('多幀逐字投票', "Per-char vote across frames")], [L('證據', "Evidence"), L('最清楚的 3 格', "Clearest 3 frames")], [L('地點', "Place"), L('市政北二路與河南路三段口', "Shizheng N. 2nd Rd & Henan Rd Sec. 3")]].forEach(([k, v], i) => {
     txt(P, k, -0.9, 4.15 - i * 0.6, 0.15, '#9a8b78', { font: SANS, weight: 700, align: 'left' });
     txt(P, v, -0.25, 4.15 - i * 0.6, 0.17, '#22252b', { font: SANS, weight: 700, align: 'left' });
   });
@@ -1610,7 +1614,7 @@ function drawSlot(t) {
   const bg = g.createLinearGradient(0, 0, 0, SH_); bg.addColorStop(0, '#7a2a24'); bg.addColorStop(0.5, '#a83c2c'); bg.addColorStop(1, '#6e2420'); g.fillStyle = bg; g.fillRect(0, 0, SW_, SH_);
   // multiplier ladder
   g.fillStyle = 'rgba(20,8,6,.35)'; g.fillRect(0, 0, SW_, 62);
-  g.fillStyle = '#f0c46a'; g.font = `700 11px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('1024 WAYS · 連消倍數', SW_ / 2, 13);
+  g.fillStyle = '#f0c46a'; g.font = `700 11px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L('1024 WAYS · 連消倍數', "1024 WAYS · cascade multiplier"), SW_ / 2, 13);
   MULTS.forEach((m, i) => {
     const on = i === multI && sPhase !== 'idle' || (sPhase === 'idle' && i === 0), x = 38 + i * 75, y = 41;
     if (on) { g.fillStyle = 'rgba(255,215,122,.25)'; rr(g, x - 30, y - 16, 60, 32, 16); g.fill(); }
@@ -1634,7 +1638,7 @@ function drawSlot(t) {
   // bottom bar: credit · spin · win
   const by = GY + CH * ROWS + 10;
   g.fillStyle = 'rgba(20,8,6,.45)'; g.fillRect(0, by, SW_, SH_ - by);
-  g.font = `700 12px ${MONO}`; g.textAlign = 'left'; g.fillStyle = 'rgba(244,236,220,.6)'; g.fillText('餘額', 12, by + 16); g.fillText('贏分', SW_ - 86, by + 16);
+  g.font = `700 12px ${MONO}`; g.textAlign = 'left'; g.fillStyle = 'rgba(244,236,220,.6)'; g.fillText(L('餘額', "Balance"), 12, by + 16); g.fillText(L('贏分', "Win"), SW_ - 86, by + 16);
   g.font = `700 15px ${MONO}`; g.fillStyle = '#f4ecdc'; g.fillText(credit.toLocaleString(), 12, by + 36);
   g.fillStyle = '#ffd77a'; g.fillText((sPhase === 'idle' ? lastWin : chainWin).toLocaleString(), SW_ - 86, by + 36);
   const cx = SW_ / 2, cy = by + 30, spinning = sPhase !== 'idle';
@@ -1655,7 +1659,7 @@ const FW = 744, FH = 360;
 const fishScr = liveScreen(fish, FISH, FW, FH, 1.2);
 fishScr.mesh.userData.pick = { kind: 'fishscreen', h: fish }; picks.push(fishScr.mesh);
 const SEATS = [
-  { x: FW * 0.27, y: FH, up: true, col: '#f0c46a', name: '你', credit: 5000, bet: 1 },
+  { x: FW * 0.27, y: FH, up: true, col: '#f0c46a', name: L('你', "You"), credit: 5000, bet: 1 },
   { x: FW * 0.73, y: FH, up: true, col: '#86d4c0', name: 'BOT·1', credit: 7320, bet: 2 },
   { x: FW * 0.27, y: 0, up: false, col: '#f1a6b8', name: 'BOT·2', credit: 4185, bet: 1 },
   { x: FW * 0.73, y: 0, up: false, col: '#9fb6e8', name: 'BOT·3', credit: 9610, bet: 3 },
@@ -1836,15 +1840,15 @@ const POSES = [
 const MOODOF = ['night', 'golden', 'day', 'day', 'dusk', 'golden', 'dusk', 'day', 'golden'];
 const SCREEN = ['night', 'odds', 'code', 'cocos', 'perf', 'ai', 'fps', 'next', 'next'];
 const COPY = [
-  { idx: '徐子桓 Derpy', title: 'Cocos 遊戲前端 · 全端工程師', stat: ['8–9 年', '前端 · 全端 · Cocos 遊戲 · 效能'], short: '專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', body: '', tip: '' },
-  { idx: '2019–2023 · 第一份工作 · 全端工程師', title: '體育遊戲前端與後台', stat: ['Vue 2 / 3 · Go', '體育前端 · 遊戲平台 · 後台'], short: '負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', body: '使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', tip: '' },
-  { idx: '2019–2023 · 第一份工作 · Tech Leader / 開發組長', title: '技術決策與團隊帶領', stat: ['10+ 人', '技術開發團隊'], short: '帶領約 10+ 人的開發團隊，負責技術決策與新專案的架構設計。', body: '團隊有技術方向要決定時由我拍板；協助需求規劃與拆解，帶新人訓練，並和團隊一起訂定開發規範。另外用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', tip: '' },
-  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '2D / 3D 遊戲與遊戲平台', stat: ['80+', '款老虎機與捕魚機'], short: '開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', body: '粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', tip: '' },
-  { idx: '2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', title: '效能分析與 3D 素材流程', stat: ['實機側錄', 'Chrome DevTools · Safari Web Inspector'], short: '負責大型專案的效能分析、瓶頸定位與優化。', body: '用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', tip: '' },
-  { idx: '2026– · 第三份工作 · 遊戲前端工程師', title: '技術諮詢與 AI Engineering 導入', stat: ['60+', '款 Cocos 舊遊戲以 AI 流程升級'], short: '以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', body: '以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。另外改寫 Cocos 2.4 的幀率限速，讓每一幀都對齊螢幕刷新：高更新率螢幕不再多跑一倍，幀與幀的間隔也不再忽長忽短。', tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/art-preflight" target="_blank" rel="noopener">art-preflight ↗</a>' },
-  { idx: 'Side Projects · 個人專案', title: '工作之外的個人專案', stat: ['', ''], short: '下班後寫的個人專案：台股選股回測、教練約課 App，以及把行車影片自動整理成檢舉資料的工具。', body: 'stock-backtest：為自己投資寫的台股選股策略回測，每晚自動更新、用 Telegram 推播，線上運行中。課到 Kado（coach-booking）：為教練約課需求做的 App，Go 後端加 Expo，學員依教練空檔直接預約，製作中。traffic-report：輸入行車影片，自動挑出車牌最清楚的影格、讀出拍攝時間，再從路名牌、招牌加上 Google Maps 推出地址（私人 repo，點白板看成果）。', tip: '' },
-  { idx: '接下來', title: '持續把 AI 落地到開發流程', stat: ['', ''], short: '針對團隊開發流程中的痛點，用 AI 逐一自動化。', body: '重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', tip: '' },
-  { idx: '聯絡', title: '聯絡', stat: ['', ''], short: '想聊工作、合作或任何點子，歡迎來信。', body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
+  { idx: L('徐子桓 Derpy', "Derpy Hsu"), title: L('Cocos 遊戲前端 · 全端工程師', "Cocos Game Frontend · Full-stack Engineer"), stat: [L('8–9 年', "8–9 yrs"), L('前端 · 全端 · Cocos 遊戲 · 效能', "Frontend · Full-stack · Cocos games · Performance")], short: L('專長 Vue 大型專案、Cocos Creator 遊戲開發與效能優化，也能獨立開發 Go 後端；近期專注把 AI Agent 整合成有規格、流程與驗證的工程系統。', "Large Vue projects, Cocos Creator game development and performance tuning, and Go backends on my own; lately focused on turning AI agents into an engineering system with specs, workflows and verification."), body: '', tip: '' },
+  { idx: L('2019–2023 · 第一份工作 · 全端工程師', "2019–2023 · Job 1 · Full-stack Engineer"), title: L('體育遊戲前端與後台', "Sports betting frontend & back office"), stat: ['Vue 2 / 3 · Go', L('體育前端 · 遊戲平台 · 後台', "Sports · platform · back office")], short: L('負責體育遊戲前端、遊戲平台與後台管理系統的前後端開發與維運。', "Built and maintained the sports betting frontend, the game platform and the back-office system, front to back."), body: L('使用 Vue 2、Vue 3 與 Go，參與系統架構規劃、功能開發與既有系統維護。建置 GA4 / GTM 事件埋點，追蹤頁面瀏覽、功能操作與按鈕點擊，整理產品使用數據支援決策。', "Used Vue 2, Vue 3 and Go across architecture planning, feature work and maintaining existing systems. Set up GA4 / GTM event tracking for page views, feature use and button clicks, and turned the usage data into input for product decisions."), tip: '' },
+  { idx: L('2019–2023 · 第一份工作 · Tech Leader / 開發組長', "2019–2023 · Job 1 · Tech Lead"), title: L('技術決策與團隊帶領', "Technical decisions & leading the team"), stat: [L('10+ 人', "10+ people"), L('技術開發團隊', "Engineering team")], short: L('帶領約 10+ 人的開發團隊，負責技術決策與新專案的架構設計。', "Led a team of about 10+ developers, owning technical decisions and the architecture of new projects."), body: L('團隊有技術方向要決定時由我拍板；協助需求規劃與拆解，帶新人訓練，並和團隊一起訂定開發規範。另外用 Lighthouse 分析首屏與資源載入瓶頸並優化；協助導入 Lighthouse CI 與 CI/CD，把效能檢測放進交付流程。整理效能與使用者體驗的教學剪報，對其他部門分享。', "Made the call when the team needed a technical direction; helped plan and break down requirements, trained new hires, and set development guidelines together with the team. Also used Lighthouse to find and fix first-screen and resource-loading bottlenecks, helped bring in Lighthouse CI and CI/CD so performance checks became part of delivery, and wrote performance and UX explainers shared with other departments."), tip: '' },
+  { idx: L('2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', "2024–2026 · Job 2 · Cocos Game Frontend / Full-stack Engineer"), title: L('2D / 3D 遊戲與遊戲平台', "2D / 3D games & the game platform"), stat: ['80+', L('款老虎機與捕魚機', "slot and fishing games")], short: L('開發並維護約 70 款 2D 老虎機與 10 款捕魚機，以及遊戲平台的前後端。', "Built and maintained about 70 2D slot games and 10 fishing games, plus the game platform front to back."), body: L('粒子特效、3D Shader、Spine 動畫整合。以 Vue 3 與 Go 開發遊戲平台、後台、下注紀錄與遊戲大廳。設計 Go Robot Server，在玩家人數不足時依遊戲狀態補入機器人，維持多人捕魚機的對局體驗。建置多專案 Monorepo 與 CI/CD，協助 GCP Load Balancing 等部署。', "Particle effects, 3D shaders and Spine animation integration. Built the game platform, back office, bet history and game lobby with Vue 3 and Go. Designed a Go robot server that fills in bots by game state when there aren't enough players, keeping multiplayer fishing games lively. Set up a multi-project monorepo and CI/CD, and helped with deployment such as GCP Load Balancing."), tip: '' },
+  { idx: L('2024–2026 · 第二份工作 · Cocos 遊戲前端 / 全端工程師', "2024–2026 · Job 2 · Cocos Game Frontend / Full-stack Engineer"), title: L('效能分析與 3D 素材流程', "Performance profiling & the 3D asset pipeline"), stat: [L('實機側錄', "On device"), 'Chrome DevTools · Safari Web Inspector'], short: L('負責大型專案的效能分析、瓶頸定位與優化。', "Owned performance analysis, bottleneck hunting and optimisation on large projects."), body: L('用 Chrome DevTools 側錄 Performance，閱讀火焰圖與 CPU 用量峰值，判斷主執行緒阻塞是哪一段造成的；在 iPhone 上用 Safari Web Inspector 側錄，觀察影像記憶體與 JS allocation 在哪個階段飆高，找出堆積、洩漏與占比最高的地方；修改 Cocos 原生底層，解決高併發下載造成的 CPU 阻塞。整合 Tripo AI、Meshy AI、Mixamo 與 Blender，建立從模型生成、綁骨、動畫到匯入 Cocos 的 3D 素材流程。', "Recorded Performance in Chrome DevTools and read flame charts and CPU peaks to find what blocked the main thread; recorded with Safari Web Inspector on iPhone to see at which stage image memory and JS allocation spiked, finding pile-ups, leaks and the biggest consumers; patched Cocos' native layer to fix CPU stalls from concurrent downloads. Combined Tripo AI, Meshy AI, Mixamo and Blender into a 3D asset pipeline from model generation, rigging and animation to import into Cocos."), tip: '' },
+  { idx: L('2026– · 第三份工作 · 遊戲前端工程師', "2026– · Job 3 · Game Frontend Engineer"), title: L('技術諮詢與 AI Engineering 導入', "Technical consulting & bringing in AI engineering"), stat: ['60+', L('款 Cocos 舊遊戲以 AI 流程升級', "legacy Cocos games upgraded with an AI workflow")], short: L('以技術諮詢與工程改善為主：架構評估、問題診斷、流程優化，並在工作中逐步導入 AI Engineering。', "Mainly technical consulting and engineering improvements — architecture reviews, problem diagnosis, workflow optimisation — while gradually bringing AI engineering into the work."), body: L('以 Spec-driven Development 建立 slot 遊戲開發架構：例如「產生 4×4 的 Way Game Slot，Free Game 要 3×3」，Agent 依規格組合 Context、Skills 與規則產生實作；AI-driven E2E 由 Agent 依規格推導測試情境並驗收。以 AI Harness 串起程式分析、版本遷移與 Agent 執行打包後的遊戲測試，將 60+ 款 Cocos 2.0.9 遊戲遷移至 2.4.9。以 Agent 結合 Chrome DevTools MCP，把讀效能側錄的經驗交給 AI 執行：固定跑完連轉 50 轉、玩完 Free Game、開關下注紀錄等流程，檢查記憶體有沒有殘留或堆積，再用 Safari 側錄確認圖像實際占用多少；這套流程最後收進 slot-page-perf。自建 MCP Server：把既有 workflow 中每次固定的步驟（例如 E2E 產出 spec）改用寫好的 TypeScript 工具執行，包成 MCP 讓 Agent 直接調用。另外改寫 Cocos 2.4 的幀率限速，讓每一幀都對齊螢幕刷新：高更新率螢幕不再多跑一倍，幀與幀的間隔也不再忽長忽短。', "Built a spec-driven slot development setup: given a spec like “Make a 4×4 Way Game Slot, Free Game 3×3”, the agent assembles context, skills and rules to produce the implementation; in AI-driven E2E the agent derives test scenarios from the spec and verifies them. Used an AI harness to chain code analysis, version migration and agent-run tests of packaged builds, migrating 60+ Cocos 2.0.9 games to 2.4.9. Paired an agent with Chrome DevTools MCP so AI could do the profiling I used to read by hand: run 50 auto-spins, play through Free Game, toggle bet history, check memory for leftovers or pile-ups, then confirm actual image memory with a Safari recording; the whole flow ended up in slot-page-perf. Built my own MCP server: fixed steps in existing workflows (such as generating E2E specs) now run as TypeScript tools, wrapped as MCP for the agent to call. Also rewrote Cocos 2.4's frame-rate limiter so every frame lines up with a screen refresh: high-refresh screens no longer run twice the frames, and frame intervals no longer jitter."), tip: '<a href="https://github.com/derpyhsu/slot-page-perf" target="_blank" rel="noopener">slot-page-perf ↗</a> · <a href="https://github.com/derpyhsu/art-preflight" target="_blank" rel="noopener">art-preflight ↗</a>' },
+  { idx: L('Side Projects · 個人專案', "Side Projects"), title: L('工作之外的個人專案', "Side projects outside work"), stat: ['', ''], short: L('下班後寫的個人專案：台股選股回測、教練約課 App，以及把行車影片自動整理成檢舉資料的工具。', "Things I build after hours: a Taiwan-stock strategy backtest, a coach booking app, and a tool that turns dashcam video into traffic-violation reports."), body: L('stock-backtest：為自己投資寫的台股選股策略回測，每晚自動更新、用 Telegram 推播，線上運行中。課到 Kado（coach-booking）：為教練約課需求做的 App，Go 後端加 Expo，學員依教練空檔直接預約，製作中。traffic-report：輸入行車影片，自動挑出車牌最清楚的影格、讀出拍攝時間，再從路名牌、招牌加上 Google Maps 推出地址（私人 repo，點白板看成果）。', "stock-backtest: a Taiwan-stock strategy backtest written for my own investing; updates nightly, alerts via Telegram, running live. Kado (coach-booking): an app built for coaches' booking needs — Go backend plus Expo; students book straight into a coach's open slots; in progress. traffic-report: feed it dashcam video and it picks the frames where the plate is clearest, reads the time, then works out the address from street signs and shop signs plus Google Maps (private repo; click the board to see results)."), tip: '' },
+  { idx: L('接下來', "What's next"), title: L('持續把 AI 落地到開發流程', "Keep bringing AI into the dev workflow"), stat: ['', ''], short: L('針對團隊開發流程中的痛點，用 AI 逐一自動化。', "Take the team's workflow pain points and automate them with AI, one by one."), body: L('重測交給 agent、規格變成 context、效能每次提交都打分數、經驗封裝成團隊工作庫。', "Retesting goes to agents, specs become context, every commit gets a perf score, know-how becomes a team library."), tip: '' },
+  { idx: L('聯絡', "Contact"), title: L('聯絡', "Contact"), stat: ['', ''], short: L('想聊工作、合作或任何點子，歡迎來信。', "Want to talk work, collaboration or any idea? Drop me a line."), body: '', tip: '<a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a> · <a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a>' },
 ];
 let cur = 0, glide = null, mx = 0, my = 0, pmx = 0, pmy = 0, time = 0;
 const pose = { t: new THREE.Vector3(...POSES[0].t), yaw: POSES[0].yaw, pitch: POSES[0].pitch, dist: POSES[0].dist };
@@ -1988,7 +1992,7 @@ function showReelTip(info) {   // a recording's title and blurb, or a card's own
   if (!tip) { reelTip.classList.remove('on'); reelH = null; return; }
   if (reelH === info.h) return;
   reelH = info.h; reelTip.querySelector('b').textContent = tip.t; reelTip.querySelector('span').textContent = tip.h || tip.d;   // h: a shorter hover line, when the sheet's blurb is long
-  const cta = tip.cta || (k ? '▶ 看實錄' : info.kind === 'link' ? '開新分頁 ↗' : '');   // everything clickable says what a click does
+  const cta = tip.cta || (k ? L('▶ 看實錄', "▶ Watch") : info.kind === 'link' ? L('開新分頁 ↗', "New tab ↗") : '');   // everything clickable says what a click does
   reelTip.querySelector('em').textContent = cta; reelTip.querySelector('em').style.display = cta ? '' : 'none'; reelTip.querySelector('br').style.display = cta ? '' : 'none';
   reelTip.classList.remove('on'); void reelTip.offsetWidth; reelTip.classList.add('on');
 }
@@ -2003,7 +2007,7 @@ addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 let cups = 1, lampOn = true;
-const ME_SAYS = ['嗨 👋 第一行 code 寫好了', '賠率又跳了，先 debounce', '下午兩點，分享會見', '平台今晚上版', '這段記憶體一直往上爬，有東西沒放掉', '規格寫好，Agent 產出第一版 slot', '下班了，換寫自己的專案', '下一個痛點是哪個？', '來聊聊吧 👋'];
+const ME_SAYS = [L('嗨 👋 第一行 code 寫好了', "Hi 👋 first line of code done"), L('賠率又跳了，先 debounce', "Odds jumped again — debounce it"), L('下午兩點，分享會見', "2 pm, see you at the talk"), L('平台今晚上版', "Platform ships tonight"), L('這段記憶體一直往上爬，有東西沒放掉', "Memory keeps climbing — something isn't released"), L('規格寫好，Agent 產出第一版 slot', "Spec done, the agent ships a first slot"), L('下班了，換寫自己的專案', "Off work — time for my own projects"), L('下一個痛點是哪個？', "Which pain point next?"), L('來聊聊吧 👋', "Let's talk 👋")];
 addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) { down = null; return; }
   down = null;
@@ -2018,36 +2022,36 @@ addEventListener('pointerup', (e) => {
   else if (info.kind === 'mate') say(info.h, info.say, 4.8);
   else if (info.kind === 'me') say(info.h, ME_SAYS[cur], 5.8);
   else if (info.kind === 'chameleon') { cham.tongue = time; say(info.h, CHAM_SAYS[cham.msg++ % CHAM_SAYS.length], 4.6); }
-  else if (info.kind === 'mug') say(info.h, `第 ${++cups} 杯咖啡 ☕`, 1.4);
+  else if (info.kind === 'mug') { ++cups; say(info.h, EN ? `Coffee no. ${cups} ☕` : `第 ${cups} 杯咖啡 ☕`, 1.4); }
   else if (info.kind === 'lamp') { lampOn = !lampOn; for (const L of H.lampLights) L.userData.k = lampOn ? 1 : 0; if (!glide) H.mixMood(MOODOF[cur]); lamp.pivot.children[0].userData.setGlow?.(lampOn ? (cur === 0 ? 1.4 : 0.35) : 0); }
-  else if (info.kind === 'vue2' && cur >= 1) say(info.h, 'Options API，陪了我好幾年', 2.0);
-  else if (info.kind === 'vue3' && cur >= 1) say(info.h, '<script setup> 真香', 2.0);
+  else if (info.kind === 'vue2' && cur >= 1) say(info.h, L('Options API，陪了我好幾年', "Options API, with me for years"), 2.0);
+  else if (info.kind === 'vue3' && cur >= 1) say(info.h, L('<script setup> 真香', "<script setup> is so good"), 2.0);
   else if (info.kind === 'aitool') say(info.h, info.say, 2.0);
-  else if (info.kind === 'go' && cur >= 1) say(info.h, '後端 API 也自己寫', 2.0);
-  else if (info.kind === 'flag') say(info.h, 'Tech Lead · 10+ 人', 3.0);
-  else if (info.kind === 'rack') say(info.h, 'Go RESTful API 與服務', 6.6);
-  else if (info.kind === 'board') say(info.h, 'Sprint 24：還剩 3 張卡', 5.6);
-  else if (info.kind === 'slot') { leverT = time; spin(); say(info.h, spins % 3 === 0 ? '這把有感覺…' : '轉！', 7.4); }
+  else if (info.kind === 'go' && cur >= 1) say(info.h, L('後端 API 也自己寫', "I write the backend APIs too"), 2.0);
+  else if (info.kind === 'flag') say(info.h, L('Tech Lead · 10+ 人', "Tech Lead · 10+ people"), 3.0);
+  else if (info.kind === 'rack') say(info.h, L('Go RESTful API 與服務', "Go RESTful APIs & services"), 6.6);
+  else if (info.kind === 'board') say(info.h, L('Sprint 24：還剩 3 張卡', "Sprint 24: 3 cards left"), 5.6);
+  else if (info.kind === 'slot') { leverT = time; spin(); say(info.h, spins % 3 === 0 ? L('這把有感覺…', "Feeling lucky…") : L('轉！', "Spin!"), 7.4); }
   else if (info.kind === 'fishscreen') { if (lastHit.uv) shootAt(lastHit.uv.x, lastHit.uv.y); }
-  else if (info.kind === 'fish') say(info.h, 'Go 機器人伺服器派了 3 個機器人上桌', 6.8);
-  else if (info.kind === 'prof') say(info.h, '先量，再改', 7.0);
-  else if (info.kind === 'queue') say(info.h, '下載、解碼、上傳排隊來，主執行緒不塞車', 7.0);
-  else if (info.kind === 'box') say(info.h, '收好了', 1.8);
-  else if (info.kind === 'notes') say(info.h, 'Spine 快取、貼圖壓縮、Label 快取…', 2.0);
+  else if (info.kind === 'fish') say(info.h, L('Go 機器人伺服器派了 3 個機器人上桌', "Go bot server sent 3 bots to the table"), 6.8);
+  else if (info.kind === 'prof') say(info.h, L('先量，再改', "Measure first, then change"), 7.0);
+  else if (info.kind === 'queue') say(info.h, L('下載、解碼、上傳排隊來，主執行緒不塞車', "Download, decode, upload take turns; the main thread stays clear"), 7.0);
+  else if (info.kind === 'box') say(info.h, L('收好了', "All packed"), 1.8);
+  else if (info.kind === 'notes') say(info.h, L('Spine 快取、貼圖壓縮、Label 快取…', "Spine cache, texture compression, label cache…"), 2.0);
   else if (info.kind === 'bot') say(info.h, info.say, 3.6);
   else if (info.kind === 'slides') { slideI = (slideI + 1) % SLIDES.length; slideT = time; }
   else if (info.kind === 'backoffice') { const r = boRows[Math.floor(Math.random() * boRows.length)]; r.lock = time; }
-  else if (info.kind === 'site') say(info.h, '前台、會員、後台都自己寫', 6.0);
-  else if (info.kind === 'clips') say(info.h, '寫了好幾期的分享剪報', 4.8);
-  else if (info.kind === 'ga') say(info.h, '大家都卡在下單那一步', 1.4);
-  else if (info.kind === 'iphone') say(info.h, 'Safari 側錄：看記憶體在哪個階段飆高', 2.4);
-  else if (info.kind === 'pipe') say(info.h, '美術還沒排到？先自己做', 7.2);
-  else if (info.kind === 'e2e') say(info.h, '有一張符號錯位，退回去', 4.8);
-  else if (info.kind === 'ux') say(info.h, '按鈕再大一點，手指才點得到', 1.4);
-  else if (info.kind === 'books') say(info.h, '最近在讀 UX 那本', 1.4);
-  else if (info.kind === 'keyboard') say(info.h, '喀噠喀噠', 0.8);
-  else if (info.kind === 'sign') say(info.h, '往這走 →', 3.4);
-  else if (info.kind === 'monitor2') say(info.h, '回測每晚自己跑，結果推到 Telegram', 4.4);
+  else if (info.kind === 'site') say(info.h, L('前台、會員、後台都自己寫', "Front site, members, back office — all mine"), 6.0);
+  else if (info.kind === 'clips') say(info.h, L('寫了好幾期的分享剪報', "A series of explainers I wrote"), 4.8);
+  else if (info.kind === 'ga') say(info.h, L('大家都卡在下單那一步', "Everyone stalls at the bet step"), 1.4);
+  else if (info.kind === 'iphone') say(info.h, L('Safari 側錄：看記憶體在哪個階段飆高', "Safari recording: where memory spikes"), 2.4);
+  else if (info.kind === 'pipe') say(info.h, L('美術還沒排到？先自己做', "Art not scheduled yet? I'll make it"), 7.2);
+  else if (info.kind === 'e2e') say(info.h, L('有一張符號錯位，退回去', "One symbol's misaligned — send it back"), 4.8);
+  else if (info.kind === 'ux') say(info.h, L('按鈕再大一點，手指才點得到', "Bigger buttons, so fingers can hit them"), 1.4);
+  else if (info.kind === 'books') say(info.h, L('最近在讀 UX 那本', "Reading that UX book lately"), 1.4);
+  else if (info.kind === 'keyboard') say(info.h, L('喀噠喀噠', "Clack clack"), 0.8);
+  else if (info.kind === 'sign') say(info.h, L('往這走 →', "This way →"), 3.4);
+  else if (info.kind === 'monitor2') say(info.h, L('回測每晚自己跑，結果推到 Telegram', "The backtest runs nightly; results go to Telegram"), 4.4);
   else if (info.kind === 'pain') { const pr = painPairs[info.i], qa = pieces.find((q) => q.h === pr.prob), qb = pieces.find((q) => q.h === pr.sol); qa.on = false; H.fold(pr.prob, false, 0); qb.on = true; H.fold(pr.sol, true, 0.35); }
   else if (info.kind === 'cure') say(info.h, '✓ ' + info.say, 3.6);
   else if (info.kind === 'link') { say(info.h, info.say, info.url === LINKS.gh ? 4.2 : 5.6); window.open(info.url, '_blank', 'noopener'); }
@@ -2088,29 +2092,61 @@ function caption(n) {
   card.querySelector('.idx').textContent = c.idx; card.querySelector('h1').textContent = c.title;
   const st = card.querySelector('.stat'); st.classList.toggle('none', !c.stat || !c.stat[0]); st.querySelector('b').textContent = c.stat?.[0] || ''; st.querySelector('span').textContent = c.stat?.[1] || '';
   card.querySelector('.short').textContent = c.short; { const l = card.querySelector('.long'); l.textContent = c.body || ''; l.scrollTop = 0; }
-  card.classList.remove('open'); card.querySelector('.more').textContent = c.body ? '看更多 ▾' : '';
+  card.classList.remove('open'); card.querySelector('.more').textContent = c.body ? L('看更多 ▾', "More ▾") : '';
   card.querySelector('.tip').innerHTML = c.tip;
   card.classList.add('up');
   document.querySelectorAll('#dots button').forEach((b, i) => b.classList.toggle('on', i === n));
   document.getElementById('hint').classList.toggle('gone', n === POSES.length - 1);
 }
 document.querySelectorAll('#dots button').forEach((b, i) => b.addEventListener('click', () => { go(i); }));
-card.querySelector('.more').addEventListener('click', () => { const o = card.classList.toggle('open'); card.querySelector('.more').textContent = o ? '收起 ▴' : '看更多 ▾'; });
+card.querySelector('.more').addEventListener('click', () => { const o = card.classList.toggle('open'); card.querySelector('.more').textContent = o ? L('收起 ▴', "Less ▴") : L('看更多 ▾', "More ▾"); });
 
 // ---- recordings and contact: a paper sheet that unfolds over the scene ------------------------------------------------
 // the perf reel: slot-page-perf's own report page for one run on a sample slot (Derpy's screenshot, mock data)
 function perfReport() {   // one real run on a sample slot, as the report page itself
-  return `<img class="longshot" src="reels/perf-sample.webp" width="2016" height="5326" loading="lazy" alt="slot-page-perf 報告：範例 slot">`;
+  return `<img class="longshot" src="reels/perf-sample.webp" width="2016" height="5326" loading="lazy" alt="${L('slot-page-perf 報告：範例 slot', 'slot-page-perf report: sample slot')}">`;
 }
 function artReport() {
-  const CASES = [['案例 1 · 輕量', 'reels/art-case1.webp', 1280, 7911], ['案例 2 · 重量級', 'reels/art-case2.webp', 1249, 8000]];
+  const CASES = [[L('案例 1 · 輕量', "Case 1 · light"), 'reels/art-case1.webp', 1280, 7911], [L('案例 2 · 重量級', "Case 2 · heavy"), 'reels/art-case2.webp', 1249, 8000]];
   return `<div class="runs"><input type="radio" name="artrun" id="artrun1" checked><input type="radio" name="artrun" id="artrun2">
     <div class="runtabs">${CASES.map(([t], i) => `<label for="artrun${i + 1}">${t}</label>`).join('')}</div>
-    ${CASES.map(([t, src, w, h], i) => `<div class="run r${i + 1}"><img class="longshot" src="${src}" width="${w}" height="${h}" loading="lazy" alt="art-preflight 報告：${t}"></div>`).join('')}</div>`;
+    ${CASES.map(([t, src, w, h], i) => `<div class="run r${i + 1}"><img class="longshot" src="${src}" width="${w}" height="${h}" loading="lazy" alt="${L('art-preflight 報告：', 'art-preflight report: ')}${t}"></div>`).join('')}</div>`;
 }
 // the metronome's sheet: why "60 fps" can still stutter, and the limiter that lines every frame up with a refresh.
 // No measured fps or ms here (they depend on the device): the demo is a slow-motion drawing of refresh ticks
-const VSYNC_HTML = `
+const VSYNC_HTML = EN ? `
+  <h3 class="vs-h">What most people assume</h3>
+  <p class="vs-p">Set the frame rate to 60 in Cocos and the game runs a steady 60 fps.</p>
+  <h3 class="vs-h">What actually happens</h3>
+  <ul class="vs-ul">
+    <li><b>Set to 60:</b> the engine hands off to the browser's requestAnimationFrame and runs once per screen refresh. On a 120Hz phone that's 120 frames — twice the work, with the battery drain and heat to match.</li>
+    <li><b>Any other value:</b> the engine switches to a timer that queues the next refresh when it fires. If the timer is a hair late it misses that refresh and waits for the next one, so frame gaps alternate between one and two refreshes. The average looks fine; the picture stutters.</li>
+  </ul>
+  <div class="vs-demo">
+    <div class="vs-top"><span>Refresh rate</span><div class="vs-hz"><button data-hz="60">60Hz</button><button data-hz="120" class="on">120Hz</button><button data-hz="144">144Hz</button></div><small>Slow motion · lines are screen refreshes, squares are game frames</small></div>
+    <canvas class="vs-cv" aria-label="How three limiters place frames on screen refreshes"></canvas>
+  </div>
+  <h3 class="vs-h">My approach</h3>
+  <p class="vs-p">No more timer. Wake on every screen refresh and decide whether this one runs a frame:</p>
+  <pre class="vs-code">on every screen refresh:
+  estimate the screen's Hz from recent refresh gaps
+  step = run one frame every N refreshes (keep it ≤ 75 fps)
+  fewer than step refreshes since the last frame → skip
+  otherwise                                      → run a game frame</pre>
+  <table class="vs-tb"><thead><tr><th>Screen</th><th>Frames run</th><th>Spacing</th></tr></thead><tbody>
+    <tr><td>60 / 72 / 75Hz</td><td>every refresh</td><td>even</td></tr>
+    <tr><td>120Hz</td><td>60</td><td>1 per 2 refreshes, even</td></tr>
+    <tr><td>144Hz</td><td>72</td><td>1 per 2 refreshes, even</td></tr>
+    <tr><td>165Hz</td><td>55</td><td>1 per 3 refreshes, even</td></tr>
+    <tr><td>240Hz</td><td>60</td><td>1 per 4 refreshes, even</td></tr>
+  </tbody></table>
+  <h3 class="vs-h">Details</h3>
+  <ul class="vs-ul vs-small">
+    <li>It goes by elapsed time, not by counting refreshes: if the last frame ran long and missed a refresh, the next one catches up instead of waiting another round.</li>
+    <li>The refresh rate comes from the median of the shortest cluster of gaps, so the doubled and tripled gaps of a busy game don't skew it; it adapts within about half a second when the screen changes or power saving drops the rate.</li>
+    <li>At 90Hz and 100Hz an integer step gives too low a frame rate, so those screens use time accumulation instead: the frame rate holds, but spacing can't be perfectly even.</li>
+    <li>The engine replaces this layer in setFrameRate, so once it's installed that call isn't used.</li>
+  </ul>` : `
   <h3 class="vs-h">一般人以為的</h3>
   <p class="vs-p">在 Cocos 把幀率設成 60，遊戲就會穩穩跑 60 幀。</p>
   <h3 class="vs-h">實際上</h3>
@@ -2145,7 +2181,7 @@ const VSYNC_HTML = `
   </ul>`;
 function vsyncDemo(root) {
   const cv = root.querySelector('.vs-cv'), g = cv.getContext('2d'), btns = [...root.querySelectorAll('.vs-hz button')];
-  const ROWS = [['設 60', '原生 rAF：刷新幾次跑幾次', '#e0ad45'], ['設其他值', '計時器：晚一點就等下一格', '#d9654a'], ['對齊刷新', '我的做法：每 step 格跑一幀', '#3e9a72']];
+  const ROWS = [[L('設 60', "Set to 60"), L('原生 rAF：刷新幾次跑幾次', "Native rAF: one frame per refresh"), '#e0ad45'], [L('設其他值', "Other values"), L('計時器：晚一點就等下一格', "Timer: late by a hair, wait a refresh"), '#d9654a'], [L('對齊刷新', "Synced"), L('我的做法：每 step 格跑一幀', "Mine: one frame every step refreshes"), '#3e9a72']];
   const WIN = 0.2, SLOW = 15, LW = 196;   // 0.2 s of refreshes, drawn 15x slower than real time
   let hz = 120, frames = [], seed = 7, raf = 0, cycle = 0, t0 = performance.now();
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -2187,24 +2223,46 @@ function vsyncDemo(root) {
 // stock-backtest: the mechanical paper account against the TAIEX, 2020-01-02 (cash) to 2026-12-01; daily data from 2019,
 // the first year is warm-up for the one-year-high rule. Numbers from the repo's results/重測_2020 (v6, dividends left out)
 const STOCK_ROWS = [['2020', '+42.9%', '-12.2%', '+21.8%', '-28.7%'], ['2021', '+23.6%', '-16.0%', '+22.3%', '-12.7%'], ['2022', '-2.5%', '-14.2%', '-22.6%', '-31.6%'],
-  ['2023', '+34.5%', '-8.6%', '+26.1%', '-7.7%'], ['2024', '+39.5%', '-10.8%', '+29.0%', '-18.7%'], ['2025', '+29.0%', '-14.9%', '+26.9%', '-26.7%'], ['2026（到 12/1）', '+63.8%', '-18.4%', '+41.5%', '-27.7%']];
+  ['2023', '+34.5%', '-8.6%', '+26.1%', '-7.7%'], ['2024', '+39.5%', '-10.8%', '+29.0%', '-18.7%'], ['2025', '+29.0%', '-14.9%', '+26.9%', '-26.7%'], [L('2026（到 12/1）', "2026 (to 12/1)"), '+63.8%', '-18.4%', '+41.5%', '-27.7%']];
 const STOCK_HTML = `
   <table class="bt">
-    <thead><tr><th rowspan="2"></th><th colspan="2">策略</th><th colspan="2">加權指數</th></tr><tr><th>報酬</th><th>最大回撤</th><th>報酬</th><th>最大回撤</th></tr></thead>
+    <thead><tr><th rowspan="2"></th><th colspan="2">${L('策略', 'Strategy')}</th><th colspan="2">${L('加權指數', 'TAIEX')}</th></tr><tr>${L('<th>報酬</th><th>最大回撤</th>', '<th>Return</th><th>Max DD</th>').repeat(2)}</tr></thead>
     <tbody>${STOCK_ROWS.map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map((v, i) => `<td class="${i % 2 ? 'dd' : v[0] === '-' ? 'neg' : 'pos'}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><td>全期</td><td class="pos">+596.8%</td><td class="dd">-18.4%</td><td class="pos">+243.3%</td><td class="dd">-31.6%</td></tr>
-      <tr><td>年化</td><td class="pos">+32.4%</td><td></td><td class="pos">+19.5%</td><td></td></tr></tfoot>
+    <tfoot><tr><td>${L('全期', 'Total')}</td><td class="pos">+596.8%</td><td class="dd">-18.4%</td><td class="pos">+243.3%</td><td class="dd">-31.6%</td></tr>
+      <tr><td>${L('年化', 'Annualised')}</td><td class="pos">+32.4%</td><td></td><td class="pos">+19.5%</td><td></td></tr></tfoot>
   </table>
-  <p class="tr-note">2020-01-02 從現金開始，資料從 2019 年起（第一年當暖身）。回測沒算股息，是事後回測，實際表現會比較差。</p>
+${EN ? `  <p class="tr-note">Starts in cash on 2020-01-02; data from 2019 (the first year is warm-up). Dividends are left out and this is a backtest after the fact, so real results would be worse.</p>
+  <h3 class="bt-h">What it does every day</h3>
+  <ul class="bt-list">
+    <li><b>Scheduled nightly at 22:00</b>pulls market-wide daily bars, institutional flows, margin, monthly revenue and disposition notices, then reruns the screen and the backtest</li>
+    <li><b>Rule-based picks</b>one-year highs, accelerating revenue, disposition stocks — fixed, backtestable rules, no hand-picking</li>
+    <li><b>A simulated account trades by the rules</b>works out what to buy and sell the next day, and tracks its value against the TAIEX</li>
+    <li><b>Telegram bot alerts</b>the day's stocks that fired a signal, the simulated holdings and P&amp;L; plus a pre-open US market note each morning</li>
+  </ul>` : `  <p class="tr-note">2020-01-02 從現金開始，資料從 2019 年起（第一年當暖身）。回測沒算股息，是事後回測，實際表現會比較差。</p>
   <h3 class="bt-h">每天在做什麼</h3>
   <ul class="bt-list">
     <li><b>每晚 22:00 自動排程</b>抓全市場日線、法人、融資、月營收、處置股公告，重跑選股和回測</li>
     <li><b>規則選股</b>一年新高、營收加速、處置股，固定規則、可回測，不靠人手判斷</li>
     <li><b>模擬帳戶照規則買賣</b>算出隔天要買、要賣什麼，淨值和加權指數對照</li>
     <li><b>Telegram 機器人推播</b>當天有觸發訊號的股票、模擬帳戶持股與損益；早上另推一則開盤前美股消息</li>
-  </ul>`;
+  </ul>`}`;
 // traffic-report (private repo): a short flow, three real runs with every plate pixelated, what comes out
-const TRAFFIC_HTML = `
+const TRAFFIC_HTML = EN ? `
+  <div class="tr-flow" aria-label="Flow">
+    <div class="tr-node">Dashcam video</div><i></i>
+    <div class="tr-node">Extract frames</div><i></i>
+    <div class="tr-node tr-ocr">OCR<small>plates · timestamp · street &amp; shop signs</small></div><i></i>
+    <div class="tr-split">
+      <div class="tr-row"><div class="tr-node">Vote on the plate across frames</div><i></i><div class="tr-out">Key frame<small>red box + zoom</small></div></div>
+      <div class="tr-row"><div class="tr-node">Match street names</div><i></i><div class="tr-node tr-g">Google Maps<small>Geocoding / Places</small></div><i></i><div class="tr-out">Address</div></div>
+    </div>
+  </div>
+  <div class="tr-shots">
+    <figure><img src="reels/traffic-1.webp" width="720" height="1280" loading="lazy" alt="Evidence image of a roadside car, plate pixelated"><figcaption>Roadside parking</figcaption></figure>
+    <figure><img src="reels/traffic-2.webp" width="720" height="1280" loading="lazy" alt="Close-up evidence image, plate pixelated"><figcaption>Close-up</figcaption></figure>
+    <figure><img src="reels/traffic-3.webp" width="720" height="1280" loading="lazy" alt="Evidence image of a car far across an intersection, plate pixelated"><figcaption>Across the intersection → Shizheng N. 2nd Rd &amp; Henan Rd Sec. 3</figcaption></figure>
+  </div>
+  <p class="tr-note">Output: key frames, time taken, plate and address, collected in one report.json. All plates pixelated; private repo.</p>` : `
   <div class="tr-flow" aria-label="流程">
     <div class="tr-node">行車影片</div><i></i>
     <div class="tr-node">抽出畫面</div><i></i>
@@ -2223,60 +2281,60 @@ const TRAFFIC_HTML = `
 // recordings go in ./reels/: src for one video, clips for a sequence (record with mock data: no game names, no internal hosts)
 const REELS = {
   model3d: {
-    t: 'AI + Tripo + Blender：3D 角色流程',
-    d: 'Tripo 用原圖生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader 並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。',
+    t: L('AI + Tripo + Blender：3D 角色流程', "AI + Tripo + Blender: 3D character pipeline"),
+    d: L('Tripo 用原圖生成模型 → Blender 綁骨架、調整動畫 → Cocos 3.3 放進場景、加上 particle 特效、自寫 shader 並調整 material → 套進 3D 魚機遊戲，配上出場動畫與特效。', "Tripo turns the original picture into a model → Blender for rigging and animation → Cocos 3.3 for the scene, particle effects, a custom shader and tuned materials → into a 3D fishing game with entrance animations and effects."),
     clips: [   // captions all read "stage: what was done", so the same stage reads the same way
-      { src: 'reels/model3d-tripo-beanie.mp4', pair: 'reels/model3d-tripo-beanie-still.webp', cap: 'Tripo：用原圖生成 3D 模型' },
-      { src: 'reels/model3d-blender-rig.mp4', cap: 'Blender：綁骨架、調整動畫' },
-      { src: 'reels/model3d-blender-knight.mp4', cap: 'Blender：綁骨架、調整動畫' },
-      { src: 'reels/model3d-cocos-ogre.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
-      { src: 'reels/model3d-cocos-particles.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
-      { src: 'reels/model3d-cocos-zombie.mp4', cap: 'Cocos 3.3：放進場景、加上 particle 特效' },
-      { src: 'reels/model3d-cocos-shader.mp4', cap: 'Cocos 3.3：製作地圖場景、自寫角色 shader 並調整 material' },
-      { src: 'reels/model3d-fish-game.mp4', cap: '3D 魚機遊戲：套上出場動畫、編排特效' },
+      { src: 'reels/model3d-tripo-beanie.mp4', pair: 'reels/model3d-tripo-beanie-still.webp', cap: L('Tripo：用原圖生成 3D 模型', "Tripo: original picture to 3D model") },
+      { src: 'reels/model3d-blender-rig.mp4', cap: L('Blender：綁骨架、調整動畫', "Blender: rigging and animation") },
+      { src: 'reels/model3d-blender-knight.mp4', cap: L('Blender：綁骨架、調整動畫', "Blender: rigging and animation") },
+      { src: 'reels/model3d-cocos-ogre.mp4', cap: L('Cocos 3.3：放進場景、加上 particle 特效', "Cocos 3.3: into the scene, add particle effects") },
+      { src: 'reels/model3d-cocos-particles.mp4', cap: L('Cocos 3.3：放進場景、加上 particle 特效', "Cocos 3.3: into the scene, add particle effects") },
+      { src: 'reels/model3d-cocos-zombie.mp4', cap: L('Cocos 3.3：放進場景、加上 particle 特效', "Cocos 3.3: into the scene, add particle effects") },
+      { src: 'reels/model3d-cocos-shader.mp4', cap: L('Cocos 3.3：製作地圖場景、自寫角色 shader 並調整 material', "Cocos 3.3: build the map scene, write a character shader and tune materials") },
+      { src: 'reels/model3d-fish-game.mp4', cap: L('3D 魚機遊戲：套上出場動畫、編排特效', "3D fishing game: entrance animations and effects") },
     ],
   },
   coach: {
-    t: '課到 Kado：教練約課 APP',
-    d: '為教練約課的需求做的 App，Go 後端加 Expo。學員看教練空檔直接預約，教練處理取消申請。',
+    t: L('課到 Kado：教練約課 APP', "Kado: a coach booking app"),
+    d: L('為教練約課的需求做的 App，Go 後端加 Expo。學員看教練空檔直接預約，教練處理取消申請。', "An app built for coaches' booking needs, with a Go backend and Expo. Students book straight into a coach's open slots; coaches handle cancellation requests."),
     tall: true,
     clips: [
-      { src: 'reels/coach-booking.mp4', cap: '學員約一堂課' },
-      { src: 'reels/coach-1.png', cap: '依教練空檔直接預約' },
-      { src: 'reels/coach-2.png', cap: '確認時段與取消規則再送出' },
-      { src: 'reels/coach-3.png', cap: '預約完成，首頁立刻看到下一堂' },
-      { src: 'reels/coach-4.png', cap: '教練處理學員的取消申請' },
+      { src: 'reels/coach-booking.mp4', cap: L('學員約一堂課', "A student books a class") },
+      { src: 'reels/coach-1.png', cap: L('依教練空檔直接預約', "Book straight into open slots") },
+      { src: 'reels/coach-2.png', cap: L('確認時段與取消規則再送出', "Check the time and cancellation rules, then send") },
+      { src: 'reels/coach-3.png', cap: L('預約完成，首頁立刻看到下一堂', "Booked — the next class shows on the home screen") },
+      { src: 'reels/coach-4.png', cap: L('教練處理學員的取消申請', "The coach handles a cancellation request") },
     ],
   },
   perf: {
-    t: 'slot-page-perf 實跑', cta: '▶ 看報告',
-    d: '給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是一款範例 slot 的實跑報告；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。',
-    src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
+    t: L('slot-page-perf 實跑', "slot-page-perf in action"), cta: L('▶ 看報告', "▶ See report"),
+    d: L('給一個網址，跑出載入、幀率、資源占用三個分數，和依優先度排好的優化清單。下面是一款範例 slot 的實跑報告；分數會隨裝置不同，最好的驗證方式是 clone 下來用你自己的手機跑一次。', "Give it a URL and it scores loading, frame rate and resource use, with a fix list ordered by priority. Below is a real run on a sample slot; scores vary by device, so the best check is to clone it and run it on your own phone."),
+    src: null, link: LINKS.perf, linkText: L('GitHub · clone 下來試試 ↗', "GitHub · clone and try it ↗"),
     html: perfReport(),
   },
   stock: {
-    t: 'stock-backtest：股票策略回測', cta: '▶ 看回測',
-    h: '台股選股策略回測，每晚自動排程，有訊號就用 Telegram 推播。',
-    d: '為自己投資寫的台股選股策略：規則固定、可回測，每晚自動更新並推播。下面是模擬帳戶和加權指數的逐年比較。',
+    t: L('stock-backtest：股票策略回測', "stock-backtest: a stock strategy backtest"), cta: L('▶ 看回測', "▶ See backtest"),
+    h: L('台股選股策略回測，每晚自動排程，有訊號就用 Telegram 推播。', "A Taiwan-stock strategy backtest, scheduled nightly, with Telegram alerts when a signal fires."),
+    d: L('為自己投資寫的台股選股策略：規則固定、可回測，每晚自動更新並推播。下面是模擬帳戶和加權指數的逐年比較。', "A Taiwan-stock strategy I wrote for my own investing: fixed rules, fully backtestable, updated and pushed nightly. Below, the simulated account against the TAIEX year by year."),
     html: STOCK_HTML,
   },
   traffic: {
-    t: 'traffic-report：檢舉專用相機', cta: '▶ 看成果',
-    h: '丟進一支行車影片，自動挑出車牌最清楚的幾格、讀出時間，再從路牌和招牌推出地址。',
-    d: '丟進一支行車影片，自動挑出車牌最清楚的關鍵影格、讀出時間，再從路牌和招牌推出地址。下面是三支實際影片跑出來的結果。',
+    t: L('traffic-report：檢舉專用相機', "traffic-report: a camera for traffic reports"), cta: L('▶ 看成果', "▶ See results"),
+    h: L('丟進一支行車影片，自動挑出車牌最清楚的幾格、讀出時間，再從路牌和招牌推出地址。', "Drop in a dashcam video; it picks the frames with the clearest plate, reads the time, then works out the address from street and shop signs."),
+    d: L('丟進一支行車影片，自動挑出車牌最清楚的關鍵影格、讀出時間，再從路牌和招牌推出地址。下面是三支實際影片跑出來的結果。', "Drop in a dashcam video; it picks the key frames where the plate is clearest, reads the time, then works out the address from street and shop signs. Below are results from three real videos."),
     wide: true, html: TRAFFIC_HTML,
   },
   vsync: {
-    t: '讓每一幀都對齊螢幕刷新', cta: '▶ 看原理',
-    h: 'FPS 顯示 60 不代表順，還要看每一幀的間隔是不是一樣長。',
-    d: 'Cocos 2.4 的幀率限速，在高更新率螢幕上會多跑一倍，改了設定又會忽快忽慢。我把它改成每次螢幕刷新都自己決定這一格要不要跑，讓每一幀的間隔一樣長。',
+    t: L('讓每一幀都對齊螢幕刷新', "Line every frame up with the screen refresh"), cta: L('▶ 看原理', "▶ How it works"),
+    h: L('FPS 顯示 60 不代表順，還要看每一幀的間隔是不是一樣長。', "60 on the FPS counter isn't smooth unless every frame interval is the same length."),
+    d: L('Cocos 2.4 的幀率限速，在高更新率螢幕上會多跑一倍，改了設定又會忽快忽慢。我把它改成每次螢幕刷新都自己決定這一格要不要跑，讓每一幀的間隔一樣長。', "Cocos 2.4's frame-rate limiter runs twice the frames on high-refresh screens, and changing the setting makes it stutter. I rewrote it so each screen refresh decides for itself whether to run a frame, keeping every interval the same."),
     html: VSYNC_HTML, mount: vsyncDemo,
   },
   art: {
-    t: 'art-preflight：美術交件前的健檢', cta: '▶ 看報告',
-    h: '交件前跑一次，不開遊戲就找出吃記憶體、拖慢載入、壓低幀率的美術資源，附可省多少；無損的直接修好，問題留在美術端解決。',
-    d: '讀 Spine、圖集、圖片、音效就算，不用開遊戲：列出問題在哪、算式和改法，能自動改的改完逐格比對畫面不變才寫出。下面是兩款老虎機的完整報告，往下滑看。',
-    wide: true, link: 'https://github.com/derpyhsu/art-preflight', linkText: 'GitHub · clone 下來試試 ↗',
+    t: L('art-preflight：美術交件前的健檢', "art-preflight: a check-up before art handoff"), cta: L('▶ 看報告', "▶ See report"),
+    h: L('交件前跑一次，不開遊戲就找出吃記憶體、拖慢載入、壓低幀率的美術資源，附可省多少；無損的直接修好，問題留在美術端解決。', "Run it before handing off art: without opening the game, it finds assets that eat memory, slow loading or drag the frame rate, with how much each would save; lossless fixes are applied, the rest goes back to the artists."),
+    d: L('讀 Spine、圖集、圖片、音效就算，不用開遊戲：列出問題在哪、算式和改法，能自動改的改完逐格比對畫面不變才寫出。下面是兩款老虎機的完整報告，往下滑看。', "Reads Spine, atlases, images and audio — no need to open the game: lists where each issue is, the math and the fix; auto-fixes are only written after a frame-by-frame diff shows the screen unchanged. Below are full reports for two slot games; scroll down."),
+    wide: true, link: 'https://github.com/derpyhsu/art-preflight', linkText: L('GitHub · clone 下來試試 ↗', "GitHub · clone and try it ↗"),
     html: artReport(),
   },
 };
@@ -2297,7 +2355,7 @@ const clipMedia = (c) => {
 function openReel(key) {
   const r = REELS[key]; if (!r) return;
   const clips = r.clips?.length ? r.clips : (r.src ? [{ src: r.src, cap: '' }] : null);
-  const soon = `<div class="soon">${derpyMini}<div>實錄準備中</div><small>會用示意資料錄製，不含遊戲名稱與內部網址。</small></div>`;
+  const soon = `<div class="soon">${derpyMini}<div>${L('實錄準備中', 'Recording on the way')}</div><small>${L('會用示意資料錄製，不含遊戲名稱與內部網址。', 'Recorded with mock data, without game names or internal URLs.')}</small></div>`;
   const link = r.link ? `<div class="acts"><a class="main" href="${r.link}" target="_blank" rel="noopener">${r.linkText || 'GitHub ↗'}</a></div>` : '';
   if (r.html) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p>${r.html}${link}`, !!r.wide); sheetStop?.(); sheetStop = r.mount?.(sheetBody) || null; return; }
   if (!clips) { openSheet(`<h2>${r.t}</h2><p class="sub">${r.d}</p><div class="screen">${soon}</div>${link}`); return; }
@@ -2311,37 +2369,14 @@ function openReel(key) {
     if (cap) cap.textContent = c.cap || '';
   }));
 }
-const CONTACT = `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；尋找全職機會。</p>
+const CONTACT = EN ? `<h2>Derpy Hsu</h2><p class="sub">Frontend · Full-stack · Cocos games · AI engineering. Currently focused on bringing AI agents into team development workflows; looking for a full-time role.</p>
+  <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>Location</dt><dd>Taichung, Taiwan</dd></dl>
+  <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">Email me</a><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a></div>` : `<h2>徐子桓 · Derpy</h2><p class="sub">前端 · 全端 · Cocos 遊戲 · AI 工程化。目前專注把 AI agent 落地到團隊開發流程；尋找全職機會。</p>
   <dl><dt>Email</dt><dd><a href="mailto:arowbeast@gmail.com">arowbeast@gmail.com</a></dd><dt>GitHub</dt><dd><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">github.com/derpyhsu</a></dd><dt>地點</dt><dd>台中</dd></dl>
   <div class="acts"><a class="main" href="mailto:arowbeast@gmail.com?subject=${encodeURIComponent("From Derpy's portfolio")}">寫信給我</a><a href="https://github.com/derpyhsu" target="_blank" rel="noopener">GitHub ↗</a></div>`;
 document.getElementById('talk').addEventListener('click', () => openSheet(CONTACT));
 
-// a warm glint on the top-right corner of every piece that opens something (a recording or a link), so they read as
-// clickable at a glance; it breathes, stays on, and is skipped while its chapter is hidden
-const BEACON_TEX = (() => {   // a warm glint: a soft yellow glow with a four-point sparkle
-  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, 'rgba(255,120,100,1)'); r.addColorStop(0.22, 'rgba(226,52,40,1)'); r.addColorStop(0.3, 'rgba(214,48,36,0.55)'); r.addColorStop(1, 'rgba(214,48,36,0)');   // red with a solid core: yellow vanished on the warm paper
-  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
-  g.globalCompositeOperation = 'lighter';
-  for (const [w, len, a] of [[3.2, 58, 0.9], [2.0, 34, 0.55]]) for (let k = 0; k < (a > 0.6 ? 2 : 4); k++) {   // two long rays, then four short ones
-    g.save(); g.translate(64, 64); g.rotate(k * Math.PI / (a > 0.6 ? 2 : 4) + (a > 0.6 ? 0 : Math.PI / 4));
-    const l = g.createLinearGradient(-len, 0, len, 0); l.addColorStop(0, 'rgba(236,72,52,0)'); l.addColorStop(0.5, `rgba(255,226,216,${a})`); l.addColorStop(1, 'rgba(236,72,52,0)');
-    g.fillStyle = l; g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -w, len, 0); g.quadraticCurveTo(0, w, -len, 0); g.fill(); g.restore();
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
-const beacons = [];
-for (const info of new Set(picks.map((o) => o.userData.pick))) {
-  if (!(reelOf(info) || info.kind === 'link' || info.kind === 'contact')) continue;
-  const card = info.h.pivot.children[0]; card.updateMatrixWorld(true);
-  const inv = card.matrixWorld.clone().invert(), box = new THREE.Box3(), m4 = new THREE.Matrix4();
-  card.traverse((m) => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld))); });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: BEACON_TEX, transparent: true, depthWrite: false, toneMapped: false }));
-  s.userData.k = 1.5 / card.scale.x; s.scale.setScalar(s.userData.k);   // ~0.9 world units across, glow included
-  s.position.set(box.max.x - 0.62 / card.scale.x, box.max.y - 0.62 / card.scale.x, box.max.z + 0.35 / card.scale.x);   // in front of the print so the card never clips it, and inside its edge: over the far background the lens would blur the glow away
-  card.add(s); beacons.push([info.h, s, beacons.length * 1.7]);
-}
-// project pieces carry their name on a small floating tag from the moment they stand up, no hover needed
+// every piece that opens something (and the project boards) carries its name on a small floating tag from the moment it stands up, no hover needed; it replaced the red glints
 // (info.tag); the tag steps aside while the hover tip is showing for that same piece
 const tags = [];
 for (const info of new Set(picks.map((o) => o.userData.pick))) {
@@ -2363,7 +2398,6 @@ H.onStep((t) => {
     g.el.style.transform = `translate(${r.left + (_tp.x * 0.5 + 0.5) * r.width}px, ${r.top + (-_tp.y * 0.5 + 0.5) * r.height}px) translate(-50%, calc(-100% - 10px - ${3 * Math.sin(t * 1.8 + g.top.x)}px))`;
   }
 });
-H.onStep((t) => { for (const [h, s, o] of beacons) { if (!h.group.visible) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + o), 2); s.scale.setScalar(s.userData.k * (0.75 + 0.4 * k)); s.material.opacity = 0.75 + 0.25 * k; s.material.rotation = 0.25 * Math.sin(t * 0.7 + o); } });   // twinkles: mostly soft, a brief bright flash
 
 // warm up behind the loading screen: upload every print and compile every shader now, so no page turn stalls on a
 // first-time texture upload or shader compile later
@@ -2386,6 +2420,9 @@ if (new URLSearchParams(location.search).has('fps')) {
   requestAnimationFrame(f);
 }
 H.cue(0.25, () => { setChapter(0, 0); caption(0); });
+{ const m = /^#ch(\d)$/.exec(location.hash), n = m ? +m[1] : 0;   // back from the language switch: return to the chapter it was on
+  if (m) history.replaceState(null, '', location.pathname + location.search);
+  if (n > 0 && n < POSES.length) H.cue(0.9, () => go(n)); }
 window.__portfolio = { go, get cur() { return cur; } };
 if (new URLSearchParams(location.search).has('debug')) Object.assign(window.__portfolio, { H, pieces, openReel });
 

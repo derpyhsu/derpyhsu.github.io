@@ -9,6 +9,13 @@
 - 左邊字卡展開「看更多」後，只有展開的內文（`p.long`）有最大高度、超過就在內文裡捲動；游標或手指在可捲動的內文上時不換章（`inCardScroll`）。換章時內文捲回頂端。
 - 本機預覽：`python3 -m http.server 8000`。測試時用 `?fps` 看幀率與解析度，`?debug` 會把 `H` 與 `pieces` 掛在 `window.__portfolio`。
 
+## 雙語（中 / EN）
+- 右上角 `#lang` 切換。語言依序取 `?lang=`、localStorage `lang`、瀏覽器語言（zh 開頭用中文，其餘英文），在 `index.html` 開頭算好放在 `window.__LANG`。
+- `scene.js` 開頭 `EN`、`L(zh, en)`：**所有顯示文字都要用 `L('中文', 'English')` 包**，包括畫在紙上的字、canvas 螢幕、COPY、REELS、台詞。長段 HTML（`VSYNC_HTML`、`STOCK_HTML` 的說明、`TRAFFIC_HTML`、`CONTACT`）是 `EN ? `英文` : `中文`` 兩份，改內容兩邊都要改。
+- 紙上的字只在載入時印一次，所以切換語言會重新載入頁面，網址帶 `#chN` 回到原本那章。
+- `index.html` 的靜態字用 `data-i18n="English"`（與 `data-i18n-aria`）。
+- 英文名字目前用「Derpy Hsu」，變色龍台詞裡的名字用「Kojima Hikaru」，等 Derpy 確認。英文較長，畫在紙上的字要留意會不會超出（痛點看板英文版字級較小、標籤較寬）。
+
 ## 結構
 - `scene.js`：全部場景、互動、文案。重要常數：
   - `COPY`：9 章字卡（idx / title / stat / short / body / tip）。
@@ -28,8 +35,7 @@
   - 個人專案章的彈窗標題一律「名稱：一句話」：`課到 Kado：教練約課 APP`、`stock-backtest：股票策略回測`、`traffic-report：檢舉專用相機`（traffic-report 之後打算做成 App 上架，內文先不動）。海報上的「GitHub ↗」字樣已拿掉，個人專案章字卡底下的 GitHub 連結也拿掉了，stock-backtest 和課到 Kado 都不放 GitHub 連結。
   - `REELS.stock`（`STOCK_HTML`）：stock-backtest 模擬帳戶 v6 對加權指數的逐年報酬／最大回撤表（2020-01-02 現金起算到 2026-12-01，資料 2019 起，第一年當暖身；數字取自 stock-backtest repo 的 `results/重測_2020/README.md`），加上每晚 22:00 排程、Telegram 推播在做什麼。漲紅跌綠（台股慣例）。數字更新時從那份 README 抄。
   - `CONTACT`：聯絡彈窗。
-  - 紅色閃光（`beacons`）：點了會開 reel、連結或聯絡彈窗的物件，右上角自動加一個一直閃的紅色光點，不加文字（原本是黃色，Derpy 反映在紙上幾乎看不到，改紅色）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
-  - 專案名牌（`info.tag`、`.ptag`）：專案性質的物件（slot-page-perf、art-preflight、traffic-report、stock-backtest、課到 Kado）在白板上方一直浮著一個只寫名稱的深色小標籤，不用 hover。hover 說明出現時，同一塊的名牌先藏起來。新增專案白板就加 `tag: '名稱'`；不是專案的物件不加。
+  - 浮動名牌（`info.tag`、`.ptag`）：所有點了會開 reel、連結或聯絡卡的物件，加上效能章的「Cocos 原生載入排隊」白板，上方都一直浮著一個只寫名稱的深色小標籤，不用 hover。hover 說明出現時，同一塊的名牌先藏起來。新增可點的物件就加 `tag: L('名稱', 'Name')`。原本的紅色閃光（beacons）已依 Derpy 要求拿掉，名牌取代它當「可點」的提示，不要加回。
   - 能點開東西的物件 hover 一定要有說明：reel 用 `t` / `d`（或 `h`），連結和聯絡卡用 `info.tip = { t, d, cta }`。`cta` 是說明框底下的行動標籤（reel 預設「▶ 看實錄」、連結預設「開新分頁 ↗」）。
   - 螢幕右上角的紙變色龍是 Derpy 真的養的「小島輝」，每章換色，是彩蛋，**不要在文案裡另外介紹牠**。
 - `index.html`：字卡、右側目錄、聯絡按鈕、彈窗、loading（DERPY 字卡）。

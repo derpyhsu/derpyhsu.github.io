@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+<script>(() => {   // language: ?lang= wins, then the saved switch, then the browser
+  let l = new URLSearchParams(location.search).get('lang'); try { l = l || localStorage.getItem('lang'); } catch (e) {}
+  l = l || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'); l = l === 'en' ? 'en' : 'zh';
+  window.__LANG = l; document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hant';
+})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Derpy's portfolio</title>
@@ -14,6 +19,12 @@
   #ui { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
   .top { position: absolute; left: 28px; right: 28px; top: 22px; display: flex; justify-content: space-between; align-items: baseline;
          font: 500 13px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--cream); mix-blend-mode: difference; }
+  .top .tr { display: flex; align-items: center; gap: 12px; }
+  #lang { all: unset; pointer-events: auto; cursor: pointer; display: inline-flex; border-radius: 999px; padding: 2px; background: rgba(46,37,32,.18); font: 700 11.5px/1 "JetBrains Mono", "Noto Sans TC", monospace; letter-spacing: .04em; }
+  #lang i { font-style: normal; padding: 5px 9px; border-radius: 999px; color: inherit; opacity: .75; transition: background .2s, color .2s, opacity .2s; }
+  #lang.zh i[data-l="zh"], #lang.en i[data-l="en"] { background: var(--paper); color: var(--ink, #2e2520); opacity: 1; box-shadow: 0 1px 0 #cdbd9f; }
+  #lang:hover i { opacity: 1; }
+  #lang:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
   .top b { font: 900 15px/1 "Noto Serif TC", serif; letter-spacing: .06em; text-transform: none; }
 
   /* the caption: a die-cut label hinged on its bottom edge */
@@ -258,22 +269,31 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./" } }</script>
 </head>
 <body>
-<div id="loading"><div class="derpy" aria-label="Derpy"><i>D</i><i>E</i><i>R</i><i>P</i><i>Y</i></div><div class="derpy-base"></div><div class="strip"><b></b></div><div id="loadMsg">裁紙中…</div>
-<script>(() => { const m = ['裁紙中…', '對摺中…', '壓出摺痕…', '塗上漿糊…', '把桌子立起來…', '幫同事上色…'], el = document.getElementById('loadMsg'); let i = 0; const id = setInterval(() => { if (!document.getElementById('loading')) return clearInterval(id); el.textContent = m[++i % m.length]; }, 1100); })();</script></div>
+<div id="loading"><div class="derpy" aria-label="Derpy"><i>D</i><i>E</i><i>R</i><i>P</i><i>Y</i></div><div class="derpy-base"></div><div class="strip"><b></b></div><div id="loadMsg"></div>
+<script>(() => { const m = window.__LANG === 'en' ? ['Cutting paper…', 'Folding…', 'Scoring the creases…', 'Applying glue…', 'Standing the desk up…', 'Colouring in coworkers…'] : ['裁紙中…', '對摺中…', '壓出摺痕…', '塗上漿糊…', '把桌子立起來…', '幫同事上色…'], el = document.getElementById('loadMsg'); let i = 0; el.textContent = m[0]; const id = setInterval(() => { if (!document.getElementById('loading')) return clearInterval(id); el.textContent = m[++i % m.length]; }, 1100); })();</script></div>
 <div id="bubbles"></div>
-<div id="reelTip"><b></b><span></span><br><em>▶ 看實錄</em></div>
-<div id="sheet" role="dialog" aria-modal="true"><div class="paper"><button class="x" aria-label="關閉">×</button><div class="body"></div></div></div>
+<div id="reelTip"><b></b><span></span><br><em data-i18n="▶ Watch">▶ 看實錄</em></div>
+<div id="sheet" role="dialog" aria-modal="true"><div class="paper"><button class="x" aria-label="關閉" data-i18n-aria="Close">×</button><div class="body"></div></div></div>
 
 <div id="ui">
-  <div class="top"><b>Derpy's portfolio</b><span>2026</span></div>
+  <div class="top"><b>Derpy's portfolio</b><span class="tr"><span>2026</span><button id="lang" aria-label="切換語言 / Switch language"><i data-l="zh">中</i><i data-l="en">EN</i></button></span></div>
   <article id="card"><div class="idx"></div><h1></h1><div class="stat"><b></b><span></span></div><p class="short"></p><button class="more"></button><p class="long"></p><div class="tip"></div></article>
-  <button id="talk">✉ 聯絡我</button>
-  <nav id="dots" aria-label="章節">
-    <button><span>簡介</span></button><button><span>全端</span></button><button><span>Tech Lead</span></button>
-    <button><span>Cocos 遊戲</span></button><button><span>效能 · 3D</span></button><button><span>AI</span></button><button><span>個人專案</span></button><button><span>未來</span></button><button><span>聯絡</span></button>
+  <button id="talk" data-i18n="✉ Contact">✉ 聯絡我</button>
+  <nav id="dots" aria-label="章節" data-i18n-aria="Chapters">
+    <button><span data-i18n="Intro">簡介</span></button><button><span data-i18n="Full-stack">全端</span></button><button><span>Tech Lead</span></button>
+    <button><span data-i18n="Cocos games">Cocos 遊戲</span></button><button><span data-i18n="Perf · 3D">效能 · 3D</span></button><button><span>AI</span></button><button><span data-i18n="Side projects">個人專案</span></button><button><span data-i18n="Next">未來</span></button><button><span data-i18n="Contact">聯絡</span></button>
   </nav>
   <div id="hint">SCROLL<i></i></div>
 </div>
+<script>(() => {   // English: swap the static labels, and the switch saves the choice and reloads (the paper prints its text once)
+  const en = window.__LANG === 'en';
+  if (en) { for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = el.dataset.i18n; for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', el.dataset.i18nAria); }
+  document.getElementById('lang').classList.add(en ? 'en' : 'zh');
+  document.getElementById('lang').addEventListener('click', () => {
+    const to = en ? 'zh' : 'en'; try { localStorage.setItem('lang', to); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.delete('lang'); u.hash = 'ch' + (window.__portfolio?.cur ?? 0); history.replaceState(null, '', u); location.reload();
+  });
+})();</script>
 <script type="module" src="./scene.js"></script>
 </body>
 </html>
