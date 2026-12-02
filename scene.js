@@ -729,7 +729,6 @@ const posterPaint = (bg, draw2, title, sub, tag) => (P) => {
   txt(P, title, -2.1, 4.75, 0.3, C.ink, { font: MONO, weight: 700, align: 'left' });
   txt(P, sub, -2.1, 4.38, 0.18, '#5c4a3c', { font: SANS, weight: 500, align: 'left' });
   if (tag) { P.parts((g, ink) => { g.fillStyle = ink(C.coral); D.rect(g, 0.75, 1.55, 1.45, 0.48, 0.06); }, { depth: 0.6 }); txt(P, tag, 1.475, 1.79, 0.22, C.cream, { font: SANS, weight: 900 }); }
-  txt(P, 'GitHub ↗', -2.1, 1.75, 0.17, C.blueD, { font: MONO, weight: 700, align: 'left' });
   P.innerShade(C.ink, { alpha: 0.28, blurPx: 8 });
 };
 const ring = (P, x, y, v, label, col) => P.draw((g) => {
@@ -748,8 +747,8 @@ const coachPoster = posterPaint('#f4e3da', (P) => {
   txt(P, 'Android 先', 0.6, 3.15, 0.18, '#5c4a3c', { font: SANS, weight: 700 });
 }, 'coach-booking', '教練約課 App · 個人專案', '製作中');
 const LINKS = { perf: 'https://github.com/derpyhsu/slot-page-perf', stock: 'https://github.com/derpyhsu/stock-backtest', coach: 'https://github.com/derpyhsu/coach-booking', gh: 'https://github.com/derpyhsu', lighthouse: 'https://claude.ai/artifact/AMC1QzT9kZ6sS6dk3ojkBJ' };
-const stockEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, stockPoster, { x: 6.9, z: -3.6, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'link', tag: 'stock-backtest', url: LINKS.stock, say: '個人專案 · GitHub ↗', tip: { t: 'stock-backtest', d: '為自己投資寫的台股選股策略回測，線上運行中：每晚自動更新，結果推播到 Telegram。', cta: 'GitHub ↗ 開新分頁' } });
-const coachEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, coachPoster, { x: 8.6, z: -7.6, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach', tag: '課到 Kado' });   // opens its reel; GitHub is linked inside
+const stockEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, stockPoster, { x: 6.9, z: -3.6, yaw: -0.4, scale: 0.68 }), 0.8, { kind: 'app', reel: 'stock', tag: 'stock-backtest' });   // opens its reel: backtest vs the index, and what runs every night
+const coachEasel = putAt(PERSONAL, PERSONAL, H.popup(easelPts, coachPoster, { x: 8.6, z: -7.6, yaw: -0.34, scale: 0.68 }), 0.95, { kind: 'app', reel: 'coach', tag: '課到 Kado' });   // opens its reel
 // (both posters stand in the side-projects chapter, built further down)   // opens its reel; GitHub is linked inside
 
 // the hero of this chapter: slot-page-perf, printed like one of its own reports
@@ -2102,6 +2101,25 @@ function vsyncDemo(root) {
   addEventListener('resize', size);
   return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
 }
+// stock-backtest: the mechanical paper account against the TAIEX, 2020-01-02 (cash) to 2026-12-01; daily data from 2019,
+// the first year is warm-up for the one-year-high rule. Numbers from the repo's results/重測_2020 (v6, dividends left out)
+const STOCK_ROWS = [['2020', '+42.9%', '-12.2%', '+21.8%', '-28.7%'], ['2021', '+23.6%', '-16.0%', '+22.3%', '-12.7%'], ['2022', '-2.5%', '-14.2%', '-22.6%', '-31.6%'],
+  ['2023', '+34.5%', '-8.6%', '+26.1%', '-7.7%'], ['2024', '+39.5%', '-10.8%', '+29.0%', '-18.7%'], ['2025', '+29.0%', '-14.9%', '+26.9%', '-26.7%'], ['2026（到 12/1）', '+63.8%', '-18.4%', '+41.5%', '-27.7%']];
+const STOCK_HTML = `
+  <table class="bt">
+    <thead><tr><th rowspan="2"></th><th colspan="2">策略</th><th colspan="2">加權指數</th></tr><tr><th>報酬</th><th>最大回撤</th><th>報酬</th><th>最大回撤</th></tr></thead>
+    <tbody>${STOCK_ROWS.map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map((v, i) => `<td class="${i % 2 ? 'dd' : v[0] === '-' ? 'neg' : 'pos'}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>全期</td><td class="pos">+596.8%</td><td class="dd">-18.4%</td><td class="pos">+243.3%</td><td class="dd">-31.6%</td></tr>
+      <tr><td>年化</td><td class="pos">+32.4%</td><td></td><td class="pos">+19.5%</td><td></td></tr></tfoot>
+  </table>
+  <p class="tr-note">2020-01-02 從現金開始，資料從 2019 年起（第一年當暖身）。回測沒算股息，是事後回測，實際表現會比較差。</p>
+  <h3 class="bt-h">每天在做什麼</h3>
+  <ul class="bt-list">
+    <li><b>每晚 22:00 自動排程</b>抓全市場日線、法人、融資、月營收、處置股公告，重跑選股和回測</li>
+    <li><b>規則選股</b>一年新高、營收加速、處置股，固定規則、可回測，不靠人手判斷</li>
+    <li><b>模擬帳戶照規則買賣</b>算出隔天要買、要賣什麼，淨值和加權指數對照</li>
+    <li><b>Telegram 機器人推播</b>當天有觸發訊號的股票、模擬帳戶持股與損益；早上另推一則開盤前美股消息</li>
+  </ul>`;
 // traffic-report (private repo): a short flow, three real runs with every plate pixelated, what comes out
 const TRAFFIC_HTML = `
   <div class="tr-flow" aria-label="流程">
@@ -2136,7 +2154,7 @@ const REELS = {
     ],
   },
   coach: {
-    t: '個人開發 APP：課到 Kado',
+    t: '課到 Kado：教練約課 APP',
     d: '為教練約課的需求做的 App，Go 後端加 Expo。學員看教練空檔直接預約，教練處理取消申請。',
     tall: true,
     clips: [
@@ -2153,8 +2171,14 @@ const REELS = {
     src: null, link: LINKS.perf, linkText: 'GitHub · clone 下來試試 ↗',
     html: perfReport(),
   },
+  stock: {
+    t: 'stock-backtest：股票策略回測', cta: '▶ 看回測',
+    h: '台股選股策略回測，每晚自動排程，有訊號就用 Telegram 推播。',
+    d: '為自己投資寫的台股選股策略：規則固定、可回測，每晚自動更新並推播。下面是模擬帳戶和加權指數的逐年比較。',
+    html: STOCK_HTML,
+  },
   traffic: {
-    t: 'traffic-report：行車影片自動整理檢舉資料', cta: '▶ 看成果',
+    t: 'traffic-report：檢舉專用相機', cta: '▶ 看成果',
     h: '丟進一支行車影片，自動挑出車牌最清楚的幾格、讀出時間，再從路牌和招牌推出地址。',
     d: '丟進一支行車影片，自動挑出車牌最清楚的關鍵影格、讀出時間，再從路牌和招牌推出地址。下面是三支實際影片跑出來的結果。',
     wide: true, html: TRAFFIC_HTML,

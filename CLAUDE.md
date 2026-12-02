@@ -24,6 +24,8 @@
   - `REELS` 可以只有 `html`（不一定要影片或連結）；有 `mount(el)` 的會在彈窗打開時執行，回傳的函式在關閉時呼叫（停動畫）。
   - `REELS.model3d`：8 段，順序 Tripo → Blender ×2 → Cocos 3.3 ×4（particle ×3、地圖場景與 shader ×1）→ 3D 魚機遊戲。說明一律寫「階段：做了什麼」，同一階段用同一句（Derpy 要求統一命名）。素材都轉成 mp4（GIF 太大）。第 1 段 Tripo 原片 1080×1080、角色偏下，已裁成 800×720 只留角色（上方的「Created With Tripo Studio」字樣和 QR code 一起裁掉）。最後一段 `model3d-fish-game.mp4` 原片 3–6 秒有「永生寶可夢 · 水箭龜」橫幅，Derpy 選擇剪掉；片中其他怪物照原樣保留。
   - 影片類彈窗（非直式）用加寬的 1080px 彈窗，畫面高度 min(62vh, 640px)；直式（`tall`）維持 720px。影片以原尺寸置中、超過才等比縮小，播放區背景透明（不要黑框）：完整顯示、不裁切、不放大超過原尺寸（Derpy 不要被縮放的感覺）；`lift` 裁切放大不要再用。
+  - 個人專案章的彈窗標題一律「名稱：一句話」：`課到 Kado：教練約課 APP`、`stock-backtest：股票策略回測`、`traffic-report：檢舉專用相機`（traffic-report 之後打算做成 App 上架，內文先不動）。海報上的「GitHub ↗」字樣已拿掉，stock-backtest 和課到 Kado 都不放 GitHub 連結。
+  - `REELS.stock`（`STOCK_HTML`）：stock-backtest 模擬帳戶 v6 對加權指數的逐年報酬／最大回撤表（2020-01-02 現金起算到 2026-12-01，資料 2019 起，第一年當暖身；數字取自 stock-backtest repo 的 `results/重測_2020/README.md`），加上每晚 22:00 排程、Telegram 推播在做什麼。漲紅跌綠（台股慣例）。數字更新時從那份 README 抄。
   - `CONTACT`：聯絡彈窗。
   - 紅色閃光（`beacons`）：點了會開 reel、連結或聯絡彈窗的物件，右上角自動加一個一直閃的紅色光點，不加文字（原本是黃色，Derpy 反映在紙上幾乎看不到，改紅色）。新增這類物件會自動帶上；只有 hover 說明（`tip`）的物件不加。
   - 專案名牌（`info.tag`、`.ptag`）：專案性質的物件（slot-page-perf、art-preflight、traffic-report、stock-backtest、課到 Kado）在白板上方一直浮著一個只寫名稱的深色小標籤，不用 hover。hover 說明出現時，同一塊的名牌先藏起來。新增專案白板就加 `tag: '名稱'`；不是專案的物件不加。
