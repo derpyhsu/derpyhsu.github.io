@@ -69,7 +69,7 @@ idx 格式固定為「年份 · 第 N 份工作 · 職位」；個人專案章�
 
 ## 隱私
 - 可公開：姓名、Email、GitHub、Telegram（@the_real_derpy，t.me 連結）、地點台中。
-- 聯絡彈窗的 Telegram：連結 + QR code 都放。QR（`reels/tg-qr.svg`，自己產生的乾淨版，內容是 https://t.me/the_real_derpy）只在桌機顯示，手機（≤640px 或 pointer: coarse）隱藏，因為同一支手機掃不到自己的螢幕。
+- 聯絡彈窗的 Telegram：連結 + QR code 都放。QR（`reels/tg-qr.svg`，自己產生的乾淨版，內容是 https://t.me/the_real_derpy，容錯等級 H，中間挖空放深色圓底 + 紙飛機的 Telegram 圖示，跟 Telegram 原版一樣；底下不加說明文字，Derpy 嫌「手機掃描…」那種字太 AI）只在桌機顯示，手機（≤640px 或 pointer: coarse）隱藏，因為同一支手機掃不到自己的螢幕。
 - **電話已依 Derpy 要求從網站拿掉，不要加回。** 聯絡彈窗也拿掉了「工作以外」那段（stock-backtest / coach-booking 的 GitHub 連結）。
 - **絕不公開住址。**
 
